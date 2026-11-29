@@ -1,39 +1,43 @@
 <template>
   <el-row ref="row" :class="{ 'drag-container-active': isDragging }" :key="items.id">
     <!-- 容器子项样式与字段自身样式统一绑定到对应栅格项 -->
-    <FormItem
-      :currentForm="item.field"
-      :class="[items.itemClass, item.field.colClass]"
-      :data-module-key="item.field.key"
-      :data-fixed="item.field.fixed ? 'true' : undefined"
-      v-for="item in renderFieldsWithStyle"
-      :key="item.field.id"
-      :pathContext="getFieldPathContext(item.field)"
-      :selected="isModuleSelected(item.field)"
-      :draggable="items.drag === true"
-      :drag-class="items.dragClass"
-      :style="item.style"
-      @mouseenter="handleModuleMouseEnter(item.field)"
-      @remove="removeField(item.field)"
-    >
-      <FieldContent>
-        <!-- 校验失败：展示友好的错误提示 -->
-        <FormError v-if="item.error" :error-msg="item.error" :raw="item.field" />
-        <ContainerSlot
-          v-else-if="item.field.type === 'group'"
-          :currentForm="item.field"
-          :pathContext="getFieldPathContext(item.field)"
-          @removeObject="removeObject(item.field)"
-        />
-        <component
-          v-else
-          :is="item.field.type === 'object' ? ContainerObject : ContainerArray"
-          :currentForm="item.field"
-          :pathContext="getFieldPathContext(item.field)"
-          @removeObject="removeObject(item.field)"
-        />
-      </FieldContent>
-    </FormItem>
+    <template v-for="item in renderFieldsWithStyle" :key="item.field.id">
+      <!-- 展示用分区标题：仅对通过可见性判断的字段渲染 -->
+      <el-col v-if="item.field.sectionLabel" :span="24" class="-mb-1.5">
+        <FormSectionTitle :label="item.field.sectionLabel" />
+      </el-col>
+      <FormItem
+        :currentForm="item.field"
+        :class="[items.itemClass, item.field.colClass]"
+        :data-module-key="item.field.key"
+        :data-fixed="item.field.fixed ? 'true' : undefined"
+        :pathContext="getFieldPathContext(item.field)"
+        :selected="isModuleSelected(item.field)"
+        :draggable="items.drag === true"
+        :drag-class="items.dragClass"
+        :style="item.style"
+        @mouseenter="handleModuleMouseEnter(item.field)"
+        @remove="removeField(item.field)"
+      >
+        <FieldContent>
+          <!-- 校验失败：展示友好的错误提示 -->
+          <FormError v-if="item.error" :error-msg="item.error" :raw="item.field" />
+          <ContainerSlot
+            v-else-if="item.field.type === 'group'"
+            :currentForm="item.field"
+            :pathContext="getFieldPathContext(item.field)"
+            @removeObject="removeObject(item.field)"
+          />
+          <component
+            v-else
+            :is="item.field.type === 'object' ? ContainerObject : ContainerArray"
+            :currentForm="item.field"
+            :pathContext="getFieldPathContext(item.field)"
+            @removeObject="removeObject(item.field)"
+          />
+        </FieldContent>
+      </FormItem>
+    </template>
   </el-row>
 </template>
 
@@ -52,6 +56,7 @@ import ContainerArray from "./containerArray.vue";
 import ContainerObject from "./containerObject.vue";
 import FormError from "./formError.vue";
 import FormItem from "./formItem.vue";
+import FormSectionTitle from "./formSectionTitle.vue";
 import FieldContent from "./fieldContent.vue";
 
 defineOptions({ name: "FormRenderer" });

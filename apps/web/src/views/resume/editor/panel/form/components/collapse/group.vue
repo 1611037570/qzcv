@@ -1,4 +1,6 @@
 <script setup>
+import FormSectionTitle from "@/components/business/dynamicForm/components/formSectionTitle.vue";
+
 // 字段折叠分组：只负责把分组内的字段收起/展开，不承载模块与记录的操作
 defineProps({
   label: {
@@ -17,8 +19,8 @@ const collapsed = defineModel("collapsed", {
   <SfCollapse v-model="collapsed" :border="false">
     <SfCollapseItem name="1" lazy class="resume-group-box">
       <template #title>
-        <div class="flex h-full w-full items-center text-[15px] text-sf-text">
-          <span class="truncate">{{ label }}</span>
+        <div class="flex h-full w-full items-center">
+          <FormSectionTitle :label="label" />
         </div>
       </template>
       <template #default>

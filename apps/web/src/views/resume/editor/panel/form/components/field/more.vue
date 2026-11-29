@@ -1,6 +1,7 @@
 <script setup>
 import { computed, nextTick } from "vue";
 import { useFormContext } from "@/components/business/dynamicForm/api";
+import FormSectionTitle from "@/components/business/dynamicForm/components/formSectionTitle.vue";
 import { useResumeStore } from "@/stores";
 import { MORE_CATEGORIES } from "@/stores/modules/resume/config/formConfig";
 import { addUserCustomField } from "@/stores/modules/resume/hooks/useUserCustomField";
@@ -84,6 +85,8 @@ function handleCreateCustomField() {
 <template>
   <!-- 模块取消默认底部留白后，更多字段区域自行保留底部间距。 -->
   <div class="w-full pb-3">
+    <!-- 更多信息标题：与基本信息、副标题统一使用同一分区标题组件 -->
+    <FormSectionTitle label="更多信息" class="mb-1.5" />
     <!-- 已添加字段始终显示在入口上方 -->
     <slot />
     <!-- 常用字段始终显示，不收入下拉。 -->

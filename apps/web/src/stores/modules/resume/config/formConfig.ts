@@ -304,6 +304,8 @@ export const DEFAULT_USER_FORM = [
         type: "object",
         key: "avatar",
         label: "头像",
+        // 基本信息分区标题：头像、校徽与姓名共用
+        sectionLabel: "基本信息",
         component: "imageUpload",
         required: false,
         span: 12, // 头像与校徽各占半行，并排展示。
@@ -384,11 +386,12 @@ export const DEFAULT_USER_FORM = [
         component: "subtitleBox",
         slot: "default",
         key: "subtitle",
+        // 副标题标题由副标题组件内部渲染，空分区时不出现孤立标题
         // 无字段或字段均未添加数据时不渲染，避免外层表单项空占位
         hideWhenEmpty: true,
         drag: true,
         dragClass: DEFAULT_DRAG_CLASS,
-        itemClass: DEFAULT_COL_CLASS + " py-1 px-3!", // 副标题字段恢复圆角边框及统一卡片底色，保留内部留白。
+        itemClass: DEFAULT_COL_CLASS + " py-1 px-3!", // 副标题内部每个字段保留独立卡片边框
         // 副标题内部卡片保留纵向间距，避免边框紧贴。
         rowClass: "gap-y-3",
         span: 24,
@@ -399,10 +402,11 @@ export const DEFAULT_USER_FORM = [
         type: "group",
         drag: true,
         dragClass: DEFAULT_DRAG_CLASS,
-        itemClass: DEFAULT_COL_CLASS + " py-1 px-3!", // 更多字段统一圆角边框及上下左右留白。
+        itemClass: DEFAULT_COL_CLASS + " py-1 px-3!", // 更多区每个字段保留独立卡片边框
         key: "more",
         component: "more",
         slot: "default",
+        // 更多信息标题由更多组件内部渲染，保持三个分区标题风格一致
         span: 24,
         // 更多字段内部卡片保留纵向间距，避免边框紧贴。
         rowClass: "gap-y-3",

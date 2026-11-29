@@ -1,5 +1,6 @@
 <script setup>
 import { useFormContext } from "@/components/business/dynamicForm/api";
+import FormSectionTitle from "@/components/business/dynamicForm/components/formSectionTitle.vue";
 import { useResumeStore } from "@/stores";
 import {
   hasUserFieldContent,
@@ -11,7 +12,7 @@ import { storeToRefs } from "pinia";
 const { currentForm } = useFormContext();
 const { currentData } = storeToRefs(useResumeStore());
 
-// 分区内出现有内容的字段才渲染，避免空内容占位
+// 分区内出现有内容的字段才渲染，避免空分区只留下一个标题
 const renderable = computed(() =>
   (currentForm.value?.fields ?? []).some((field) =>
     hasUserFieldContent(currentData.value, field.key),
@@ -31,13 +32,9 @@ watch(fieldKeys, () => {
 </script>
 
 <template>
-  <!-- 副标题分区恢复独立圆角边框及内部留白。 -->
-  <div v-if="renderable" class="w-full rounded-3xl border border-sf-b bg-sf-primary p-3">
-    <!-- 标题与说明恢复并排展示，取消浅灰标题栏与分隔线。 -->
-    <div class="mb-3 flex items-center gap-3 text-sm text-sf-text-2">
-      <span>{{ $t("subtitle") }}</span>
-      <span>{{ $t("subtitleTip") }}</span>
-    </div>
+  <!-- 副标题分区使用标题区分内容，取消外层卡片边框 -->
+  <div v-if="renderable" class="w-full">
+    <FormSectionTitle :label="$t('subtitle')" class="mb-1.5" />
     <slot />
   </div>
 </template>

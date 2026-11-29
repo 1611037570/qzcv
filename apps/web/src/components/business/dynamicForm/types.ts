@@ -80,6 +80,8 @@ interface BaseFormField {
   label?: string;
   /** 是否隐藏字段标题：仅影响编辑器展示，标签仍参与 AI 契约与完成度统计 */
   hideLabel?: boolean;
+  /** 展示用分区标题：渲染在字段前方，仅影响编辑器布局，不参与数据、持久化与 AI 契约 */
+  sectionLabel?: string;
   /** 表单项 class */
   colClass?: string;
   /** 容器子项 class */
