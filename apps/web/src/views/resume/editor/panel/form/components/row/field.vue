@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import Icon from "../icon.vue";
-import { useFormContext } from "@/components/business/dynamicForm/api";
+import { isFieldFormatInvalid, useFormContext } from "@/components/business/dynamicForm/api";
 import { useResumeStore } from "@/stores";
 import {
   isUserCustomFieldKey,
@@ -57,9 +57,15 @@ const renderable = computed(() => !field.value?.addable || hasFieldData(field.va
 // 简历运行时配置与数据：副标题标记、自定义字段的重命名与删除都落在配置与数据上
 const resumeStore = useResumeStore();
 const { runtimeConfig, currentData } = storeToRefs(resumeStore);
-// 字段是否已填写：用于图标右下角展示填写状态
+// 字段是否已填写：用于标题前的状态圆点
 const filled = computed(() => hasUserFieldContent(currentData.value, fieldKey.value));
-// 必填字段：未填写时角标提示待补充
+// 字段当前值：个人信息数据统一存放在 user.data 下
+const fieldValue = computed(() => currentData.value?.user?.data?.[fieldKey.value]);
+// 格式是否错误：已填写内容不符合 pattern 或 ats 规则时为 true
+const formatInvalid = computed(() => filled.value && isFieldFormatInvalid(fieldValue.value, field.value?.rules));
+// 状态圆点颜色：格式错误黄色，其余已完成绿色
+const statusClass = computed(() => (formatInvalid.value ? "bg-sf-warning" : "bg-sf-success"));
+// 必填字段：未填写时圆点提示待补充
 const requiredField = computed(() => field.value?.required === true);
 const localizedIconCategories = computed(() => {
   (i18n.global.locale as any).value;
@@ -130,7 +136,7 @@ const clearField = () => {
   <div v-if="renderable" class="flex w-full items-center gap-1.5">
     <!-- 左侧固定列：字段图标独立展示，不参与右侧文案与输入的上下排列 -->
     <div v-if="label" class="flex shrink-0 items-center" @click.stop="">
-      <!-- 字段图标底板：有图标绑定时点击图标可切换，右下角展示填写状态 -->
+      <!-- 字段图标底板：有图标绑定时点击图标可切换，状态在标题前统一展示 -->
       <span
         class="field-icon-tile relative flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-sf-theme-3 text-sf-theme"
       >
@@ -145,22 +151,36 @@ const clearField = () => {
         />
         <!-- 无图标绑定的固定字段使用个人图标，保持与可换图标字段同款底板 -->
         <SfIcon v-else icon="mdi:account" size="5" />
-        <!-- 填写状态角标：外圈由图标盒子承载，尺寸与模块树角标一致 -->
-        <SfIcon
-          v-if="filled || requiredField"
-          :icon="filled ? 'lucide:check' : 'lucide:circle-alert'"
-          size="3.5"
-          box-size="3"
-          class="absolute! -right-0.5 -bottom-0.5 rounded-full ring-1 ring-sf-primary"
-          :class="filled ? 'bg-sf-success text-sf-theme-text' : 'bg-sf-warning text-sf-theme-text'"
-          aria-hidden="true"
-        />
       </span>
     </div>
     <!-- 右侧：名称在上、输入在下，操作区固定在名称行尾 -->
     <div class="flex min-w-0 flex-1 flex-col">
       <div class="flex w-full items-center">
-        <span v-if="label" class="truncate pr-1 text-sm text-sf-text" @click.stop="">
+        <!-- 状态统一放在标题前：必填未填显示红色星号图标，已填写显示格式/完成圆点 -->
+        <span
+          v-if="filled || requiredField"
+          class="flex w-3 shrink-0 items-center justify-center self-center"
+        >
+          <SfIcon
+            v-if="!filled"
+            icon="lucide:asterisk"
+            size="3"
+            class="cursor-default! text-sf-error"
+            aria-hidden="true"
+          />
+          <span
+            v-else
+            class="h-2 w-2 rounded-full ring-2 ring-sf-primary"
+            :class="statusClass"
+            aria-hidden="true"
+          />
+        </span>
+        <span
+          v-if="label"
+          class="truncate pr-1 text-sm text-sf-text"
+          :class="{ 'pl-1': filled || requiredField }"
+          @click.stop=""
+        >
           {{ label }}
         </span>
         <sf-tooltip :content="tip" v-if="tip" class="text-sf-text" />

@@ -32,28 +32,71 @@ const removeAccount = () => {
 </script>
 
 <template>
-  <div class="flex w-full items-center gap-1">
-    <!-- 平台名称支持直接清除。 -->
-    <div class="mr-1 w-22 min-w-0">
-      <SfInput v-model="name" :placeholder="$t('platform')" clearable />
+  <!-- 参考个人信息字段：标题在上、输入框在下，平台与网址保持同一行 -->
+  <div class="flex w-full items-end gap-1 pb-1">
+    <div class="w-27 shrink-0">
+      <SfFormItem :label="$t('platform')">
+        <template #label>
+          <div class="mb-0.5 flex w-full items-center text-sf-base">
+            <!-- 平台必填：未填显示红色星号，已填显示完成圆点 -->
+            <span class="flex w-3 shrink-0 items-center justify-center self-center">
+              <SfIcon
+                v-if="!name"
+                icon="lucide:asterisk"
+                size="3"
+                class="cursor-default! text-sf-error"
+                aria-hidden="true"
+              />
+              <span
+                v-else
+                class="h-2 w-2 rounded-full bg-sf-success ring-2 ring-sf-primary"
+                aria-hidden="true"
+              />
+            </span>
+            <span class="pl-1 text-sm text-sf-text">{{ $t("platform") }}</span>
+          </div>
+        </template>
+        <SfInput v-model="name" :placeholder="$t('platform')" clearable />
+      </SfFormItem>
     </div>
-    <!-- 第二个是网址 -->
     <div class="min-w-0 flex-1">
-      <UrlInput v-model="url" :placeholder="$t('website')" />
+      <SfFormItem :label="$t('website')">
+        <template #label>
+          <div class="mb-0.5 flex w-full items-center text-sf-base">
+            <!-- 网址必填：未填显示红色星号，已填显示完成圆点 -->
+            <span class="flex w-3 shrink-0 items-center justify-center self-center">
+              <SfIcon
+                v-if="!url"
+                icon="lucide:asterisk"
+                size="3"
+                class="cursor-default! text-sf-error"
+                aria-hidden="true"
+              />
+              <span
+                v-else
+                class="h-2 w-2 rounded-full bg-sf-success ring-2 ring-sf-primary"
+                aria-hidden="true"
+              />
+            </span>
+            <span class="pl-1 text-sm text-sf-text">{{ $t("website") }}</span>
+            <!-- 操作区固定在首行标题右侧 -->
+            <div class="ml-auto flex shrink-0 items-center gap-1">
+              <Icon icon="icon-park-outline:drag" class="item-drag cursor-move! shrink-0" />
+              <SfTooltip :content="hidden ? $t('show') : $t('hide')">
+                <Icon
+                  :icon="hidden ? 'lucide:eye' : 'lucide:eye-off'"
+                  @click.stop="hidden = !hidden"
+                  :class="hidden ? 'text-sf-theme' : ''"
+                  class="shrink-0"
+                />
+              </SfTooltip>
+              <Icon icon="ic:round-delete" @click="removeAccount" class="shrink-0" />
+            </div>
+          </div>
+        </template>
+        <UrlInput v-model="url" :placeholder="$t('website')" />
+      </SfFormItem>
     </div>
-    <!-- 拖拽把手位于右侧操作区第一位 -->
-    <Icon icon="icon-park-outline:drag" class="item-drag cursor-move!" />
-    <!-- 隐藏当前社交账号 -->
-
-    <SfTooltip :content="hidden ? $t('show') : $t('hide')">
-      <Icon
-        :icon="hidden ? 'lucide:eye' : 'lucide:eye-off'"
-        @click.stop="hidden = !hidden"
-        :class="hidden ? 'text-sf-theme' : ''"
-      />
-    </SfTooltip>
-    <!-- 删除按钮 -->
-    <Icon icon="ic:round-delete" @click="removeAccount" />
   </div>
 </template>
 

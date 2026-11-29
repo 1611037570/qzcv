@@ -1,7 +1,9 @@
 <script setup>
+import { inject, unref } from "vue";
 import { $t } from "@/locales";
 import { EXPANDED } from "@/stores/modules/resume/config/formConfig";
 import { useFormContext } from "@/components/business/dynamicForm/api";
+import { DF_CURRENT_PATH_CONTEXT } from "@/components/business/dynamicForm/code/injectionKeys";
 import Icon from "../icon.vue";
 import { useResumeStore } from "@/stores";
 import { cloneDeep } from "lodash-es";
@@ -26,6 +28,13 @@ const resumeStore = useResumeStore();
 
 // 标题：统一走 name 数据源，空值占位符兜底
 const displayTitle = computed(() => name.value || $t("notFilled"));
+
+// 当前记录序号：数组容器通过路径上下文下发记录下标，用于标题前的圆形序号
+const pathContext = inject(DF_CURRENT_PATH_CONTEXT, undefined);
+const recordIndex = computed(() => {
+  const index = unref(pathContext)?.index;
+  return typeof index === "number" ? index + 1 : null;
+});
 
 function del() {
   proxy.$confirm($t("deleteItemMessage", { name: name.value }), $t("deleteConfirm")).then(() => {
@@ -54,7 +63,14 @@ function copyItem(event) {
           class="group flex h-full w-full items-center justify-between text-sf-text transition-colors hover:text-sf-theme"
         >
           <!-- 子记录标题适度加重，操作图标保留清晰度并区分层级。 -->
-          <div class="flex min-w-0 flex-1 items-center text-[15px] font-semibold">
+          <div class="flex min-w-0 flex-1 items-center gap-3 text-[15px] font-semibold">
+            <!-- 记录序号圆点：直观区分同一模块下的多条记录，使用中性色避免与主题色冲突 -->
+            <span
+              v-if="recordIndex !== null"
+              class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sf-bg-2 text-xs font-semibold text-sf-text-2"
+            >
+              {{ recordIndex }}
+            </span>
             <!-- 隐藏状态通过名称删除线表达，操作图标保持统一颜色。 -->
             <span class="truncate" :class="{ 'line-through': hidden }">{{ displayTitle }}</span>
           </div>

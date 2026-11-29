@@ -5,27 +5,34 @@
     :span="getSpan(currentForm.span)"
   >
     <SfFormItem
-      class="w-full"
-      :label="currentForm.label"
+      class="is-no-asterisk w-full"
+      :label="currentForm.hideLabel ? '' : currentForm.label"
       :prop="getProp(currentForm)"
       :rules="useRules() ? currentForm.rules : undefined"
     >
-      <!-- 无标签的字段不提供标签插槽，避免渲染出空白标签行 -->
-      <template v-if="currentForm.label" #label>
+      <!-- 无标签或声明隐藏标题的字段不提供标签插槽，避免渲染出空白标签行 -->
+      <template v-if="currentForm.label && !currentForm.hideLabel" #label>
         <!-- 只隔离点击冒泡，避免移动端首次点击的默认行为被取消。 -->
-        <div class="mb-1 flex h-5 w-full items-center text-sf-base" @click.stop="">
+        <div class="mb-0.5 flex w-full items-center text-sf-base" @click.stop="">
           <div class="flex flex-1 items-center">
-            <!-- 填写状态角标：与个人信息字段一致，已填显示对勾，必填未填显示提示 -->
-            <SfIcon
-              v-if="showStatus"
-              :icon="filled ? 'lucide:check' : 'lucide:circle-alert'"
-              size="3.5"
-              box-size="3"
-              class="rounded-full ring-2 ring-sf-primary"
-              :class="filled ? 'bg-sf-success text-sf-theme-text' : 'bg-sf-warning text-sf-theme-text'"
-              aria-hidden="true"
-            />
-            <span class="pr-1 pl-2 text-[15px] text-sf-text">
+            <!-- 状态：必填未填显示红色星号图标，已填写显示格式/完成圆点 -->
+            <span v-if="showStatus" class="flex w-3 shrink-0 items-center justify-center self-center">
+              <SfIcon
+                v-if="!filled"
+                icon="lucide:asterisk"
+                size="3"
+                class="cursor-default! text-sf-error"
+                aria-hidden="true"
+              />
+              <span
+                v-else
+                class="h-2 w-2 rounded-full ring-2 ring-sf-primary"
+                :class="statusClass"
+                aria-hidden="true"
+              />
+            </span>
+            <!-- 标签间距仅在状态标识存在时保留，避免无标识时文字整体缩进 -->
+            <span class="pr-1 text-sm text-sf-text" :class="{ 'pl-1': showStatus }">
               {{ currentForm.label }}
             </span>
             <sf-tooltip :content="currentForm.tip" v-if="currentForm.tip" class="text-sf-text" />
@@ -44,10 +51,7 @@
               class="cursor-move! rounded-xl hover:bg-sf-theme hover:text-sf-theme-text"
             />
             <!-- 隐藏与删除复用宿主提供的操作图标，统一交互与外观。 -->
-            <SfTooltip
-              v-if="currentForm.ui?.hidden"
-              :content="hidden ? $t('show') : $t('hide')"
-            >
+            <SfTooltip v-if="currentForm.ui?.hidden" :content="hidden ? $t('show') : $t('hide')">
               <component
                 :is="actionIcon || SfIcon"
                 @pointerdown.stop.prevent
@@ -81,6 +85,7 @@ import SfIcon from "@/components/base/icon";
 import { getFieldDataPath } from "../code/fieldData";
 import { getComponent } from "../code/getComponent";
 import { isFieldHidden } from "../code/fieldVisible";
+import { isFieldFormatInvalid } from "../code/ruleStatus";
 import { DF_ROOT_DATA, DF_USE_RULES } from "../code/injectionKeys";
 import type { DataPathContext } from "../code/pathContext";
 
@@ -119,9 +124,15 @@ const fieldValue = computed(() => {
   if (!path) return undefined;
   return path.reduce<any>((data, key) => (data == null ? undefined : data[key]), rootData.data);
 });
-// 是否已填写：用于状态角标判断
+// 是否已填写：用于状态圆点判断
 const filled = computed(() => !isEmptyValue(fieldValue.value));
-// 角标展示条件：已填写或必填未填，非必填且为空时不显示
+// 格式是否错误：已填写内容不符合 pattern 或 ats 规则时为 true
+const formatInvalid = computed(
+  () => filled.value && isFieldFormatInvalid(fieldValue.value, currentForm.rules),
+);
+// 状态圆点颜色：格式错误黄色，其余已完成绿色
+const statusClass = computed(() => (formatInvalid.value ? "bg-sf-warning" : "bg-sf-success"));
+// 状态标识展示条件：已填写或必填未填，非必填且为空时不显示
 const showStatus = computed(() => filled.value || currentForm.required === true);
 const DEFAULT_SPAN = 24;
 // 切换表单项隐藏状态并写回数据

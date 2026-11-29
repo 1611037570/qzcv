@@ -26,3 +26,4 @@ export { addFieldData, getFieldDataPath, unwrapField } from "./code/fieldData";
 export { createDataPathContext, resolveDataPath } from "./code/pathContext";
 export { addArrayRecord, moveArrayRecord, removeArrayRecord } from "./code/arrayData";
 export { moveFieldByKey, moveFieldToContainer } from "./code/orderData";
+export { isFieldFormatInvalid } from "./code/ruleStatus";

@@ -78,6 +78,8 @@ interface BaseFormField {
   span?: number;
   /** 表单项标签 */
   label?: string;
+  /** 是否隐藏字段标题：仅影响编辑器展示，标签仍参与 AI 契约与完成度统计 */
+  hideLabel?: boolean;
   /** 表单项 class */
   colClass?: string;
   /** 容器子项 class */

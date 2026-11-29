@@ -27,6 +27,7 @@ import ResumeContentEditor from "./components/contentEditor/index.vue";
 import CollapseModule from "./components/collapse/module.vue";
 import CollapseItem from "./components/collapse/item.vue";
 import CollapseGroup from "./components/collapse/group.vue";
+import CollapseSection from "./components/collapse/section.vue";
 import AvatarDropdown from "./components/collapse/avatarDropdown.vue";
 import SchoolLogoDropdown from "./components/collapse/schoolLogoDropdown.vue";
 import RowField from "./components/row/field.vue";
@@ -164,6 +165,7 @@ const dynamicComponents = {
   collapseModule: CollapseModule,
   collapseItem: CollapseItem,
   collapseGroup: CollapseGroup, // 字段折叠分组：只收起字段，不做模块与记录操作
+  formSection: CollapseSection, // 经历记录分区：统一基本信息与经历等区块标题
   rowField: RowField,
   rowAccount: RowAccount,
   rowSkill: RowSkill,

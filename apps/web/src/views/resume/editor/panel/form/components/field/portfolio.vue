@@ -38,21 +38,65 @@ const { openPicker, loading } = useImageUpload({
 </script>
 
 <template>
-  <div class="flex w-full flex-col gap-3">
+  <div class="flex w-full flex-col gap-3 pb-3">
     <!-- 作品名称与链接地址都支持直接清空。 -->
     <div class="flex items-center gap-3">
       <div class="w-[100px] min-w-0">
         <SfFormItem :label="$t('portfolioName')">
+          <!-- 作品名称必填：未填显示红色星号，已填显示完成圆点 -->
+          <template #label>
+            <div class="mb-0.5 flex w-full items-center text-sf-base">
+              <span class="flex w-3 shrink-0 items-center justify-center self-center">
+                <SfIcon
+                  v-if="!name"
+                  icon="lucide:asterisk"
+                  size="3"
+                  class="cursor-default! text-sf-error"
+                  aria-hidden="true"
+                />
+                <span
+                  v-else
+                  class="h-2 w-2 rounded-full bg-sf-success ring-2 ring-sf-primary"
+                  aria-hidden="true"
+                />
+              </span>
+              <span class="pl-1 text-sm text-sf-text">{{ $t("portfolioName") }}</span>
+            </div>
+          </template>
           <SfInput v-model="name" :placeholder="$t('portfolioNamePlaceholder')" clearable />
         </SfFormItem>
       </div>
       <div class="min-w-0 flex-1">
         <SfFormItem :label="$t('portfolioLink')">
+          <!-- 作品链接可选：已填显示完成圆点，未填不占位 -->
+          <template #label>
+            <div class="mb-0.5 flex w-full items-center text-sf-base">
+              <span v-if="url" class="flex w-3 shrink-0 items-center justify-center self-center">
+                <span
+                  class="h-2 w-2 rounded-full bg-sf-success ring-2 ring-sf-primary"
+                  aria-hidden="true"
+                />
+              </span>
+              <span class="text-sm text-sf-text" :class="{ 'pl-1': url }">{{ $t("portfolioLink") }}</span>
+            </div>
+          </template>
           <UrlInput v-model="url" :placeholder="$t('portfolioLinkPlaceholder')" />
         </SfFormItem>
       </div>
     </div>
     <SfFormItem :label="$t('portfolioDescription')">
+      <!-- 作品描述可选：已填显示完成圆点，未填不占位 -->
+      <template #label>
+        <div class="mb-0.5 flex w-full items-center text-sf-base">
+          <span v-if="desc" class="flex w-3 shrink-0 items-center justify-center self-center">
+            <span
+              class="h-2 w-2 rounded-full bg-sf-success ring-2 ring-sf-primary"
+              aria-hidden="true"
+            />
+          </span>
+          <span class="text-sm text-sf-text" :class="{ 'pl-1': desc }">{{ $t("portfolioDescription") }}</span>
+        </div>
+      </template>
       <SfInput v-model="desc" :placeholder="$t('portfolioDescriptionPlaceholder')" />
     </SfFormItem>
     <!-- 图片与大小控制：左右布局，编辑器内图片固定宽度不随滑杆变化 -->

@@ -61,6 +61,96 @@ const createModuleState = (title: string): ModelBinding[] => [
   },
 ];
 
+// 经历分区标题：分区头与正文字段标签共用，保证展示与契约文案一致
+const EXPERIENCE_LABEL = "经历";
+// 经历类模块统一分区：基本信息与经历各自成组，保证各经历模块结构一致
+const createExperienceSection = (label: string, fields: FormField[]): GroupFormField => ({
+  type: "group",
+  component: "formSection",
+  slot: "default",
+  span: 24,
+  rowClass: "gap-y-3",
+  props: { label },
+  fields,
+});
+
+// 经历类记录统一结构：折叠卡片 + 基本信息 / 经历 / 更多
+const createExperienceItemSchema = ({
+  contentKind,
+  contentRequired,
+  basicFields,
+  moreFields,
+}: {
+  contentKind: string; // 正文写法类型
+  contentRequired: boolean; // 正文是否必填
+  basicFields: FormField[]; // 基本信息字段
+  moreFields: FormField[]; // 更多可选字段
+}): GroupFormField => ({
+  type: "group",
+  component: "collapseItem",
+  slot: "default",
+  span: 24,
+  model: [
+    {
+      source: ["ui", "collapsed"], // 记录折叠状态
+      prop: "collapsed",
+      defaultValue: EXPANDED,
+    },
+    {
+      source: ["ui", "hidden"], // 记录隐藏状态
+      prop: "hidden",
+      defaultValue: false,
+    },
+    {
+      source: ["data", "name"], // 记录名称作为折叠标题
+      prop: "name",
+    },
+  ],
+  fields: [
+    // 基本信息分区：各经历模块的核心字段
+    createExperienceSection("基本信息", basicFields),
+    // 经历分区：正文编辑器统一由工厂声明
+    createExperienceSection(EXPERIENCE_LABEL, [
+      {
+        type: "object",
+        label: EXPERIENCE_LABEL,
+        hideLabel: true, // 标题由分区头承担，label 仅用于契约与统计
+        component: "resumeContentEditor",
+        required: contentRequired,
+        rules: contentRequired
+          ? [requiredFieldRule(), contentQualityRule()]
+          : [contentQualityRule()],
+        span: 24,
+        props: { kind: contentKind },
+        model: [
+          {
+            source: ["data", "content"],
+            prop: "modelValue",
+          },
+        ],
+      },
+    ]),
+    // 更多分组：统一默认收起，字段由模块自行声明
+    {
+      type: "group",
+      key: "more",
+      component: "collapseGroup",
+      slot: "default",
+      span: 24,
+      rowClass: "gap-y-3",
+      props: { label: "更多可选" },
+      model: [
+        {
+          source: ["ui", "moreCollapsed"],
+          prop: "collapsed",
+          defaultValue: COLLAPSED,
+        },
+      ],
+      fields: moreFields,
+    },
+  ],
+});
+
 // 个人信息固定字段包裹组：标签与状态绑定结构一致，仅内层字段不同
 const createUserField = (
   key: string,
@@ -809,28 +899,11 @@ export const DEFAULT_EDUCATION_FORM = {
       // 数组卡片恢复纵向间距，容器提供左右及顶部留白。
       rowClass: "gap-y-3 px-3 pt-3",
       itemClass: DEFAULT_COL_CLASS + " px-3!",
-      itemSchema: {
-        type: "group",
-        component: "collapseItem",
-        slot: "default",
-        span: 24,
-        model: [
-          {
-            source: ["ui", "collapsed"],
-            prop: "collapsed",
-            defaultValue: EXPANDED,
-          },
-          {
-            source: ["ui", "hidden"],
-            prop: "hidden",
-            defaultValue: false,
-          },
-          {
-            source: ["data", "name"],
-            prop: "name",
-          },
-        ],
-        fields: [
+      itemSchema: createExperienceItemSchema({
+        contentKind: "education",
+        contentRequired: false,
+        // 基本信息分区：学校、专业、时间与学历等核心字段
+        basicFields: [
           {
             type: "object",
             label: "学校名称",
@@ -967,123 +1040,88 @@ export const DEFAULT_EDUCATION_FORM = {
               clearable: true, // 允许清空成绩。
             },
           },
+        ],
+        // 更多分组：链接、学院、城市与标签收在折叠区内
+        moreFields: [
+          // 教育经历复用通用的链接名称与地址编辑字段。
           {
-            type: "object",
-            label: "经历",
-            component: "resumeContentEditor",
-            required: false, // 经历描述不强制填写，避免 education 模块因它显示「待补充」
-            rules: [contentQualityRule()],
-            span: 24,
-            props: {
-              kind: "education",
+            required: false,
+            type: "object", // 使用对象字段承载链接。
+            label: "链接", // 通用链接字段标题。
+            component: "projectLink", // 复用链接编辑组件。
+            rules: [atsRule("projectLink")], // 校验链接地址。
+            span: 24, // 链接编辑占整行。
+            model: {
+              source: ["data", "link"], // 保存教育经历链接。
+              prop: "modelValue", // 绑定链接对象。
+              defaultValue: {}, // 新条目默认使用空链接。
             },
+          },
+          // 学院名称
+          {
+            required: false,
+            type: "object",
+            label: "学院名称",
+            component: "input",
+            span: 12,
+            model: {
+              source: ["data", "college"],
+              prop: "modelValue",
+            },
+            props: {
+              placeholder: "请输入学院名称",
+              clearable: true,
+            },
+          },
+          // 所在城市：省市字典由业务域注入
+          {
+            required: false,
+            type: "object",
+            label: "所在城市",
+            component: "cityPicker",
+            span: 12,
             model: [
               {
-                source: ["data", "content"],
+                source: ["data", "city"],
                 prop: "modelValue",
               },
+              {
+                source: ["__options", "city"],
+                prop: "list",
+                raw: true,
+              },
             ],
+            props: {
+              placeholder: "请选择所在城市",
+            },
           },
-          // 更多分组：链接、学院、城市与标签收在折叠区内，只负责折叠，默认收起
+          // 学校标签：可选标签由字段配置注入
           {
-            type: "group",
-            key: "more",
-            component: "collapseGroup",
-            slot: "default",
+            required: false,
+            type: "object",
+            label: "标签", // 学校标签字段标题。
+            component: "tag",
             span: 24,
-            rowClass: "gap-y-3",
-            // 折叠头标题由折叠分组组件渲染
-            props: { label: "更多可选" },
-            model: [
-              {
-                source: ["ui", "moreCollapsed"],
-                prop: "collapsed",
-                // 更多分组默认收起
-                defaultValue: COLLAPSED,
-              },
-            ],
-            fields: [
-              // 教育经历复用通用的链接名称与地址编辑字段。
-              {
-                required: false,
-                type: "object", // 使用对象字段承载链接。
-                label: "链接", // 通用链接字段标题。
-                component: "projectLink", // 复用链接编辑组件。
-                rules: [atsRule("projectLink")], // 校验链接地址。
-                span: 24, // 链接编辑占整行。
-                model: {
-                  source: ["data", "link"], // 保存教育经历链接。
-                  prop: "modelValue", // 绑定链接对象。
-                  defaultValue: {}, // 新条目默认使用空链接。
-                },
-              },
-              // 学院名称
-              {
-                required: false,
-                type: "object",
-                label: "学院名称",
-                component: "input",
-                span: 12,
-                model: {
-                  source: ["data", "college"],
-                  prop: "modelValue",
-                },
-                props: {
-                  placeholder: "请输入学院名称",
-                  clearable: true,
-                },
-              },
-              // 所在城市：省市字典由业务域注入
-              {
-                required: false,
-                type: "object",
-                label: "所在城市",
-                component: "cityPicker",
-                span: 12,
-                model: [
-                  {
-                    source: ["data", "city"],
-                    prop: "modelValue",
-                  },
-                  {
-                    source: ["__options", "city"],
-                    prop: "list",
-                    raw: true,
-                  },
-                ],
-                props: {
-                  placeholder: "请选择所在城市",
-                },
-              },
-              // 学校标签：可选标签由字段配置注入
-              {
-                required: false,
-                type: "object",
-                label: "标签", // 学校标签字段标题。
-                component: "tag",
-                span: 24,
-                model: {
-                  source: ["data", "tags"],
-                  prop: "modelValue",
-                  defaultValue: [],
-                },
-                props: {
-                  list: [
-                    "985",
-                    "211",
-                    "双一流",
-                    "C9",
-                    "QS Top 100",
-                    "US News Top 100",
-                    "THE Top 100",
-                    "ARWU Top 100",
-                  ],
-                },
-              },
-            ],
+            model: {
+              source: ["data", "tags"],
+              prop: "modelValue",
+              defaultValue: [],
+            },
+            props: {
+              list: [
+                "985",
+                "211",
+                "双一流",
+                "C9",
+                "QS Top 100",
+                "US News Top 100",
+                "THE Top 100",
+                "ARWU Top 100",
+              ],
+            },
           },
         ],
-      },
+      }),
     },
   ],
 } satisfies FormField;
@@ -1258,28 +1296,11 @@ export const DEFAULT_WORK_FORM = {
       // 数组卡片恢复纵向间距，容器提供左右及顶部留白。
       rowClass: "gap-y-3 px-3 pt-3",
       itemClass: DEFAULT_COL_CLASS + " px-3!",
-      itemSchema: {
-        type: "group",
-        component: "collapseItem",
-        slot: "default",
-        span: 24,
-        model: [
-          {
-            source: ["ui", "collapsed"],
-            prop: "collapsed",
-            defaultValue: EXPANDED,
-          },
-          {
-            source: ["ui", "hidden"],
-            prop: "hidden",
-            defaultValue: false,
-          },
-          {
-            source: ["data", "name"],
-            prop: "name",
-          },
-        ],
-        fields: [
+      itemSchema: createExperienceItemSchema({
+        contentKind: "work",
+        contentRequired: true,
+        // 基本信息分区：公司、岗位与起止时间
+        basicFields: [
           // 公司名称与岗位并排展示，起止时间成对排列。
           {
             type: "object",
@@ -1352,113 +1373,79 @@ export const DEFAULT_WORK_FORM = {
               presentText: "至今",
             },
           },
+        ],
+        // 更多分组：城市、部门、链接与标签收在折叠区内
+        moreFields: [
+          // 所在城市：省市字典由业务域注入。
           {
+            required: false,
             type: "object",
-            label: "经历",
-            required: true, rules: [requiredFieldRule(), contentQualityRule()],
-            component: "resumeContentEditor",
-            span: 24,
-            props: {
-              kind: "work",
-            },
+            label: "所在城市",
+            component: "cityPicker",
+            span: 12,
             model: [
               {
-                source: ["data", "content"],
+                source: ["data", "city"],
                 prop: "modelValue",
               },
+              {
+                source: ["__options", "city"],
+                prop: "list",
+                raw: true,
+              },
             ],
+            props: {
+              placeholder: "请选择所在城市",
+            },
           },
-          // 更多分组：城市、部门、链接与标签收在折叠区内，默认收起。
+          // 所在部门紧随城市，展示在同一行。
           {
-            type: "group",
-            key: "more",
-            component: "collapseGroup",
-            slot: "default",
+            required: false,
+            type: "object",
+            label: "所在部门",
+            component: "input",
+            span: 12,
+            model: {
+              source: ["data", "department"],
+              prop: "modelValue",
+            },
+            props: {
+              placeholder: "请输入所在部门",
+              clearable: true,
+            },
+          },
+          // 项目链接
+          {
+            required: false,
+            type: "object",
+            label: "项目链接",
+            component: "projectLink",
+            rules: [atsRule("projectLink")],
             span: 24,
-            rowClass: "gap-y-3",
-            // 折叠头标题由折叠分组组件渲染
-            props: { label: "更多可选" },
-            model: [
-              {
-                source: ["ui", "moreCollapsed"],
-                prop: "collapsed",
-                // 更多分组默认收起
-                defaultValue: COLLAPSED,
-              },
-            ],
-            fields: [
-              // 所在城市：省市字典由业务域注入。
-              {
-                required: false,
-                type: "object",
-                label: "所在城市",
-                component: "cityPicker",
-                span: 12,
-                model: [
-                  {
-                    source: ["data", "city"],
-                    prop: "modelValue",
-                  },
-                  {
-                    source: ["__options", "city"],
-                    prop: "list",
-                    raw: true,
-                  },
-                ],
-                props: {
-                  placeholder: "请选择所在城市",
-                },
-              },
-              // 所在部门紧随城市，展示在同一行。
-              {
-                required: false,
-                type: "object",
-                label: "所在部门",
-                component: "input",
-                span: 12,
-                model: {
-                  source: ["data", "department"],
-                  prop: "modelValue",
-                },
-                props: {
-                  placeholder: "请输入所在部门",
-                  clearable: true,
-                },
-              },
-              // 项目链接
-              {
-                required: false,
-                type: "object",
-                label: "项目链接",
-                component: "projectLink",
-                rules: [atsRule("projectLink")],
-                span: 24,
-                model: {
-                  source: ["data", "link"],
-                  prop: "modelValue",
-                  defaultValue: {},
-                },
-              },
-              // 工作标签：可选标签由字段配置注入
-              {
-                required: false,
-                type: "object",
-                label: "标签", // 工作标签字段标题。
-                component: "tag",
-                span: 24,
-                model: {
-                  source: ["data", "tags"],
-                  prop: "modelValue",
-                  defaultValue: [],
-                },
-                props: {
-                  list: ["核心成员", "团队管理", "独立负责", "跨部门协作", "从0到1"],
-                },
-              },
-            ],
+            model: {
+              source: ["data", "link"],
+              prop: "modelValue",
+              defaultValue: {},
+            },
+          },
+          // 工作标签：可选标签由字段配置注入
+          {
+            required: false,
+            type: "object",
+            label: "标签", // 工作标签字段标题。
+            component: "tag",
+            span: 24,
+            model: {
+              source: ["data", "tags"],
+              prop: "modelValue",
+              defaultValue: [],
+            },
+            props: {
+              list: ["核心成员", "团队管理", "独立负责", "跨部门协作", "从0到1"],
+            },
           },
         ],
-      },
+      }),
     },
   ],
 } satisfies FormField;
@@ -1484,28 +1471,11 @@ export const DEFAULT_INTERNSHIP_FORM = {
       rowClass: "gap-y-3 px-3 pt-3",
       itemClass: DEFAULT_COL_CLASS + " px-3!",
       // 每条实习记录使用独立的折叠卡片配置。
-      itemSchema: {
-        type: "group",
-        component: "collapseItem",
-        slot: "default",
-        span: 24,
-        model: [
-          {
-            source: ["ui", "collapsed"], // 实习记录的折叠状态。
-            prop: "collapsed",
-            defaultValue: EXPANDED,
-          },
-          {
-            source: ["ui", "hidden"], // 实习记录的隐藏状态。
-            prop: "hidden",
-            defaultValue: false,
-          },
-          {
-            source: ["data", "name"], // 实习单位名称作为记录标题。
-            prop: "name",
-          },
-        ],
-        fields: [
+      itemSchema: createExperienceItemSchema({
+        contentKind: "work",
+        contentRequired: true,
+        // 基本信息分区：实习单位、岗位与起止时间
+        basicFields: [
           // 实习单位名称与岗位并排展示，起止时间成对排列。
           {
             type: "object",
@@ -1581,114 +1551,79 @@ export const DEFAULT_INTERNSHIP_FORM = {
               presentText: "至今",
             },
           },
-          // 实习职责与成果正文。
+        ],
+        // 实习城市、部门、链接与标签收在折叠区内
+        moreFields: [
+          // 所在城市：省市字典由业务域注入。
           {
+            required: false,
             type: "object",
-            label: "经历",
-            required: true, rules: [requiredFieldRule(), contentQualityRule()],
-            component: "resumeContentEditor",
-            span: 24,
-            props: {
-              kind: "work", // 正文写作范例沿用工作经历类型。
-            },
+            label: "所在城市",
+            component: "cityPicker",
+            span: 12,
             model: [
               {
-                source: ["data", "content"],
+                source: ["data", "city"],
                 prop: "modelValue",
               },
+              {
+                source: ["__options", "city"],
+                prop: "list",
+                raw: true,
+              },
             ],
+            props: {
+              placeholder: "请选择所在城市",
+            },
           },
-          // 实习城市、部门、链接与标签收在独立折叠区内，默认收起。
+          // 所在部门紧随城市，展示在同一行。
           {
-            type: "group",
-            key: "more",
-            component: "collapseGroup",
-            slot: "default",
+            required: false,
+            type: "object",
+            label: "所在部门",
+            component: "input",
+            span: 12,
+            model: {
+              source: ["data", "department"],
+              prop: "modelValue",
+            },
+            props: {
+              placeholder: "请输入所在部门",
+              clearable: true,
+            },
+          },
+          // 实习相关作品链接。
+          {
+            required: false,
+            type: "object",
+            label: "项目链接",
+            component: "projectLink",
+            rules: [atsRule("projectLink")],
             span: 24,
-            rowClass: "gap-y-3",
-            // 折叠头标题由折叠分组组件渲染
-            props: { label: "更多可选" },
-            model: [
-              {
-                source: ["ui", "moreCollapsed"],
-                prop: "collapsed",
-                // 更多分组默认收起
-                defaultValue: COLLAPSED,
-              },
-            ],
-            fields: [
-              // 所在城市：省市字典由业务域注入。
-              {
-                required: false,
-                type: "object",
-                label: "所在城市",
-                component: "cityPicker",
-                span: 12,
-                model: [
-                  {
-                    source: ["data", "city"],
-                    prop: "modelValue",
-                  },
-                  {
-                    source: ["__options", "city"],
-                    prop: "list",
-                    raw: true,
-                  },
-                ],
-                props: {
-                  placeholder: "请选择所在城市",
-                },
-              },
-              // 所在部门紧随城市，展示在同一行。
-              {
-                required: false,
-                type: "object",
-                label: "所在部门",
-                component: "input",
-                span: 12,
-                model: {
-                  source: ["data", "department"],
-                  prop: "modelValue",
-                },
-                props: {
-                  placeholder: "请输入所在部门",
-                  clearable: true,
-                },
-              },
-              // 实习相关作品链接。
-              {
-                required: false,
-                type: "object",
-                label: "项目链接",
-                component: "projectLink",
-                rules: [atsRule("projectLink")],
-                span: 24,
-                model: {
-                  source: ["data", "link"],
-                  prop: "modelValue",
-                  defaultValue: {},
-                },
-              },
-              // 实习标签：可选标签由字段配置注入。
-              {
-                required: false,
-                type: "object",
-                label: "标签", // 实习标签字段标题。
-                component: "tag",
-                span: 24,
-                model: {
-                  source: ["data", "tags"],
-                  prop: "modelValue",
-                  defaultValue: [],
-                },
-                props: {
-                  list: ["核心成员", "团队管理", "独立负责", "跨部门协作", "从0到1"],
-                },
-              },
-            ],
+            model: {
+              source: ["data", "link"],
+              prop: "modelValue",
+              defaultValue: {},
+            },
+          },
+          // 实习标签：可选标签由字段配置注入。
+          {
+            required: false,
+            type: "object",
+            label: "标签", // 实习标签字段标题。
+            component: "tag",
+            span: 24,
+            model: {
+              source: ["data", "tags"],
+              prop: "modelValue",
+              defaultValue: [],
+            },
+            props: {
+              list: ["核心成员", "团队管理", "独立负责", "跨部门协作", "从0到1"],
+            },
           },
         ],
-      },
+      }),
     },
   ],
 } satisfies FormField;
@@ -1712,29 +1647,11 @@ export const DEFAULT_PROJECT_FORM = {
       // 数组卡片恢复纵向间距，容器提供左右及顶部留白。
       rowClass: "gap-y-3 px-3 pt-3",
       itemClass: DEFAULT_COL_CLASS + " px-3!",
-      itemSchema: {
-        type: "group",
-        component: "collapseItem",
-        slot: "default",
-        span: 24,
-        model: [
-          {
-            source: ["ui", "collapsed"],
-            prop: "collapsed",
-            defaultValue: EXPANDED,
-          },
-          {
-            source: ["ui", "hidden"],
-            prop: "hidden",
-            defaultValue: false,
-          },
-          {
-            source: ["data", "name"],
-            prop: "name",
-          },
-        ],
-        // 子项字段列表：纯 schema 声明
-        fields: [
+      itemSchema: createExperienceItemSchema({
+        contentKind: "project",
+        contentRequired: true,
+        // 基本信息分区：项目、岗位与起止时间
+        basicFields: [
           {
             type: "object",
             label: "项目名称",
@@ -1807,109 +1724,77 @@ export const DEFAULT_PROJECT_FORM = {
               presentText: "至今",
             },
           },
+        ],
+        // 更多分组与工作经历保持相同的字段顺序
+        moreFields: [
+          // 所在城市与所在部门并排编辑。
           {
+            required: false,
             type: "object",
-            label: "经历",
-            component: "resumeContentEditor",
-            required: true, rules: [requiredFieldRule(), contentQualityRule()],
-            span: 24,
-            props: {
-              kind: "project",
-            },
+            label: "所在城市",
+            component: "cityPicker",
+            span: 12,
             model: [
               {
-                source: ["data", "content"],
+                source: ["data", "city"],
                 prop: "modelValue",
               },
+              {
+                source: ["__options", "city"],
+                prop: "list",
+                raw: true,
+              },
             ],
+            props: {
+              placeholder: "请选择所在城市",
+            },
           },
-          // 更多分组与工作经历保持相同的字段顺序。
           {
-            type: "group",
-            key: "more",
-            component: "collapseGroup",
-            slot: "default",
+            required: false,
+            type: "object",
+            label: "所在部门",
+            component: "input",
+            span: 12,
+            model: {
+              source: ["data", "department"],
+              prop: "modelValue",
+            },
+            props: {
+              placeholder: "请输入所在部门",
+              clearable: true,
+            },
+          },
+          // 链接与标签沿用项目经历现有字段。
+          {
+            required: false,
+            type: "object",
+            label: "项目链接",
+            component: "projectLink",
+            rules: [atsRule("projectLink")],
             span: 24,
-            rowClass: "gap-y-3",
-            props: { label: "更多可选" },
-            model: [
-              {
-                source: ["ui", "moreCollapsed"],
-                prop: "collapsed",
-                defaultValue: COLLAPSED,
-              },
-            ],
-            fields: [
-              // 所在城市与所在部门并排编辑。
-              {
-                required: false,
-                type: "object",
-                label: "所在城市",
-                component: "cityPicker",
-                span: 12,
-                model: [
-                  {
-                    source: ["data", "city"],
-                    prop: "modelValue",
-                  },
-                  {
-                    source: ["__options", "city"],
-                    prop: "list",
-                    raw: true,
-                  },
-                ],
-                props: {
-                  placeholder: "请选择所在城市",
-                },
-              },
-              {
-                required: false,
-                type: "object",
-                label: "所在部门",
-                component: "input",
-                span: 12,
-                model: {
-                  source: ["data", "department"],
-                  prop: "modelValue",
-                },
-                props: {
-                  placeholder: "请输入所在部门",
-                  clearable: true,
-                },
-              },
-              // 链接与标签沿用项目经历现有字段。
-              {
-                required: false,
-                type: "object",
-                label: "项目链接",
-                component: "projectLink",
-                rules: [atsRule("projectLink")],
-                span: 24,
-                model: {
-                  source: ["data", "link"],
-                  prop: "modelValue",
-                  defaultValue: {},
-                },
-              },
-              {
-                required: false,
-                type: "object",
-                label: "标签", // 项目标签字段标题。
-                component: "tag",
-                span: 24,
-                model: {
-                  source: ["data", "tags"],
-                  prop: "modelValue",
-                  defaultValue: [],
-                },
-                props: {
-                  list: ["已上线", "开源项目", "独立负责", "团队协作", "性能优化"],
-                },
-              },
-            ],
+            model: {
+              source: ["data", "link"],
+              prop: "modelValue",
+              defaultValue: {},
+            },
+          },
+          {
+            required: false,
+            type: "object",
+            label: "标签", // 项目标签字段标题。
+            component: "tag",
+            span: 24,
+            model: {
+              source: ["data", "tags"],
+              prop: "modelValue",
+              defaultValue: [],
+            },
+            props: {
+              list: ["已上线", "开源项目", "独立负责", "团队协作", "性能优化"],
+            },
           },
         ],
-      },
+      }),
     },
   ],
 } satisfies FormField;
@@ -2120,28 +2005,11 @@ export const DEFAULT_CLUB_FORM = {
       dragClass: DEFAULT_DRAG_CLASS,
       rowClass: "gap-y-3 px-3 pt-3",
       itemClass: DEFAULT_COL_CLASS + " px-3!",
-      itemSchema: {
-        type: "group",
-        component: "collapseItem",
-        slot: "default",
-        span: 24,
-        model: [
-          {
-            source: ["ui", "collapsed"], // 社团记录的折叠状态。
-            prop: "collapsed", // 绑定折叠组件状态。
-            defaultValue: EXPANDED, // 新记录默认展开。
-          },
-          {
-            source: ["ui", "hidden"], // 社团记录的隐藏状态。
-            prop: "hidden", // 绑定隐藏操作。
-            defaultValue: false, // 新记录默认可见。
-          },
-          {
-            source: ["data", "name"], // 组织或活动名称作为记录标题。
-            prop: "name", // 绑定折叠标题。
-          },
-        ],
-        fields: [
+      itemSchema: createExperienceItemSchema({
+        contentKind: "work",
+        contentRequired: true,
+        // 基本信息分区：组织、职务与起止时间
+        basicFields: [
           // 组织或活动名称与担任职务按教育经历首行布局并排编辑。
           {
             type: "object",
@@ -2215,75 +2083,47 @@ export const DEFAULT_CLUB_FORM = {
               presentText: "至今",
             },
           },
+        ],
+        // 城市与标签按教育经历结构放入更多分组
+        moreFields: [
           {
+            required: false,
             type: "object",
-            label: "经历",
-            component: "resumeContentEditor",
-            required: true, rules: [requiredFieldRule(), contentQualityRule()],
+            label: "所在城市",
+            component: "cityPicker",
             span: 24,
-            props: { kind: "work" },
-            model: {
-              source: ["data", "content"],
-              prop: "modelValue",
-            },
-          },
-          // 城市与标签按教育经历结构放入默认收起的更多分组。
-          {
-            type: "group",
-            key: "more",
-            component: "collapseGroup",
-            slot: "default",
-            span: 24,
-            rowClass: "gap-y-3",
-            props: { label: "更多可选" },
             model: [
               {
-                source: ["ui", "moreCollapsed"], // 更多分组的折叠状态。
-                prop: "collapsed", // 绑定折叠组件状态。
-                defaultValue: COLLAPSED, // 默认收起更多分组。
-              },
-            ],
-            fields: [
-              {
-                required: false,
-                type: "object",
-                label: "所在城市",
-                component: "cityPicker",
-                span: 24,
-                model: [
-                  {
-                    source: ["data", "city"],
-                    prop: "modelValue",
-                  },
-                  {
-                    source: ["__options", "city"],
-                    prop: "list",
-                    raw: true,
-                  },
-                ],
-                props: {
-                  placeholder: "请选择所在城市",
-                },
+                source: ["data", "city"],
+                prop: "modelValue",
               },
               {
-                required: false,
-                type: "object",
-                label: "标签", // 社团经历的标签字段标题。
-                component: "tag",
-                span: 24,
-                model: {
-                  source: ["data", "tags"],
-                  prop: "modelValue",
-                  defaultValue: [],
-                },
-                props: {
-                  list: ["社长", "部长", "核心成员", "组织策划", "从0到1"],
-                },
+                source: ["__options", "city"],
+                prop: "list",
+                raw: true,
               },
             ],
+            props: {
+              placeholder: "请选择所在城市",
+            },
+          },
+          {
+            required: false,
+            type: "object",
+            label: "标签", // 社团经历的标签字段标题。
+            component: "tag",
+            span: 24,
+            model: {
+              source: ["data", "tags"],
+              prop: "modelValue",
+              defaultValue: [],
+            },
+            props: {
+              list: ["社长", "部长", "核心成员", "组织策划", "从0到1"],
+            },
           },
         ],
-      },
+      }),
     },
   ],
 } satisfies FormField;
@@ -2306,28 +2146,11 @@ export const DEFAULT_VOLUNTEER_FORM = {
       dragClass: DEFAULT_DRAG_CLASS,
       rowClass: "gap-y-3 px-3 pt-3",
       itemClass: DEFAULT_COL_CLASS + " px-3!",
-      itemSchema: {
-        type: "group",
-        component: "collapseItem",
-        slot: "default",
-        span: 24,
-        model: [
-          {
-            source: ["ui", "collapsed"],
-            prop: "collapsed",
-            defaultValue: EXPANDED,
-          },
-          {
-            source: ["ui", "hidden"],
-            prop: "hidden",
-            defaultValue: false,
-          },
-          {
-            source: ["data", "name"],
-            prop: "name",
-          },
-        ],
-        fields: [
+      itemSchema: createExperienceItemSchema({
+        contentKind: "work",
+        contentRequired: true,
+        // 基本信息分区：组织、服务时长与起止时间
+        basicFields: [
           // 组织名称与服务时长按教育经历首行布局并排编辑。
           {
             type: "object",
@@ -2395,77 +2218,47 @@ export const DEFAULT_VOLUNTEER_FORM = {
               presentText: "至今",
             },
           },
+        ],
+        // 城市与标签按教育经历结构放入更多分组
+        moreFields: [
           {
+            required: false,
             type: "object",
-            label: "经历",
-            component: "resumeContentEditor",
-            required: true, rules: [requiredFieldRule(), contentQualityRule()],
+            label: "所在城市",
+            component: "cityPicker",
             span: 24,
-            props: {
-              kind: "work",
-            },
-            model: {
-              source: ["data", "content"],
-              prop: "modelValue",
-            },
-          },
-          // 城市与标签按教育经历结构放入默认收起的更多分组。
-          {
-            type: "group",
-            key: "more",
-            component: "collapseGroup",
-            slot: "default",
-            span: 24,
-            rowClass: "gap-y-3",
-            props: { label: "更多可选" },
             model: [
               {
-                source: ["ui", "moreCollapsed"], // 更多分组的折叠状态。
-                prop: "collapsed", // 绑定折叠组件状态。
-                defaultValue: COLLAPSED, // 默认收起更多分组。
-              },
-            ],
-            fields: [
-              {
-                required: false,
-                type: "object",
-                label: "所在城市",
-                component: "cityPicker",
-                span: 24,
-                model: [
-                  {
-                    source: ["data", "city"],
-                    prop: "modelValue",
-                  },
-                  {
-                    source: ["__options", "city"],
-                    prop: "list",
-                    raw: true,
-                  },
-                ],
-                props: {
-                  placeholder: "请选择所在城市",
-                },
+                source: ["data", "city"],
+                prop: "modelValue",
               },
               {
-                required: false,
-                type: "object",
-                label: "标签", // 志愿者经历的标签字段标题。
-                component: "tag",
-                span: 24,
-                model: {
-                  source: ["data", "tags"],
-                  prop: "modelValue",
-                  defaultValue: [],
-                },
-                props: {
-                  list: ["志愿服务", "公益项目", "团队协作", "组织策划"], // 当前模块的常用标签。
-                },
+                source: ["__options", "city"],
+                prop: "list",
+                raw: true,
               },
             ],
+            props: {
+              placeholder: "请选择所在城市",
+            },
+          },
+          {
+            required: false,
+            type: "object",
+            label: "标签", // 志愿者经历的标签字段标题。
+            component: "tag",
+            span: 24,
+            model: {
+              source: ["data", "tags"],
+              prop: "modelValue",
+              defaultValue: [],
+            },
+            props: {
+              list: ["志愿服务", "公益项目", "团队协作", "组织策划"], // 当前模块的常用标签。
+            },
           },
         ],
-      },
+      }),
     },
   ],
 } satisfies FormField;
@@ -2682,29 +2475,11 @@ export const DEFAULT_CUSTOM_FORM = {
       // 数组卡片恢复纵向间距，容器提供左右及顶部留白。
       rowClass: "gap-y-3 px-3 pt-3",
       itemClass: DEFAULT_COL_CLASS + " px-3!",
-      itemSchema: {
-        type: "group",
-        component: "collapseItem",
-        slot: "default",
-        span: 24,
-        model: [
-          {
-            source: ["ui", "collapsed"],
-            prop: "collapsed",
-            defaultValue: EXPANDED,
-          },
-          {
-            source: ["ui", "hidden"],
-            prop: "hidden",
-            defaultValue: false,
-          },
-          {
-            source: ["data", "name"],
-            prop: "name",
-          },
-        ],
-        // 子项字段列表：纯 schema 声明
-        fields: [
+      itemSchema: createExperienceItemSchema({
+        contentKind: "custom",
+        contentRequired: true,
+        // 基本信息分区：名称、职位与起止时间
+        basicFields: [
           {
             type: "object",
             required: true, rules: [requiredFieldRule()],
@@ -2777,106 +2552,75 @@ export const DEFAULT_CUSTOM_FORM = {
               presentText: "至今",
             },
           },
+        ],
+        // 自定义经历的链接、部门、城市与标签收进更多分组
+        moreFields: [
           {
+            required: false,
             type: "object",
-            label: "经历",
-            required: true, rules: [requiredFieldRule(), contentQualityRule()],
-            component: "resumeContentEditor",
+            label: "项目链接",
+            component: "projectLink",
+            rules: [atsRule("projectLink")],
             span: 24,
-            props: {
-              // 自定义模块正文与其他模块共用同一编辑器，获得 AI 工具栏与内容质量口径
-              kind: "custom",
-            },
             model: {
-              source: ["data", "content"],
+              source: ["data", "link"],
+              prop: "modelValue",
+              defaultValue: {},
+            },
+          },
+          {
+            required: false,
+            type: "object",
+            label: "所在部门",
+            component: "input",
+            span: 12,
+            model: {
+              source: ["data", "department"],
               prop: "modelValue",
             },
+            props: {
+              placeholder: "请输入所在部门",
+              clearable: true,
+            },
           },
-          // 自定义经历的链接、部门、城市与标签收进更多分组。
           {
-            type: "group",
-            key: "more",
-            component: "collapseGroup",
-            slot: "default",
-            span: 24,
-            rowClass: "gap-y-3",
-            props: { label: "更多可选" },
+            required: false,
+            type: "object",
+            label: "所在城市",
+            component: "cityPicker",
+            span: 12,
             model: [
               {
-                source: ["ui", "moreCollapsed"], // 更多分组的折叠状态。
-                prop: "collapsed", // 绑定折叠组件状态。
-                defaultValue: COLLAPSED, // 默认收起更多分组。
+                source: ["data", "city"],
+                prop: "modelValue",
+              },
+              {
+                source: ["__options", "city"],
+                prop: "list",
+                raw: true,
               },
             ],
-            fields: [
-              {
-                required: false,
-                type: "object",
-                label: "项目链接",
-                component: "projectLink",
-                rules: [atsRule("projectLink")],
-                span: 24,
-                model: {
-                  source: ["data", "link"],
-                  prop: "modelValue",
-                  defaultValue: {},
-                },
-              },
-              {
-                required: false,
-                type: "object",
-                label: "所在部门",
-                component: "input",
-                span: 12,
-                model: {
-                  source: ["data", "department"],
-                  prop: "modelValue",
-                },
-                props: {
-                  placeholder: "请输入所在部门",
-                  clearable: true,
-                },
-              },
-              {
-                required: false,
-                type: "object",
-                label: "所在城市",
-                component: "cityPicker",
-                span: 12,
-                model: [
-                  {
-                    source: ["data", "city"],
-                    prop: "modelValue",
-                  },
-                  {
-                    source: ["__options", "city"],
-                    prop: "list",
-                    raw: true,
-                  },
-                ],
-                props: {
-                  placeholder: "请选择所在城市",
-                },
-              },
-              {
-                required: false,
-                type: "object",
-                label: "标签", // 自定义经历的标签字段标题。
-                component: "tag",
-                span: 24,
-                model: {
-                  source: ["data", "tags"],
-                  prop: "modelValue",
-                  defaultValue: [],
-                },
-                props: {
-                  list: ["核心成员", "团队管理", "独立负责", "跨部门协作", "从0到1"],
-                },
-              },
-            ],
+            props: {
+              placeholder: "请选择所在城市",
+            },
+          },
+          {
+            required: false,
+            type: "object",
+            label: "标签", // 自定义经历的标签字段标题。
+            component: "tag",
+            span: 24,
+            model: {
+              source: ["data", "tags"],
+              prop: "modelValue",
+              defaultValue: [],
+            },
+            props: {
+              list: ["核心成员", "团队管理", "独立负责", "跨部门协作", "从0到1"],
+            },
           },
         ],
-      },
+      }),
     },
   ],
 } satisfies FormField;
