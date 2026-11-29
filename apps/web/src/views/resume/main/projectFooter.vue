@@ -16,8 +16,13 @@ const previewImage = ref("");
 // 图片预览位于介绍弹窗上层，按退出键时只关闭图片。
 useOverlayKeys({ escape: () => { previewVisible.value = false; } }, previewVisible);
 
+// V4Beta 仍在持续更新，时间轴日期取打开时的本地当天日期，不写死
+const now = new Date();
+const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
 // 仅迁入旧项目中简历及其技术演进的记录，保留原始日期与文案。
 const milestones = [
+  { date: today, /* 持续更新取当天日期 */ text: "resumeProjectHistoryV4", /* 最新版本文案标识 */ },
   { date: "2026-11-22", /* 历史日期 */ text: "resumeProjectHistoryV3", /* 历史文案标识 */ image: resumeV3, /* 版本截图 */ },
   { date: "2026-11-06", /* 历史日期 */ text: "resumeProjectHistoryV2", /* 历史文案标识 */ image: resumeV2, /* 版本截图 */ },
   { date: "2026-09-16", /* 历史日期 */ text: "resumeProjectHistoryDomain", /* 历史文案标识 */ },

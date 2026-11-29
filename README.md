@@ -4,6 +4,8 @@
 
 轻舟简历是一套完整的在线简历工作台，写作、排版、导出以及 AI 润色、面试准备都在同一个页面里完成。无需注册即可开始，数据默认保存在本地，项目完整开源，也可以自行部署。
 
+项目最初在[旧仓库 old-qzcv](https://github.com/1611037570/old-qzcv)开发，累计近 4000 次提交，当前开发已迁移到本仓库。
+
 [简体中文](README.md) | [English](README.en.md)
 
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) ![Vue](https://img.shields.io/badge/Vue-3.5-42b883) ![Vite](https://img.shields.io/badge/Vite-7.1-646CFF) ![NestJS](https://img.shields.io/badge/NestJS-11-E0234E) ![pnpm](https://img.shields.io/badge/pnpm-workspace-F69220)
@@ -33,6 +35,7 @@
 | V1.0 | 打造一站式制作体验 | 模板套用、在线编辑、排版美化、一键导出、数据统计 |
 | V2.0 | 接入 AI 求职助手 | 简历生成、内容优化、岗位适配、面试训练 |
 | V3.0 | 打破设备与语言限制 | 手机电脑适配、跨设备互传、多语言切换 |
+| V4Beta | 体验优化 | 围绕交互细节、视觉一致性与使用流畅度进行全面打磨 |
 
 ## 主要功能
 
