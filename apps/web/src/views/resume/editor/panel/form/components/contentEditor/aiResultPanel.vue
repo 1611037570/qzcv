@@ -38,7 +38,12 @@ const hasMultiple = computed(() => props.candidates.length > 1);
   <!-- 结果直接展开在编辑器底部，不再套独立卡片，避免与编辑器圆角叠层 -->
   <div class="border-t border-sf-b" aria-live="polite">
     <div class="flex flex-wrap items-center gap-1.5 px-3 pt-3">
-      <span class="shrink-0 text-sm font-semibold text-sf-text">
+      <SfIcon
+        :icon="props.loading ? 'eos-icons:loading' : 'lucide:sparkles'"
+        size="3"
+        class="shrink-0 cursor-default text-sf-theme"
+      />
+      <span class="shrink-0 text-xs font-medium text-sf-text">
         {{ $t("resumeContentResultTitle", { action: actionName }) }}
       </span>
       <span class="min-w-0 flex-1 truncate text-[11px] text-sf-text-3">
@@ -53,7 +58,7 @@ const hasMultiple = computed(() => props.candidates.length > 1);
           class="inline-flex h-7 cursor-pointer items-center rounded-full px-3 text-xs transition-colors"
           :class="
             index === props.activeIndex
-              ? 'bg-sf-primary text-sf-text'
+              ? 'bg-sf-primary font-medium text-sf-text'
               : 'text-sf-text-3 hover:text-sf-text'
           "
           @click="emit('select', index)"
@@ -71,20 +76,15 @@ const hasMultiple = computed(() => props.candidates.length > 1);
         {{ activeCandidate.error }}
       </p>
       <!-- 流式正文实时渲染，内容已由调用方清洗；超出高度由统一滚动条承载 -->
-      <SfScrollbar
-        v-else
-        max-height="168px"
-        flush
-        class="overflow-hidden rounded-3xl bg-sf-primary"
-      >
-        <div v-if="props.loading && !activeCandidate?.html" class="flex flex-col gap-1.5 px-3 py-3">
+      <SfScrollbar v-else max-height="168px" class="overflow-hidden rounded-3xl bg-sf-primary">
+        <div v-if="props.loading && !activeCandidate?.html" class="flex flex-col gap-1.5 py-3">
           <div class="h-3 w-4/5 animate-pulse rounded-full bg-sf-b"></div>
           <div class="h-3 w-full animate-pulse rounded-full bg-sf-b"></div>
           <div class="h-3 w-2/3 animate-pulse rounded-full bg-sf-b"></div>
         </div>
         <div
           v-else
-          class="resume-ai-preview px-3 py-3 text-sm leading-relaxed text-sf-text select-text"
+          class="resume-ai-preview py-3 text-sm leading-relaxed text-sf-text select-text"
           :class="{ 'is-loading': props.loading }"
           v-html="activeCandidate?.html || ''"
         ></div>
@@ -97,24 +97,34 @@ const hasMultiple = computed(() => props.candidates.length > 1);
         v-if="props.loading"
         type="bg"
         border
-        class="shrink-0 whitespace-nowrap"
+        class="h-7! shrink-0 px-3! text-xs! whitespace-nowrap"
         @click="emit('discard')"
       >
         {{ $t("resumeContentStop") }}
       </SfButton>
       <template v-else>
         <SfButton
-          class="shrink-0 whitespace-nowrap"
+          type="bg"
+          border
+          class="h-7! shrink-0 px-3! text-xs! whitespace-nowrap"
+          @click="emit('discard')"
+        >
+          {{ $t("resumeContentDiscard") }}
+        </SfButton>
+        <SfButton
+          type="bg"
+          border
+          class="h-7! shrink-0 px-3! text-xs! whitespace-nowrap"
+          @click="emit('regenerate')"
+        >
+          {{ $t("resumeContentRegenerate") }}
+        </SfButton>
+        <SfButton
+          class="h-7! shrink-0 px-3! text-xs! whitespace-nowrap"
           :disabled="!activeCandidate?.html || !!activeCandidate?.error"
           @click="emit('apply')"
         >
           {{ $t("resumeContentApply") }}
-        </SfButton>
-        <SfButton type="bg" border class="shrink-0 whitespace-nowrap" @click="emit('regenerate')">
-          {{ $t("resumeContentRegenerate") }}
-        </SfButton>
-        <SfButton type="bg" border class="shrink-0 whitespace-nowrap" @click="emit('discard')">
-          {{ $t("resumeContentDiscard") }}
         </SfButton>
       </template>
     </div>

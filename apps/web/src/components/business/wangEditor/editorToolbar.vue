@@ -76,7 +76,11 @@ const syncIcons = () => {
     button.classList.add("sf-wang-icon-ready");
     return [{ button, icon: icons[key], key }];
   });
-  if (next.length === targets.value.length && next.every((item, index) => item.button === targets.value[index].button)) return;
+  if (
+    next.length === targets.value.length &&
+    next.every((item, index) => item.button === targets.value[index].button)
+  )
+    return;
   targets.value = next;
 };
 useMutationObserver(toolbarRef, syncIcons, { childList: true, subtree: true });
@@ -93,7 +97,7 @@ onMounted(syncIcons);
   >
     <Toolbar :editor="editor" :default-config="config" :mode="mode" />
     <Teleport v-for="item in targets" :key="item.key" :to="item.button">
-      <SfIcon :icon="item.icon" size="4" class="sf-wang-toolbar-icon" />
+      <SfIcon :icon="item.icon" size="4.5" class="sf-wang-toolbar-icon" />
     </Teleport>
   </div>
 </template>

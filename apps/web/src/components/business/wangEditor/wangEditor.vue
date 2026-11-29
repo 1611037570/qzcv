@@ -76,7 +76,10 @@
       @click.capture="(event) => handleLinkMenuClick(event, expandEditorRef)"
     >
       <!-- 弹窗工具栏与主编辑器共用同一份配置，实例就绪后再渲染 -->
-      <div v-if="expandEditorRef" class="flex min-w-0 items-center rounded-2xl border border-sf-b px-3">
+      <div
+        v-if="expandEditorRef"
+        class="flex min-w-0 items-center rounded-2xl border border-sf-b px-3"
+      >
         <PastePlainTextToggle />
         <EditorToolbar :editor="expandEditorRef" :config="expandToolbarConfig" :mode="mode" />
       </div>
@@ -420,7 +423,8 @@ const handleLinkMenuMouseDown = (event) => {
   if (
     !(target instanceof Element) ||
     !target.closest('[data-menu-key="insertLink"], [data-menu-key="editLink"]')
-  ) return;
+  )
+    return;
   event.preventDefault();
   event.stopPropagation();
 };
@@ -478,8 +482,8 @@ const confirmLink = async () => {
 :deep(.w-e-bar) {
   background: transparent;
   color: var(--color-sf-base);
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
   padding: 0 !important;
   font-size: 12px; // 工具栏文字尺寸
 }

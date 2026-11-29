@@ -134,11 +134,17 @@ const appendExample = (example) => {
       <template #bottom>
         <!-- 底部 AI 工具区沿用原底栏配色，圆角跟随使用方编辑器外框 -->
         <div
-          class="overflow-hidden rounded-b-3xl border-t border-sf-b bg-sf-module-header text-sf-text"
+          class="overflow-hidden rounded-b-[4px] border-t border-sf-b bg-sf-module-header text-sf-text"
         >
           <!-- 分组标签：切换后展示对应动作，点击动作直接触发 -->
-          <div class="flex flex-wrap items-center gap-1.5 px-3 pt-3">
-            <div class="w-56 shrink-0">
+          <div class="flex flex-wrap items-center gap-1.5 px-3 pt-3 pb-1.5">
+            <!-- 左侧统一标识 AI 助手，分组标签不再重复 AI 前缀 -->
+            <span class="flex shrink-0 items-center gap-1.5 text-xs font-medium text-sf-text">
+              <SfIcon icon="lucide:sparkles" size="3" class="text-sf-theme" />
+              {{ $t("resumeContentAiLabel") }}
+            </span>
+
+            <div class="w-40 shrink-0">
               <SfTab
                 v-model="activeGroupKey"
                 :list="aiTabList"
@@ -160,7 +166,7 @@ const appendExample = (example) => {
                   :class="
                     option === aiCount
                       ? 'bg-sf-base text-sf-primary'
-                      : 'text-sf-text-2 hover:text-sf-text'
+                      : 'text-sf-text-2 hover:bg-sf-bg-2 hover:text-sf-text'
                   "
                   :disabled="aiLoading"
                   @click="aiCount = option"
@@ -172,12 +178,12 @@ const appendExample = (example) => {
           </div>
 
           <!-- 当前分组的动作：点击即按该操作生成 -->
-          <div class="flex flex-wrap items-center gap-1.5 px-3 py-3">
+          <div class="flex flex-wrap items-center gap-1.5 px-3 pb-3">
             <button
               v-for="item in currentActions"
               :key="item.action"
               type="button"
-              class="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-sf-primary px-3 text-xs font-medium text-sf-text transition-colors hover:bg-sf-theme-2 disabled:cursor-not-allowed disabled:opacity-50"
+              class="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-sf-primary px-3 text-xs font-medium text-sf-text transition-colors hover:bg-sf-bg-2 disabled:cursor-not-allowed disabled:opacity-50"
               :disabled="aiLoading || (item.action !== 'generate' && !hasContent)"
               @click="runAiContent(item.action, aiCount)"
             >
@@ -207,16 +213,27 @@ const appendExample = (example) => {
 </template>
 
 <style scoped>
-/* AI 分组标签使用中性色选中，避免在底栏上叠加主题色块 */
-.ai-action-tabs :deep(.bg-sf-theme) {
+/* AI 分组标签沿用份数选择器的配色：白底描边，选中深底白字 */
+.ai-action-tabs :deep(.bg-sf-bg) {
   background-color: var(--color-sf-primary);
 }
 
-.ai-action-tabs :deep(.text-sf-theme-text) {
-  color: var(--color-sf-text);
+.ai-action-tabs :deep(.bg-sf-theme) {
+  background-color: var(--color-sf-base);
 }
 
-.ai-action-tabs :deep(.tab-item:hover) {
+.ai-action-tabs :deep(.text-sf-theme-text) {
+  color: var(--color-sf-primary);
+}
+
+/* 按钮保持胶囊圆角 */
+.ai-action-tabs :deep(.rounded-3xl),
+.ai-action-tabs :deep(.rounded-2xl) {
+  border-radius: 9999px;
+}
+
+/* 未选中的标签悬停时给出浅色背景，与份数按钮保持一致 */
+.ai-action-tabs :deep(.tab-item:not(.font-medium):hover) {
   background-color: var(--color-sf-bg-2);
 }
 

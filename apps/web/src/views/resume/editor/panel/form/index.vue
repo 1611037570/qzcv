@@ -92,10 +92,8 @@ const markEditingModule = (event, allowDirectPointer = false) => {
     const key = node.dataset.moduleKey;
     if (runtimeConfig.value?.fields?.some((field) => field.key === key)) {
       // 值未变化时直接退出，避免重复触发预览重渲染
-      if (
-        resumeStore.editingModuleKey === key &&
-        resumeStore.editingItemIndex === itemIndex
-      ) return;
+      if (resumeStore.editingModuleKey === key && resumeStore.editingItemIndex === itemIndex)
+        return;
       // 再延后一轮事件循环，避开点击本身触发的输入框聚焦与光标定位
       window.setTimeout(() => {
         resumeStore.editingModuleKey = key;
@@ -142,8 +140,7 @@ const displayConfig = computed({
   get: () => {
     if (!runtimeConfig.value) return runtimeConfig.value;
     const fields = runtimeConfig.value.fields || [];
-    const field =
-      fields.find((item) => item.key === resumeStore.editingModuleKey) ?? fields[0];
+    const field = fields.find((item) => item.key === resumeStore.editingModuleKey) ?? fields[0];
     return field ? { ...runtimeConfig.value, fields: [field] } : runtimeConfig.value;
   },
   // 表单配置整体替换时写回运行时配置，保持双向绑定语义
@@ -296,6 +293,11 @@ onBeforeUnmount(() => {
   :deep(.el-textarea__inner:hover),
   :deep(.sf-wang-editor:hover) {
     border-color: var(--sf-theme);
+  }
+
+  // 经历类富文本统一收为 4px 小圆角
+  :deep(.sf-wang-editor) {
+    border-radius: 4px !important;
   }
 
   // 专业技能与个人优势由模块外框承载，内部编辑器去掉重复边框和圆角。
