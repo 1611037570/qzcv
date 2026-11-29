@@ -1,5 +1,5 @@
 <script setup>
-import { getResumeJobField } from "@snowflake/resume-core";
+import { getResumeJobField, richTextToPlainText } from "@snowflake/resume-core";
 // 求职方向跟随独立模块或个人信息的实际数据。
 import { computed, ref } from "vue";
 import WangEditor from "@/components/business/wangEditor";
@@ -11,6 +11,7 @@ import { loadResumeExamples } from "@/views/resume/template/data/resumeExamples"
 import { useFormContext } from "@/components/business/dynamicForm/api";
 import { useResumeContentAi } from "./useResumeContentAi";
 import { CONTENT_AI_GROUPS, CONTENT_AI_LABELS } from "./contentAiActions";
+import { $t } from "@/locales";
 
 defineOptions({ name: "ResumeContentEditor" });
 
@@ -70,6 +71,18 @@ const recommendedHot = ref(false);
 const isLoading = ref(false);
 // 当前字段是否属于提供模板范例的四类正文。
 const supportsTemplateExample = computed(() => TEMPLATE_EXAMPLE_KINDS.includes(props.kind));
+// 正文是否存在可处理文本：空富文本标签不视为有内容
+const hasContent = computed(() => Boolean(richTextToPlainText(content.value ?? "").trim()));
+// 当前选中的操作分组，切换标签只更换下方可选动作
+const activeGroupKey = ref(CONTENT_AI_GROUPS[0]?.label ?? "");
+// 分组标签数据，供统一标签组件渲染
+const aiTabList = computed(() =>
+  CONTENT_AI_GROUPS.map((group) => ({ name: $t(group.label), value: group.label })),
+);
+// 当前分组下可用的动作
+const currentActions = computed(
+  () => CONTENT_AI_GROUPS.find((group) => group.label === activeGroupKey.value)?.actions ?? [],
+);
 // 连续输入时只采用最后一次岗位匹配结果。
 let latestRequestId = 0;
 
@@ -119,59 +132,105 @@ const appendExample = (example) => {
         />
       </template>
       <template #bottom>
-        <!-- 收紧分组与按钮留白，优先并排展示，空间不足时再换行。 -->
-        <div class="flex flex-wrap gap-[6px] border-t border-sf-b bg-sf-module-header p-[6px] text-sf-text">
-          <div v-for="group in CONTENT_AI_GROUPS" :key="group.label" class="flex flex-col gap-[3px]">
-            <span class="text-xs font-semibold">{{ $t(group.label) }}</span>
-            <div class="flex flex-wrap items-center gap-[6px]">
-              <!-- 悬停使用主题强调底色，避免按钮背景与底栏融在一起。 -->
-              <button
-                v-for="item in group.actions"
-                :key="item.action"
-                type="button"
-                class="inline-flex h-6 shrink-0 cursor-pointer items-center gap-[3px] whitespace-nowrap rounded-3xl bg-sf-primary px-[6px] text-[11px] font-medium text-sf-text transition-colors hover:bg-sf-theme-2 disabled:cursor-not-allowed disabled:opacity-50"
+        <!-- 底部 AI 工具区沿用原底栏配色，圆角跟随使用方编辑器外框 -->
+        <div
+          class="overflow-hidden rounded-b-3xl border-t border-sf-b bg-sf-module-header text-sf-text"
+        >
+          <!-- 分组标签：切换后展示对应动作，点击动作直接触发 -->
+          <div class="flex flex-wrap items-center gap-1.5 px-3 pt-3">
+            <div class="w-56 shrink-0">
+              <SfTab
+                v-model="activeGroupKey"
+                :list="aiTabList"
                 :disabled="aiLoading"
-                @click="runAiContent(item.action, aiCount)"
+                class="ai-action-tabs h-8!"
+              />
+            </div>
+
+            <div class="ml-auto flex shrink-0 items-center gap-1.5">
+              <span class="text-[11px] text-sf-text-3">{{ $t("resumeContentAiCount") }}</span>
+              <div
+                class="inline-flex items-center rounded-full border border-sf-b bg-sf-primary p-[3px]"
               >
-                <SfIcon :icon="item.icon" size="3" class="text-sf-theme" />
-                {{ $t(CONTENT_AI_LABELS[item.action]) }}
-              </button>
+                <button
+                  v-for="option in aiCountOptions"
+                  :key="option"
+                  type="button"
+                  class="inline-flex h-6 w-7 cursor-pointer items-center justify-center rounded-full text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                  :class="
+                    option === aiCount
+                      ? 'bg-sf-base text-sf-primary'
+                      : 'text-sf-text-2 hover:text-sf-text'
+                  "
+                  :disabled="aiLoading"
+                  @click="aiCount = option"
+                >
+                  {{ option }}
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-        <!-- 数量单独一行：一次请求产出多份候选供挑选 -->
-        <div
-          class="flex items-center gap-[6px] bg-sf-module-header px-[6px] pb-[6px]"
-          :class="aiVisible ? '' : 'rounded-b-3xl'"
-        >
-          <span class="text-xs text-sf-text-3">{{ $t("editorMisc_count") }}</span>
-          <div class="inline-flex items-center rounded-full border border-sf-b bg-sf-primary p-[3px]">
+
+          <!-- 当前分组的动作：点击即按该操作生成 -->
+          <div class="flex flex-wrap items-center gap-1.5 px-3 py-3">
             <button
-              v-for="option in aiCountOptions"
-              :key="option"
+              v-for="item in currentActions"
+              :key="item.action"
               type="button"
-              class="inline-flex h-5 w-6 cursor-pointer items-center justify-center rounded-full text-xs transition-colors"
-              :class="option === aiCount ? 'bg-sf-base text-sf-primary' : 'text-sf-text-2 hover:text-sf-text'"
-              @click="aiCount = option"
+              class="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-sf-primary px-3 text-xs font-medium text-sf-text transition-colors hover:bg-sf-theme-2 disabled:cursor-not-allowed disabled:opacity-50"
+              :disabled="aiLoading || (item.action !== 'generate' && !hasContent)"
+              @click="runAiContent(item.action, aiCount)"
             >
-              {{ option }}
+              <SfIcon :icon="item.icon" size="3" class="text-sf-theme" />
+              {{ $t(CONTENT_AI_LABELS[item.action]) }}
             </button>
           </div>
+
+          <!-- 结果直接展开在工具区底部，由面板自身承担分隔线 -->
+          <Transition name="ai-panel">
+            <AiResultPanel
+              v-if="aiVisible"
+              :action="aiAction"
+              :loading="aiLoading"
+              :candidates="aiCandidates"
+              :active-index="aiActiveIndex"
+              @apply="applyAiResult"
+              @regenerate="runAiContent(aiAction, aiCount)"
+              @discard="discardAiResult"
+              @select="setAiActiveIndex"
+            />
+          </Transition>
         </div>
-        <!-- 生成结果先在此确认，采用后才写入编辑器 -->
-        <AiResultPanel
-          v-if="aiVisible"
-          class="rounded-b-2xl"
-          :action="aiAction"
-          :loading="aiLoading"
-          :candidates="aiCandidates"
-          :active-index="aiActiveIndex"
-          @apply="applyAiResult"
-          @regenerate="runAiContent(aiAction, aiCount)"
-          @discard="discardAiResult"
-          @select="setAiActiveIndex"
-        />
       </template>
     </WangEditor>
   </div>
 </template>
+
+<style scoped>
+/* AI 分组标签使用中性色选中，避免在底栏上叠加主题色块 */
+.ai-action-tabs :deep(.bg-sf-theme) {
+  background-color: var(--color-sf-primary);
+}
+
+.ai-action-tabs :deep(.text-sf-theme-text) {
+  color: var(--color-sf-text);
+}
+
+.ai-action-tabs :deep(.tab-item:hover) {
+  background-color: var(--color-sf-bg-2);
+}
+
+/* AI 结果卡片出现时轻微上浮，避免直接撑开编辑器 */
+.ai-panel-enter-active,
+.ai-panel-leave-active {
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.ai-panel-enter-from,
+.ai-panel-leave-to {
+  opacity: 0;
+  transform: translateY(6px);
+}
+</style>
