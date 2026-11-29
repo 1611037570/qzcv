@@ -16,6 +16,7 @@ import {
 } from "../../../hooks/useModuleNav";
 import { $t } from "@/locales";
 import AddModule from "./add.vue";
+import ImportResumeAction from "./importResumeAction.vue";
 import ModuleProgress from "./progress/index.vue";
 import MoreActions from "./moreActions.vue";
 import ResumeClosing from "@/views/resume/components/resumeClosing.vue";
@@ -40,7 +41,7 @@ const MODULE_ICON_MAP = new Map(DEFAULT_MODULE_NAMES.map(({ key, icon }) => [key
 const activeKey = ref("user");
 
 const resumeStore = useResumeStore();
-const { runtimeConfig, system } = storeToRefs(resumeStore);
+const { runtimeConfig } = storeToRefs(resumeStore);
 // 确认弹窗与模块折叠面板同源，走全局 $confirm
 const { proxy } = getCurrentInstance();
 const listRef = ref(null);
@@ -368,39 +369,11 @@ onUnmounted(() => {
         </SfScrollbar>
         <!-- 底部操作与上方模块列表用分割线隔开，操作区自成一块 -->
         <div class="flex shrink-0 flex-col gap-1.5 border-t border-sf-b py-1.5">
-          <!-- 添加模块紧邻模块列表，展开更多与更多操作排在其后 -->
+          <!-- 添加模块与导入简历是高频入口，固定在操作区顶部 -->
           <AddModule />
-          <button
-            v-if="system.moreOperationsExpanded"
-            type="button"
-            class="rail-action flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 rounded-3xl p-1 text-[12px] text-sf-text transition-colors select-none hover:bg-sf-bg"
-            aria-expanded="true"
-            @click="system.moreOperationsExpanded = false"
-          >
-            <SfIcon icon="fa-solid:caret-up" size="4" />
-            <span>{{ $t("collapseSidebarMore") }}</span>
-          </button>
-          <button
-            v-else
-            type="button"
-            class="rail-action flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 rounded-3xl p-1 text-[12px] text-sf-text transition-colors select-none hover:bg-sf-bg"
-            aria-expanded="false"
-            @click="system.moreOperationsExpanded = true"
-          >
-            <SfIcon icon="fa-solid:caret-down" size="4" />
-            <span>{{ $t("expandSidebarMore") }}</span>
-          </button>
-          <!-- 更多操作高度随内容，超出后滚动；滚动区域统一交给 SfScrollbar -->
-          <SfScrollbar
-            v-if="system.moreOperationsExpanded"
-            max-height="50vh"
-            flush
-            class="h-auto! flex-none!"
-          >
-            <MoreActions />
-          </SfScrollbar>
+          <ImportResumeAction />
+          <!-- 其余操作统一收进「更多」下拉，内容在面板内展示 -->
           <SfDropdown
-            v-else
             trigger="click"
             placement="right-end"
             :show-arrow="false"
