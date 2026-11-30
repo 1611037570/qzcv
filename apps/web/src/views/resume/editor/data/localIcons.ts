@@ -83,6 +83,8 @@ import MdiEmailOutlineIcon from "@iconify-vue/mdi/email-outline";
 import MdiFileCodeOutlineIcon from "@iconify-vue/mdi/file-code-outline";
 import MdiFileDocumentOutlineIcon from "@iconify-vue/mdi/file-document-outline";
 import MdiFilePdfBoxIcon from "@iconify-vue/mdi/file-pdf-box";
+import MdiFilePlusOutlineIcon from "@iconify-vue/mdi/file-plus-outline";
+import MdiFileReplaceOutlineIcon from "@iconify-vue/mdi/file-replace-outline";
 import MdiFlagOutlineIcon from "@iconify-vue/mdi/flag-outline";
 import MdiHammerWrenchIcon from "@iconify-vue/mdi/hammer-wrench";
 import MdiHeartOutlineIcon from "@iconify-vue/mdi/heart-outline";
@@ -266,6 +268,8 @@ export const PROJECT_ICON_LIST: Record<string, Component> = {
   "mdi:file-code-outline": MdiFileCodeOutlineIcon,
   "mdi:file-document-outline": MdiFileDocumentOutlineIcon,
   "mdi:file-pdf-box": MdiFilePdfBoxIcon,
+  "mdi:file-plus-outline": MdiFilePlusOutlineIcon,
+  "mdi:file-replace-outline": MdiFileReplaceOutlineIcon,
   "mdi:flag-outline": MdiFlagOutlineIcon,
   "mdi:hammer-wrench": MdiHammerWrenchIcon,
   "mdi:heart-outline": MdiHeartOutlineIcon,

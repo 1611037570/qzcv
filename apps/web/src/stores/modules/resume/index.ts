@@ -20,6 +20,7 @@ import { createResumeRuntime } from "./resumeRuntime";
 import { initializeDefaultAddedFields } from "./hooks/useConfigTemplate";
 import type { ResumeListItem } from "./resumeCatalog";
 import { createResumeListItem } from "./resumeCatalog";
+import { migrateCustomFieldLabels } from "./hooks/useUserCustomField";
 import { loadResumeTemplateData } from "@/views/resume/template/data/resumeData";
 import { compactResumeUi, resolveResumeUi } from "@/domain/resume/theme/resumeUi";
 import type { DesensitizeConfig } from "@snowflake/resume-core/privacy";
@@ -319,6 +320,28 @@ export const useResumeStore = defineStore(
       return true;
     };
 
+    // 导入时替换当前简历：保留原编号与使用信息，仅覆盖业务数据、模块结构与排版
+    const replaceCurrentResume = (source: any) => {
+      const target = currentItem.value;
+      if (!target) return false;
+      const resume = merge(structuredClone(DEFAULT_RESUME_ITEM), source);
+      // 旧备份的自定义字段标题先迁移到数据的界面属性
+      migrateCustomFieldLabels(resume);
+      // 导入内容携带排版配置时按当前主题展开，否则沿用原简历排版
+      const ui = source?.ui ? resolveResumeUi(compactResumeUi(source.ui)) : target.ui;
+      setConfigModules(resume, resume.config.modules);
+      target.data = resume.data;
+      target.config = resume.config;
+      target.ui = ui;
+      target.usage = { ...target.usage, lastUseTime: Date.now() };
+      // 重建运行时配置，让表单与预览立即使用导入后的结构
+      editor.refreshRuntime();
+      // 覆盖后历史基准改为导入内容，避免撤销回替换前的简历
+      resetHistoryBase();
+      schedulePersistResume(target);
+      return true;
+    };
+
     // 内容变更脉冲：整份简历任一嵌套字段变化后自增，供派生逻辑在编辑停顿后统一刷新
     const contentVersion = ref(0);
     // 是否处于编辑中：内容变化后置真，停顿 EDIT_IDLE_DELAY 后置否
@@ -361,6 +384,7 @@ export const useResumeStore = defineStore(
       updateResumeTags, // 按编号修改并保存简历分类标签。
       renameResume, // 按编号重命名并保存简历
       replaceResumeData, // 根据任务开始时的内容校验后按编号写回业务数据。
+      replaceCurrentResume, // 导入时用解析结果覆盖当前简历内容，保留原编号。
       trashList,
       maxCount,
       currentIndex,

@@ -23,6 +23,14 @@ const router = useRouter();
 const parsing = ref(false);
 const parseProgress = ref("");
 const pendingResume = ref(null);
+// 已选择的导入格式：pdf、markdown、json；为空表示停留在格式菜单
+const pendingFormat = ref(null);
+// 编辑器导入目标：replace 替换当前简历，new 另存为新简历；为空时先询问去向
+const importTarget = ref(null);
+// 编辑器入口可直接替换当前简历，无需占用新的简历名额
+const canReplaceCurrent = computed(() => props.jumpAfterImport && !!resumeStore.currentItem);
+// 当前导入是否走替换当前简历（仅编辑器入口可选）
+const isReplaceImport = computed(() => canReplaceCurrent.value && importTarget.value === "replace");
 // 待导入文件的来源格式，用于导入成功后上报动作
 const pendingDocFormat = ref("");
 let parseController = null;
@@ -72,6 +80,8 @@ const cancelImport = () => {
   parseController = null;
   parsing.value = false;
   pendingResume.value = null;
+  pendingFormat.value = null;
+  importTarget.value = null;
   pendingDocFormat.value = "";
 };
 watch(visible, (open) => { if (!open) cancelImport(); }, { flush: "sync" });
@@ -87,7 +97,8 @@ const configureParseModel = () => {
 // PDF 与 Markdown 共用选择、解析、字段核验、预览确认和取消流程。
 const importDocumentConfig = async (format) => {
   if (parsing.value || choosingDocument || pendingResume.value) return;
-  if (!ensureCapacity()) return;
+  // 替换当前简历不占名额，另存为新简历仍需先确认容量
+  if (!isReplaceImport.value && !ensureCapacity()) return;
   const isPdf = format === "pdf";
   const click = isPdf ? clickPdf : clickMarkdown;
   const remove = isPdf ? removePdf : removeMarkdown;
@@ -128,8 +139,8 @@ const importDocumentConfig = async (format) => {
     remove();
   }
   if (!file || !visible.value || version !== importVersion) return;
-  // 文件选择期间可能新增简历，解析请求发出前再次核对名额。
-  if (!ensureCapacity()) return;
+  // 文件选择期间可能新增简历，解析请求发出前再次核对名额；替换当前简历不占名额。
+  if (!isReplaceImport.value && !ensureCapacity()) return;
   const controller = new AbortController();
   parseController = controller;
   parsing.value = true;
@@ -161,26 +172,59 @@ const importDocumentConfig = async (format) => {
   }
 };
 
+// 导入成功后统一上报来源格式并关闭弹窗
+const finishImport = () => {
+  // 导入成功后按来源格式上报一次导入动作
+  trackResumeAction({ eventType: "import", fileType: pendingDocFormat.value });
+  pendingResume.value = null;
+  pendingFormat.value = null;
+  importTarget.value = null;
+  pendingDocFormat.value = "";
+  visible.value = false;
+  ElMessage.success({ message: $t("resumeImportSuccess"), position: "top-right", offset: 40 });
+};
+
+// 按已选导入目标落库：替换当前简历或另存为新简历
+const applyImport = (resume) => {
+  const ok = isReplaceImport.value
+    ? resumeStore.replaceCurrentResume(resume)
+    : resumeStore.addResume(resume, props.jumpAfterImport);
+  if (ok) finishImport();
+};
+
+// 点击格式卡片：编辑器先询问导入去向，其他入口直接开始导入
+const chooseImportFormat = (format) => {
+  importTarget.value = null;
+  if (canReplaceCurrent.value) {
+    pendingFormat.value = format;
+    return;
+  }
+  runFormatImport(format);
+};
+
+// 选定去向后再开始选择文件
+const selectImportTarget = (target) => {
+  importTarget.value = target;
+  runFormatImport(pendingFormat.value);
+};
+
+// 按格式启动对应的文件选择与解析流程
+const runFormatImport = (format) => {
+  if (format === "json") importJsonConfig();
+  else importDocumentConfig(format);
+};
+
 // 转换后的结果仅在确认时创建，提示信息不进入简历存储。
 const confirmImport = () => {
   const item = pendingResume.value;
   if (!item) return;
   const { warnings, ...resume } = item;
-  if (resumeStore.addResume(resume, props.jumpAfterImport)) {
-    // 导入成功后按来源格式上报一次导入动作
-    trackResumeAction({
-      eventType: "import",
-      fileType: pendingDocFormat.value === "pdf" ? "pdf" : "markdown",
-    });
-    pendingResume.value = null;
-    visible.value = false;
-    ElMessage.success({ message: $t("resumeImportSuccess"), position: "top-right", offset: 40 });
-  }
+  applyImport(resume);
 };
 
-// 打开导入弹窗：提前判断简历数量是否已达上限
+// 打开导入弹窗：先展示格式菜单，其他入口提前判断简历数量是否已达上限
 const handleOpenImport = () => {
-  if (resumeStore.remainingSlots === 0) {
+  if (!canReplaceCurrent.value && resumeStore.remainingSlots === 0) {
     ElMessage.warning({
       message: $t("resumeImportMaxLimit", { max: resumeStore.maxCount }),
       position: "top-right",
@@ -188,6 +232,9 @@ const handleOpenImport = () => {
     });
     return;
   }
+  // 每次打开都回到格式菜单
+  pendingFormat.value = null;
+  importTarget.value = null;
   visible.value = true;
 };
 // 选择 JSON 配置文件
@@ -237,14 +284,9 @@ const parseJsonConfig = async (file) => {
       (item.usage?.tags !== undefined && (!Array.isArray(item.usage.tags) || !item.usage.tags.every((tag) => typeof tag === "string")))) {
       throw new Error($t("resumeImportInvalidBackup"));
     }
-    // 以解析出的完整简历创建新简历，编辑器入口导入后跳到新简历。
-    // 编辑器入口导入后进入新简历，列表页入口继续停留在列表。
-    const ok = resumeStore.addResume(item, props.jumpAfterImport);
-    if (ok) {
-      // 导入成功后上报一次 JSON 导入动作
-      trackResumeAction({ eventType: "import", fileType: "json" });
-      ElMessage.success({ message: $t("resumeImportSuccess"), position: "top-right", offset: 40 });
-    }
+    // 记录来源格式后按已选导入目标落库
+    pendingDocFormat.value = "json";
+    applyImport(item);
   } catch (error) {
     console.error("解析简历文件失败:", error);
     ElMessage.error({ message: $t("resumeImportJsonParseFailed"), position: "top-right", offset: 40 });
@@ -264,8 +306,8 @@ const importItems = computed(() => {
       iconClass: "bg-sf-error-2 text-sf-error",
       // 格式说明
       desc: $t("resumeImportPdfParseDesc"),
-      // 文件选择入口
-      fn: () => importDocumentConfig("pdf"),
+      // 文件选择入口：先确认导入去向
+      fn: () => chooseImportFormat("pdf"),
     },
     {
       // 格式标题
@@ -276,8 +318,8 @@ const importItems = computed(() => {
       iconClass: "import-markdown-icon",
       // 格式说明
       desc: $t("resumeImportMarkdownParseDesc"),
-      // 文件选择入口
-      fn: () => importDocumentConfig("markdown"),
+      // 文件选择入口：先确认导入去向
+      fn: () => chooseImportFormat("markdown"),
     },
     {
       // 格式标题
@@ -288,8 +330,39 @@ const importItems = computed(() => {
       iconClass: "bg-sf-theme-3 text-sf-theme",
       // 格式说明
       desc: $t("resumeImportJsonBackupDesc"),
-      // 文件选择入口
-      fn: importJsonConfig,
+      // 文件选择入口：先确认导入去向
+      fn: () => chooseImportFormat("json"),
+    },
+  ];
+});
+
+// 编辑器导入的去向选项：替换当前简历或另存为新简历
+const importChoiceItems = computed(() => {
+  i18n.global.locale.value;
+  return [
+    {
+      // 选项标题
+      title: $t("resumeImportChoiceReplaceTitle"),
+      // 选项说明
+      desc: $t("resumeImportChoiceReplaceDesc"),
+      // 选项图标
+      icon: "mdi:file-replace-outline",
+      // 说明文字配色：替换会删除原内容，使用警示色
+      descClass: "text-sf-error",
+      // 选项执行：选择替换当前简历
+      fn: () => selectImportTarget("replace"),
+    },
+    {
+      // 选项标题
+      title: $t("resumeImportChoiceNewTitle"),
+      // 选项说明
+      desc: $t("resumeImportChoiceNewDesc"),
+      // 选项图标
+      icon: "mdi:file-plus-outline",
+      // 说明文字配色
+      descClass: "text-sf-text-3",
+      // 选项执行：选择另存为新简历
+      fn: () => selectImportTarget("new"),
     },
   ];
 });
@@ -303,13 +376,34 @@ const importItems = computed(() => {
       {{ $t("resumeImportResume") }}
     </SfButton>
   </slot>
-  <SfModal v-model="visible" :title="$t('resumeImportResume')" :width="parsing || pendingResume ? '600px' : '720px'" title-class="justify-start! text-xl!">
+  <SfModal v-model="visible" :title="$t('resumeImportResume')" :width="parsing || pendingResume || (canReplaceCurrent && pendingFormat && !importTarget) ? '600px' : '720px'" title-class="justify-start! text-xl!">
     <div v-if="parsing" class="flex w-full flex-col items-center gap-3 p-3">
       <SfIcon icon="line-md:loading-twotone-loop" size="8" class="text-sf-theme" />
       <div class="text-base">{{ parseProgress }}</div>
       <SfButton type="bg" @click="cancelImport">{{ $t("resumeImportCancelParsing") }}</SfButton>
     </div>
     <ImportResumePreview v-else-if="pendingResume" :resume="pendingResume" @confirm="confirmImport" @cancel="cancelImport" />
+    <!-- 编辑器点击格式卡片后询问去向：替换当前简历或另存为新简历 -->
+    <div v-else-if="canReplaceCurrent && pendingFormat && !importTarget" class="flex w-full flex-col gap-3">
+      <button
+        v-for="item in importChoiceItems"
+        :key="item.title"
+        type="button"
+        class="group flex w-full items-center gap-3 rounded-3xl border border-sf-b bg-sf-bg p-3 text-left transition-colors duration-200 hover:border-sf-theme"
+        @click="item.fn"
+      >
+        <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sf-theme-3 text-sf-theme">
+          <SfIcon :icon="item.icon" size="6" />
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-base font-semibold text-sf-text">{{ item.title }}</span>
+          <span class="mt-3 block text-sm leading-6" :class="item.descClass">{{ item.desc }}</span>
+        </span>
+      </button>
+      <div class="flex justify-end">
+        <SfButton type="bg" @click="pendingFormat = null">{{ $t("resumeImportCancel") }}</SfButton>
+      </div>
+    </div>
     <!-- 菜单使用自然内容高度，避免窄屏滚动时底部被裁切。 -->
     <SfScrollbar v-else class="import-scrollbar h-auto! flex-none!" max-height="70vh">
       <div>

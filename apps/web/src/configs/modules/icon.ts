@@ -122,6 +122,8 @@ export const ICON_LIST: Record<string, IconItem> = {
   "mdi:file-document-outline": { icon: "mdi:file-document-outline" },
   "mdi:hammer-wrench": { icon: "mdi:hammer-wrench" },
   "mdi:file-code-outline": { icon: "mdi:file-code-outline" },
+  "mdi:file-replace-outline": { icon: "mdi:file-replace-outline", name: "替换简历" },
+  "mdi:file-plus-outline": { icon: "mdi:file-plus-outline", name: "另存为新简历" },
   "mdi:code-tags": { icon: "mdi:code-tags" },
   "logos:axios": { icon: "logos:axios" },
   "mdi:video": { icon: "mdi:video" },
