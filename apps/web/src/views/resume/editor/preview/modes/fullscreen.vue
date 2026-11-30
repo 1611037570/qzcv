@@ -5,6 +5,8 @@ import { $t } from "@/locales";
 import { useOverlayKeys } from "@/hooks/modules/useOverlayKeys";
 import ResumePages from "../resumePages/index.vue";
 import ScaleContainer from "../scaleContainer/index.vue";
+import { resolvePaperSize } from "@/domain/resume/theme/paperSize";
+import { computed } from "vue";
 
 defineOptions({ name: "FullscreenPreview" });
 
@@ -28,6 +30,9 @@ const props = defineProps({
     default: undefined,
   },
 });
+
+// 全屏缩放按当前简历纸张适配
+const pageSize = computed(() => resolvePaperSize(props.item?.ui?.page?.paperSize));
 
 // ESC 关闭走弹层仲裁：弹窗或确认框盖在本层之上时，按键只作用于最上层。
 // 关闭由父组件统一处理，发送 close 由父复位 visible。
@@ -63,7 +68,7 @@ const handleBackdropClick = (event) => {
       </div>
       <!-- 缩放预览内容 -->
       <div class="min-h-0 flex-1">
-        <ScaleContainer :show-toolbar="false">
+        <ScaleContainer :show-toolbar="false" :page-size="pageSize">
           <ResumePages
             :item="item"
             :expanded-fields="expandedFields"

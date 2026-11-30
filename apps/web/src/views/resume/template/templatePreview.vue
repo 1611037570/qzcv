@@ -6,8 +6,8 @@ import { storeToRefs } from "pinia";
 import { useOverlayKeys } from "@/hooks/modules/useOverlayKeys";
 import { useThemeStore } from "@/stores/modules/theme";
 import { darkThemeColors, lightThemeColors } from "@/configs/modules/theme";
-import { RESUME_HEIGHT, RESUME_WIDTH } from "@/views/resume/editor/preview/shared/constants";
 import ResumePages from "@/views/resume/editor/preview/resumePages/index.vue";
+import { resolvePaperSize } from "@/domain/resume/theme/paperSize";
 
 defineOptions({ name: "ResumePreview" });
 
@@ -82,11 +82,13 @@ const stageSize = ref({ width: 0, height: 0 });
 const contentSize = ref({ width: 0, height: 0 });
 const previousBodyOverflow = ref(null);
 
+// 纸张尺寸跟随当前简历，缺失时回退 A4
+const paperMetrics = computed(() => resolvePaperSize(props.item?.ui?.page?.paperSize));
 // 缩放基准固定为单页尺寸：让一页正好铺满舞台，多页内容超出后靠滚动查看
 const scale = computed(() => {
   const { width: stageWidth, height: stageHeight } = stageSize.value;
   if (!stageWidth || !stageHeight) return 1;
-  return Math.min(stageWidth / RESUME_WIDTH, stageHeight / RESUME_HEIGHT);
+  return Math.min(stageWidth / paperMetrics.value.widthPx, stageHeight / paperMetrics.value.heightPx);
 });
 
 const scaledContentStyle = computed(() => ({

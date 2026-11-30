@@ -17,7 +17,6 @@ import { resolveThemePageAppearance, resolveResumeUi, resolveThemeDecisions } fr
 import { provideResumePreviewContext } from "../shared/previewContext";
 import { isEmptyResume } from "../../hooks/useResumeStats";
 import { getResumeFooterText } from "../shared/footerTemplates";
-import { RESUME_HEIGHT, RESUME_WIDTH } from "../shared/constants";
 import { $t } from "@/locales";
 
 defineOptions({ name: "ResumePages" });
@@ -123,7 +122,7 @@ const measureTreeStyle = computed(() => ({
   ...lineHeightStyle.value,
   backgroundColor: ui.value.page?.background || "#ffffff",
   color: ui.value.font?.color || "#000", // 测量树与正式页面共用当前正文颜色
-  minHeight: `${RESUME_HEIGHT}px`,
+  minHeight: `${paperSize.value.heightPx}px`, // 测量宿主最小高度跟随当前纸张
   // 纹理层用负层级绘制：宿主需要建立独立层叠上下文，纹理才压在底色之上、正文之下
   isolation: "isolate",
 }));
@@ -211,6 +210,7 @@ const {
   columnWidths,
   measureGroups,
   probeNodeIds,
+  paperSize,
 } = useResumeLayout({
   measureRef: layoutMeasureRef,
   data: dataRef,
@@ -235,6 +235,7 @@ provideResumePreviewContext({
   theme: themeStyles,
   themeDecisions, // 当前主题固定版式与纸张外观
   layout, // 图片等正文组件复用公共引擎结算后的几何
+  pageSize: paperSize, // 当前纸张宽高，主题纹理按纸张宽度绘制
   userHiddenFields,
   userFieldOrder,
   userFieldLabels,
@@ -290,6 +291,7 @@ defineExpose({
     <div v-if="isEmpty" ref="rootRef" class="relative flex flex-col">
       <ResumePageShell
         :ui="ui"
+        :page-size="paperSize"
         :styles="{ paddingStyle, fontStyle, lineHeightStyle }"
         :show-page-number="showPageNumber"
         :show-debug="showLayoutDebug"
@@ -318,7 +320,7 @@ defineExpose({
           :probe-node-ids="probeNodeIds"
           :region-configs="layout.regions"
           :top-region-id="fullBleedTopRegionId"
-          :width="RESUME_WIDTH"
+          :width="paperSize.widthPx"
           :root-class="ui.font?.family"
           :root-style="measureTreeStyle"
           :page-padding="pagePadding"
@@ -352,6 +354,7 @@ defineExpose({
             class="cursor-pointer"
             :key="page.pageIndex"
             :ui="ui"
+            :page-size="paperSize"
             :styles="{ paddingStyle, fontStyle, lineHeightStyle }"
             :show-page-number="showPageNumber"
             :show-debug="showLayoutDebug"

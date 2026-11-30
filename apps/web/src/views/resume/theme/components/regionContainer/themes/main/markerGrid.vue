@@ -1,24 +1,24 @@
 <script setup>
 import { computed } from "vue";
-import { RESUME_WIDTH } from "@/views/resume/editor/preview/shared/constants";
 import { useResumePreviewContext } from "@/views/resume/editor/preview/shared/previewContext";
 
-// 点阵格距取页面八等分单元的三分之一，与页面虚线网格保持整数倍呼应。
-const GRID_UNIT = RESUME_WIDTH / 8;
-// 点阵单元格边长：细密但不压正文
-const GRID_CELL = GRID_UNIT / 3;
 // 点阵圆点直径：隐约的交叉点提示
 const GRID_DOT = 1;
 
 const {
   theme: { themeColor },
+  pageSize,
 } = useResumePreviewContext();
+// 点阵格距取当前纸张八等分单元的三分之一，与页面虚线网格保持整数倍呼应。
+const GRID_UNIT = computed(() => pageSize.value.widthPx / 8);
+// 点阵单元格边长：细密但不压正文
+const GRID_CELL = computed(() => GRID_UNIT.value / 3);
 
 // 纹理画在正文自身的内容盒上，装饰只用绝对定位，不改变分页尺寸。
 const regionStyle = computed(() => ({
   "--marker-region-dot": `color-mix(in srgb, ${themeColor.value} 26%, transparent)`, // 点阵圆点颜色
-  "--marker-region-cell": `${GRID_CELL}px`, // 点阵单元格边长
-  "--marker-region-offset": `${GRID_CELL / 2}px`, // 圆点在单元格内的居中偏移
+  "--marker-region-cell": `${GRID_CELL.value}px`, // 点阵单元格边长
+  "--marker-region-offset": `${GRID_CELL.value / 2}px`, // 圆点在单元格内的居中偏移
   "--marker-region-dot-size": `${GRID_DOT}px`, // 单个圆点的直径
 }));
 </script>

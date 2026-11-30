@@ -1,10 +1,11 @@
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { $t } from "@/locales";
 import ResumePages from "@/views/resume/editor/preview/resumePages/index.vue";
 import { waitForExportResources } from "@/views/resume/editor/preview/resumePages/export/exportResources";
 import { getExportLayoutStatus } from "@/views/resume/editor/preview/resumePages/export/exportLayout";
+import { resolvePaperSize } from "@/domain/resume/theme/paperSize";
 
 const payload = window.__SNOWFLAKE_RESUME_PRINT_DATA__ || {};
 const route = useRoute();
@@ -16,6 +17,12 @@ const isReady = ref(false);
 const previewRef = ref(null); // 当前打印实例公开的测量与分页状态
 const printRootRef = ref(null); // 稳定的打印宿主，资源等待覆盖当前简历与测量树
 const renderError = ref(""); // 无效计划与超时的打印说明
+// 打印纸张跟随简历配置，缺失时回退 A4
+const paperMetrics = computed(() => resolvePaperSize(item.value?.ui?.page?.paperSize));
+// 打印页面尺寸只能通过样式规则声明，不能使用 CSS 变量
+const printPageStyle = computed(() => `
+  @page { size: ${paperMetrics.value.cssPageSize}; margin: 0; }
+`);
 let cancelRenderWait = () => {}; // 结束旧打印等待并释放定时器
 let renderVersion = 0; // 隔离重复载荷与已卸载的等待任务
 
@@ -125,11 +132,14 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <!-- 打印纸张按当前简历尺寸声明，服务端渲染与浏览器打印共用 -->
+  <component :is="'style'">{{ printPageStyle }}</component>
   <main
     ref="printRootRef"
     class="resume-print-page"
     data-pdf-render-root
     :data-pdf-ready="isReady ? 'true' : 'false'"
+    :style="{ '--resume-print-width': `${paperMetrics.widthPx}px` }"
   >
     <ResumePages
       v-if="item"
@@ -143,11 +153,6 @@ onBeforeUnmount(() => {
 </template>
 
 <style>
-@page {
-  size: A4;
-  margin: 0;
-}
-
 html,
 body,
 #app {
@@ -169,7 +174,7 @@ body {
 }
 
 .resume-print-page {
-  width: 794px;
+  width: var(--resume-print-width, 794px);
   height: auto !important;
   min-height: 0 !important;
   background: #fff;

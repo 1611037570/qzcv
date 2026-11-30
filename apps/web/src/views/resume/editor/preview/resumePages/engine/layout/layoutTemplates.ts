@@ -234,6 +234,7 @@ export const createDefaultPageLayoutTemplate = ({
   gap,
   leftWidthPercent,
   columns,
+  pageSize,
 }: {
   /** 页面布局模板编号。 */
   templateId: PageLayoutTemplateId;
@@ -251,11 +252,13 @@ export const createDefaultPageLayoutTemplate = ({
   leftWidthPercent?: number;
   /** 双栏栏内模块顺序。 */
   columns?: LayoutColumns | null;
+  /** 当前纸张尺寸，缺省使用 A4。 */
+  pageSize?: PageSize;
 }) =>
   createPageLayoutTemplate({
     templateId,
     moduleKeys,
-    pageSize: { width: RESUME_WIDTH, height: RESUME_HEIGHT },
+    pageSize: pageSize ?? { width: RESUME_WIDTH, height: RESUME_HEIGHT },
     pagePadding: {
       top: paddingTop, // 页面上边距
       right: paddingHorizontal,

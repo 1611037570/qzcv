@@ -5,6 +5,8 @@ export interface LongImagePdfRequest {
   width: number;
   /** 画布像素高度，用于计算纸张比例 */
   height: number;
+  /** 导出纸张宽度（mm），决定 PDF 页面宽度 */
+  widthMm: number;
 }
 
 export type LongImagePdfResponse = {
@@ -18,8 +20,8 @@ export type LongImagePdfResponse = {
 interface LongImagePdfJob {
   /** 后台文件生成结果 */
   result: Promise<Blob>;
-  /** 将图片数据和尺寸发送到后台 */
-  write: (image: ArrayBuffer, width: number, height: number) => void;
+  /** 将图片数据、像素尺寸与纸张宽度发送到后台 */
+  write: (image: ArrayBuffer, width: number, height: number, widthMm: number) => void;
   /** 释放后台线程及取消监听 */
   dispose: () => void;
 }
@@ -48,7 +50,7 @@ export const createLongImagePdfJob = (signal: AbortSignal): LongImagePdfJob => {
   if (signal.aborted) dispose();
   return {
     result, // 后台生成的文件
-    write: (image, width, height) => worker.postMessage({ image, width, height } satisfies LongImagePdfRequest, [image]), // 转移图片数据
+    write: (image, width, height, widthMm) => worker.postMessage({ image, width, height, widthMm } satisfies LongImagePdfRequest, [image]), // 转移图片数据
     dispose, // 释放后台任务
   };
 };

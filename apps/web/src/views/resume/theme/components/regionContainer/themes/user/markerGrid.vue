@@ -1,20 +1,20 @@
 <script setup>
 import { computed } from "vue";
-import { RESUME_WIDTH } from "@/views/resume/editor/preview/shared/constants";
 import { useResumePreviewContext } from "@/views/resume/editor/preview/shared/previewContext";
-
-// 基线刻度按页面八等分单元分布，与页面竖网和正文点阵同源。
-const GRID_UNIT = RESUME_WIDTH / 8;
 
 const {
   theme: { themeColor },
+  pageSize,
 } = useResumePreviewContext();
+
+// 基线刻度按当前纸张八等分单元分布，与页面竖网和正文点阵同源。
+const GRID_UNIT = computed(() => pageSize.value.widthPx / 8);
 
 // 基线只画在两处：一条整宽细线做量尺，刻度短线与网格单元同距。
 const headerStyle = computed(() => ({
   "--marker-user-line": `color-mix(in srgb, ${themeColor.value} 34%, transparent)`, // 基线细线颜色
   "--marker-user-tick": `color-mix(in srgb, ${themeColor.value} 55%, transparent)`, // 刻度短线颜色
-  "--marker-user-unit": `${GRID_UNIT}px`, // 刻度间距，与页面网格单元等宽
+  "--marker-user-unit": `${GRID_UNIT.value}px`, // 刻度间距，与页面网格单元等宽
 }));
 </script>
 

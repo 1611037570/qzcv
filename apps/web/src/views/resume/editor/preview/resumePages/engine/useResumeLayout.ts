@@ -1,7 +1,8 @@
 import type { ThemeDecisions } from "@/domain/resume/theme/themeDecisions";
 import { resolveUserTemplate } from "@/domain/resume/theme/userTemplates";
+import { resolvePaperSize } from "@/domain/resume/theme/paperSize";
 import { computed, type ComputedRef, type Ref } from "vue";
-import { getContentHeight, RESUME_WIDTH } from "../../shared/constants";
+import { getContentHeight } from "../../shared/constants";
 import { defaultLeftColumnWidth } from "@/domain/resume/theme/uiConfig";
 import { createLayoutNodeBuilder } from "./adapter/buildLayoutNodes";
 import { createResumeLayout } from "./layout/createResumeLayout";
@@ -75,17 +76,26 @@ export const useResumeLayout = ({
   const activeModuleKeys = computed(() => [
     ...new Set(nodes.value.map((node) => node.sourceModuleKey)),
   ]);
+  // 纸张尺寸：分页、测量与渲染共用同一份取值，缺失配置时回退 A4
+  const paperSize = computed(() => resolvePaperSize(ui.value.page?.paperSize));
   // 纸张边框宽度：参与页面内容宽高，渲染层与测量宿主都用同一份取值
   const pageBorderWidth = computed(() => Math.max(0, Number(themeDecisions.value.pageBorder.width) || 0));
   const pageTop = computed(() => Number(ui.value.page?.padding?.top) || 0);
   const pageBottom = computed(() => Number(ui.value.page?.padding?.bottom) || 0);
   const laterPageAvailableHeight = computed(() =>
-    getContentHeight(pageTop.value, pageBottom.value, ui.value.page?.showFooter ?? false, pageBorderWidth.value),
+    getContentHeight(
+      pageTop.value,
+      pageBottom.value,
+      ui.value.page?.showFooter ?? false,
+      pageBorderWidth.value,
+      paperSize.value.heightPx,
+    ),
   );
   const layout = computed<PageLayoutConfig>(() =>
     createResumeLayout({
       ui: ui.value,
       themeDecisions: themeDecisions.value, // 主题决定页面版式
+      pageSize: { width: paperSize.value.widthPx, height: paperSize.value.heightPx }, // 当前纸张宽高
       moduleKeys: activeModuleKeys.value,
       paddingTop: pageTop.value, // 独立上边距
       paddingBottom: pageBottom.value, // 独立下边距
@@ -133,14 +143,14 @@ export const useResumeLayout = ({
   // 页面内容宽度：整页宽扣掉纸张边框与左右页边距
   const contentWidth = computed(
     () =>
-      RESUME_WIDTH -
+      paperSize.value.widthPx -
       pageBorderWidth.value * 2 -
       (Number(ui.value.page?.padding?.horizontal) || 0) * 2,
   );
   // 栏宽解析只做一次：测量宿主与真实渲染共用同一份栏宽，避免两处各算一遍
   // 标语栏使用纸张内圈全宽，其他栏沿用页面左右留白后的内容宽度。
   const columnWidths = computed(() =>
-    resolveColumnWidths(layout.value, contentWidth.value, RESUME_WIDTH - pageBorderWidth.value * 2),
+    resolveColumnWidths(layout.value, contentWidth.value, paperSize.value.widthPx - pageBorderWidth.value * 2),
   );
   // 节点只按模块索引一次，栏内有序列表由测量与分页共同复用。
   const nodesByModule = computed(() => {
@@ -273,6 +283,7 @@ export const useResumeLayout = ({
     pagePlan,
     moduleKeys: activeModuleKeys,
     fullBleedTopRegionId,
+    paperSize,
     contentWidth,
     columnWidths,
     measureGroups,

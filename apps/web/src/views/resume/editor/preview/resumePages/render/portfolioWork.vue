@@ -30,6 +30,7 @@ const pageHeight = computed(() => {
     Number(ui.value.page?.padding?.bottom) || 0,
     ui.value.page?.showFooter ?? false,
     Number(themeDecisions.value.pageBorder.width) || 0,
+    layout.value.pageSize.height, // 图片可用高度跟随当前纸张
   ) - regionPaddingHeight);
 });
 // 先扣除名称、描述、间距和条目外观留白，再给图片分配剩余高度。

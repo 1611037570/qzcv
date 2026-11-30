@@ -1,21 +1,23 @@
 <script setup>
 import { useIntersectionObserver, useMutationObserver, useResizeObserver } from "@vueuse/core";
-import { onBeforeUnmount, ref } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import ResumePages from "../resumePages/index.vue";
 import ResumePreviewSkeleton from "@/views/resume/components/resumePreviewSkeleton.vue";
-import { RESUME_HEIGHT, RESUME_WIDTH } from "../shared/constants";
+import { resolvePaperSize } from "@/domain/resume/theme/paperSize";
 import { enqueueThumbMount } from "./thumbMountQueue";
 
 defineOptions({ name: "ThumbPreview" });
 
 
-// 简历缩略图：将 A4 简历页面缩放至容器尺寸并居中显示，适配任意容器大小
-defineProps({
+// 简历缩略图：将简历页面缩放至容器尺寸并居中显示，适配任意容器大小
+const props = defineProps({
   item: {
     type: Object,
     required: true,
   },
 });
+// 缩略图按当前简历纸张比例缩放
+const paperMetrics = computed(() => resolvePaperSize(props.item?.ui?.page?.paperSize));
 
 const wrapRef = ref(null);
 const scale = ref(1);
@@ -24,7 +26,15 @@ useResizeObserver(wrapRef, ([entry]) => {
   const { width, height } = entry.contentRect;
   if (width <= 0 || height <= 0) return;
   // 按较短的一侧缩放，确保整页简历都落在缩略图容器内。
-  scale.value = Math.min(width / RESUME_WIDTH, height / RESUME_HEIGHT);
+  scale.value = Math.min(width / paperMetrics.value.widthPx, height / paperMetrics.value.heightPx);
+});
+// 纸张尺寸异步就绪时重新计算缩放
+watch(paperMetrics, () => {
+  const el = wrapRef.value;
+  if (!el) return;
+  const { width, height } = el.getBoundingClientRect();
+  if (width <= 0 || height <= 0) return;
+  scale.value = Math.min(width / paperMetrics.value.widthPx, height / paperMetrics.value.heightPx);
 });
 
 // 根节点与挂载标记：进入视口后才渲染缩略图，避免同屏多实例一次性渲染整份简历

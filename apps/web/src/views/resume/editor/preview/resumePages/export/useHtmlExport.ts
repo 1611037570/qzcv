@@ -3,7 +3,7 @@ import { collectResumeStyles } from "./exportStyles";
 import { nextTick } from "vue";
 import { useResumeName } from "../../../../hooks/useResumeName";
 import { useResumeStore } from "@/stores";
-import { RESUME_WIDTH } from "../../shared/constants";
+import { resolvePaperSize } from "@/domain/resume/theme/paperSize";
 import { stripEditorPageFrame } from "./pageFrame";
 
 type ResumeRootRef = { value: HTMLElement | null };
@@ -77,6 +77,8 @@ const escapeHtml = (value: string) =>
 export const exportHtml = async (rootRef: ResumeRootRef, onSuccess?: () => void) => {
   const resumeStore = useResumeStore();
   const { getExportFileName, resumeTitle } = useResumeName();
+  // 导出纸张跟随当前简历配置，缺失时回退 A4
+  const paper = resolvePaperSize(resumeStore.currentUI?.page?.paperSize);
   const signal = resumeStore.beginPrinting();
   if (!signal) return;
   // 记录导出所属简历，避免旧导出任务下载新简历内容
@@ -127,12 +129,12 @@ export const exportHtml = async (rootRef: ResumeRootRef, onSuccess?: () => void)
   <style>
 ${styles}
     html, body { margin: 0; padding: 0; background: #f3f4f6; }
-    body { min-width: ${RESUME_WIDTH}px; }
+    body { min-width: ${paper.widthPx}px; }
     .resume-html-export { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 0; }
     .resume-html-export .resume-page-item { flex: none; box-shadow: 0 2px 12px rgb(0 0 0 / 0.12); }
     .resume-html-export [contenteditable="true"] { outline: none; }
     @media print {
-      @page { size: A4; margin: 0; }
+      @page { size: ${paper.cssPageSize}; margin: 0; }
       html, body { background: #fff; }
       .resume-html-export { gap: 0; padding: 0; }
       .resume-html-export .resume-page-item { box-shadow: none; page-break-after: always; break-after: page; }

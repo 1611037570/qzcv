@@ -26,6 +26,7 @@ const resolveWatchSignature = (source: Record<string, any>): string => {
   const theme = source?.theme ?? {};
   const layout = source?.layout ?? {};
   return [
+    page.paperSize, // 换纸后宽高变化，必须重新测量
     page.padding?.top,
     page.padding?.bottom,
     page.padding?.horizontal,

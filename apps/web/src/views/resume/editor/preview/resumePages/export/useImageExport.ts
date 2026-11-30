@@ -9,6 +9,7 @@ import { storeToRefs } from "pinia";
 import { useResumeName } from "../../../../hooks/useResumeName";
 import { useResumeStore } from "@/stores";
 import { resolveThemeDecisions } from "@/views/resume/theme";
+import { resolvePaperSize } from "@/domain/resume/theme/paperSize";
 import { cloneExportContent } from "./exportContent";
 import { collectResumeStyles } from "./exportStyles";
 import { waitForExportResources, waitForExportTask } from "./exportResources";
@@ -177,6 +178,7 @@ const exportLongImage = async (
   try {
     // 纸张底色来自简历 ui，边框按主题编号解析，外轮廓统一使用直角。
     const page = currentUI.value?.page || {};
+    const paperMetrics = resolvePaperSize(page.paperSize);
     const { pageBorder } = resolveThemeDecisions(currentUI.value?.theme?.template);
     const paper: PaperSurface = {
       background: page.background || "#ffffff",
@@ -201,7 +203,7 @@ const exportLongImage = async (
       // 转移二进制数据，后台返回文件后由主线程统一下载。
       const imageBytes = await waitForExportTask(blob.arrayBuffer(), signal);
       if (signal.aborted || !isCurrentResume()) return;
-      pdfJob!.write(imageBytes, canvas.width, canvas.height);
+      pdfJob!.write(imageBytes, canvas.width, canvas.height, paperMetrics.widthMm);
       blob = await pdfJob!.result;
       if (signal.aborted || !isCurrentResume()) return;
     }

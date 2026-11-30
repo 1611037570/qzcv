@@ -4,6 +4,7 @@ import { useResumeStore } from "@/stores";
 import { useResumeName } from "../../../../hooks/useResumeName";
 import { cloneExportContent } from "./exportContent";
 import { waitForExportResources } from "./exportResources";
+import { resolvePaperSize } from "@/domain/resume/theme/paperSize";
 
 type ResumeRootRef = { value: HTMLElement | null };
 
@@ -47,6 +48,8 @@ export const printResume = async (
   void scale;
   const resumeStore = useResumeStore();
   const { getExportFileName, resumeTitle } = useResumeName();
+  // 打印纸张跟随当前简历配置，缺失时回退 A4
+  const paper = resolvePaperSize(resumeStore.currentUI?.page?.paperSize);
   const signal = resumeStore.beginPrinting();
   if (!signal) return;
   // 记录导出所属简历，避免旧打印任务继续操作新简历
@@ -119,15 +122,15 @@ export const printResume = async (
           <title>${document.title}</title>
           <style>${styleText}</style>
           <style>
-            @page { size: A4; margin: 0; }
+            @page { size: ${paper.cssPageSize}; margin: 0; }
             html, body { margin: 0; padding: 0; background: #fff; }
-            body { width: 210mm; min-width: 794px; }
+            body { width: ${paper.widthMm}mm; min-width: ${paper.widthPx}px; }
             /* 强制打印背景色，否则浏览器默认丢弃背景导致主题色丢失 */
             html, body, .resume-iframe-print-root, .resume-iframe-print-root * {
               -webkit-print-color-adjust: exact;
               print-color-adjust: exact;
             }
-            .resume-iframe-print-root { width: 794px !important; gap: 0 !important; }
+            .resume-iframe-print-root { width: ${paper.widthPx}px !important; gap: 0 !important; }
             .resume-iframe-print-root .resume-page-item {
               margin: 0 !important;
               border-radius: 0 !important;

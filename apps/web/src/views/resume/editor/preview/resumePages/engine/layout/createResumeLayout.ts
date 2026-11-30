@@ -14,6 +14,7 @@ export const createResumeLayout = ({
   paddingHorizontal,
   gap,
   leftColumnWidth,
+  pageSize,
 }: {
   /** 用户界面配置，layout.columns 保存双栏模块顺序。 */
   ui: Record<string, any>;
@@ -31,6 +32,8 @@ export const createResumeLayout = ({
   gap: number;
   /** 双栏布局的左栏宽度占比（百分比）。 */
   leftColumnWidth?: number;
+  /** 当前纸张尺寸，缺省使用 A4。 */
+  pageSize?: { width: number; height: number };
 }): PageLayoutConfig => {
   // 页面版式只读取主题决策，用户配置不能改变它。
   const templateId = themeDecisions.layoutType;
@@ -43,6 +46,7 @@ export const createResumeLayout = ({
     gap,
     leftWidthPercent: leftColumnWidth,
     columns: ui.layout?.columns,
+    pageSize,
   });
   // 顶部独立装饰与标语从纸张顶边排版，个人信息铺顶能力读取主题声明。
   const fullBleedRegionId = themeDecisions.topDecoration

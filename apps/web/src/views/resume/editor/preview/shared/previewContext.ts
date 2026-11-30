@@ -13,6 +13,7 @@ export interface ResumePreviewContext {
   ui: ComputedRef<ResumeUi>; // 当前用户可编辑参数
   theme: ResumeTheme; // 响应式配色与排版样式
   layout: ComputedRef<PageLayoutConfig>; // 公共引擎结算的区域与栏几何，主题只能读取
+  pageSize: ComputedRef<{ widthPx: number; heightPx: number }>; // 当前纸张排版宽高，主题纹理按纸张宽度绘制
   /** 当前主题固定版式与纸张外观，独立于用户界面配置。 */
   themeDecisions: ComputedRef<ThemeDecisions>;
   userHiddenFields: ComputedRef<Set<string>>; // 个人信息隐藏字段

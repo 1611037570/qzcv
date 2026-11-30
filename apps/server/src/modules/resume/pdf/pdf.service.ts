@@ -48,8 +48,12 @@ export class PdfService implements OnModuleDestroy {
     }
 
     const browser = await this.getBrowser()
+    // 视口宽度跟随简历纸张：A4 为 794，US Letter 为 816
+    const paper = (item as { ui?: { page?: { paperSize?: string } } })?.ui?.page?.paperSize === 'letter'
+      ? { width: 816, height: 1056 }
+      : { width: 794, height: 1123 }
     const page = await browser.newPage({
-      viewport: { width: 794, height: 1123 },
+      viewport: { width: paper.width, height: paper.height },
       deviceScaleFactor: 1,
     })
 

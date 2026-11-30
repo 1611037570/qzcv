@@ -1,5 +1,6 @@
 <script setup>
 import ThumbPreview from "@/views/resume/editor/preview/modes/thumb.vue";
+import { resolvePaperSize } from "@/domain/resume/theme/paperSize";
 
 const props = defineProps({
   // 简历数据，传入后自动渲染缩略预览，内容由调用方通过默认插槽传入；不传则仅显示默认插槽（如新建简历卡片）
@@ -17,20 +18,26 @@ const getThumbItem = (item) => ({
   ui: item.ui,
 });
 const boxSize = computed(() => {
-  // 只定义宽度，高度由 A4 比例（794:1123）自动派生，调整宽度即可整体缩放
-  // 宽度已扣除 1px 描边，配合 content-box 让缩略图可用区正好是 A4，页面不会露出空隙
+  // 只定义宽度，高度按当前简历纸张比例派生，调整宽度即可整体缩放
   if (props.size == "default") {
-    return "w-[238px] aspect-[794/1123]";
+    return "w-[238px]";
   } else if (props.size == "small") {
-    return "w-[378px] aspect-[794/1123]";
+    return "w-[378px]";
   }
   return "";
+});
+// 卡片外框与简历纸张保持相同宽高比，A4 与 Letter 各自不变形
+const boxStyle = computed(() => {
+  if (!props.size) return undefined;
+  const paper = resolvePaperSize(props.item?.ui?.page?.paperSize);
+  return { aspectRatio: `${paper.widthPx} / ${paper.heightPx}` };
 });
 </script>
 
 <template>
   <div
     :class="boxSize"
+    :style="boxStyle"
     class="group relative box-content flex cursor-pointer flex-col overflow-hidden rounded-[4px] border border-sf-b bg-sf-primary transition-all duration-200 hover:scale-102 hover:border-sf-theme"
     @click="emit('click')"
   >

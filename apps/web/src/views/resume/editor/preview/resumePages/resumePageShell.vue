@@ -3,11 +3,8 @@
 // 仅排版展示，不感知分页/测量逻辑；根元素回传供缩略图测量与导出使用
 import { computed, useTemplateRef, watch } from "vue";
 import { getResumeFooterText } from "../shared/footerTemplates";
-import {
-  PAGE_NUMBER_HEIGHT,
-  RESUME_CONTAINER_HEIGHT,
-  RESUME_CONTAINER_WIDTH,
-} from "../shared/constants";
+import { PAGE_NUMBER_HEIGHT } from "../shared/constants";
+import { resolvePaperSize } from "@/domain/resume/theme/paperSize";
 import { useResumePreviewContext } from "../shared/previewContext";
 import {
   defaultPageBackground,
@@ -57,10 +54,28 @@ const props = defineProps({
   },
   // 根元素回传回调（缩略图测量 / 图片导出需要）
   onEl: Function,
+  // 当前纸张尺寸，缺省使用 A4
+  pageSize: {
+    type: Object,
+    default: undefined,
+  },
 });
 
 // 页面固定外观独立读取当前主题决策。
 const { themeDecisions } = useResumePreviewContext();
+// 纸张宽高优先读取当前简历配置，未传入时回退 A4
+const paperMetrics = computed(() =>
+  props.pageSize ?? resolvePaperSize(props.ui.page?.paperSize),
+);
+// 纸张容器尺寸，预览与导出共用同一份宽高
+const containerStyle = computed(() => ({
+  width: `${paperMetrics.value.widthPx}px`,
+  minWidth: `${paperMetrics.value.widthPx}px`,
+  maxWidth: `${paperMetrics.value.widthPx}px`,
+  height: `${paperMetrics.value.heightPx}px`,
+  minHeight: `${paperMetrics.value.heightPx}px`,
+  maxHeight: `${paperMetrics.value.heightPx}px`,
+}));
 const rootEl = useTemplateRef("rootRef");
 // 双栏内容区域铺满纸张高度，页脚覆盖在栏内预留的底部空间上。
 const fullHeightColumns = computed(() => layoutStretchesColumns(themeDecisions.value.layoutType));
@@ -129,8 +144,7 @@ watch(
         printColorAdjust: 'exact',
         WebkitPrintColorAdjust: 'exact',
       },
-      RESUME_CONTAINER_WIDTH,
-      RESUME_CONTAINER_HEIGHT,
+      containerStyle,
       hasTopRegion ? { paddingTop: '0px', paddingLeft: '0px', paddingRight: '0px' } : undefined,
       { paddingBottom: '0px' },
     ]"

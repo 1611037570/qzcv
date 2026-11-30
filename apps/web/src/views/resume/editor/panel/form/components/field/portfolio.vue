@@ -1,6 +1,6 @@
 <script setup>
 import { useImageUpload } from "@/hooks";
-import { RESUME_WIDTH } from "@/views/resume/editor/preview/shared/constants";
+import { PAPER_SIZES } from "@/domain/resume/theme/paperSize";
 import UrlInput from "./urlInput.vue";
 
 // 作品集字段：name 作品名称、url 作品链接、desc 作品描述、img 作品图片、size 图片显示大小百分比
@@ -29,7 +29,7 @@ const size = defineModel("size", {
 // 图片上传 hook：不裁切，保持原比例压缩为完整图片 Data URL
 const { openPicker, loading } = useImageUpload({
   crop: false,
-  maxWidth: RESUME_WIDTH,
+  maxWidth: PAPER_SIZES.letter.widthPx, // 按最宽纸张保留图片清晰度，避免 Letter 被额外压缩
   quality: 1, // 使用最高质量导出，避免图片质量损失
   onResult: (base64) => {
     img.value = base64;

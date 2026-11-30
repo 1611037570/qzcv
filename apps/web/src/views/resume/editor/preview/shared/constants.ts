@@ -20,30 +20,17 @@ export const PAGE_NUMBER_HEIGHT = 36;
  * @param paddingBottom - 下页边距（px）
  * @param showFooter - 是否显示页尾，默认关闭
  * @param borderWidth - 纸张边框宽度（px），缺省不描边
+ * @param pageHeight - 纸张高度（px），缺省使用 A4 高度
  */
 export const getContentHeight = (
   paddingTop: number,
   paddingBottom: number,
   showFooter = false,
   borderWidth = 0,
+  pageHeight = RESUME_HEIGHT,
 ): number =>
-  RESUME_HEIGHT -
+  pageHeight -
   Math.max(0, borderWidth) * 2 -
   paddingTop -
   Math.max(paddingBottom, showFooter ? PAGE_NUMBER_HEIGHT : 0);
-/** PDF A4 页面宽度（mm） */
-export const PDF_PAGE_WIDTH = 210;
-/** PDF A4 页面高度（mm） */
-export const PDF_PAGE_HEIGHT = 297;
-/** 简历容器宽度固定样式（分页页面与单页测量容器共用） */
-export const RESUME_CONTAINER_WIDTH = {
-  width: `${RESUME_WIDTH}px`,
-  minWidth: `${RESUME_WIDTH}px`,
-  maxWidth: `${RESUME_WIDTH}px`,
-};
-/** 简历容器高度固定样式（分页页面与单页测量容器共用） */
-export const RESUME_CONTAINER_HEIGHT = {
-  height: `${RESUME_HEIGHT}px`,
-  minHeight: `${RESUME_HEIGHT}px`,
-  maxHeight: `${RESUME_HEIGHT}px`,
-};
+

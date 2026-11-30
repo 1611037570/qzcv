@@ -8,6 +8,7 @@ import { useResumeStore, useSystemStore } from "@/stores";
 import { storeToRefs } from "pinia";
 import { computed, ref, watch } from "vue";
 import { useRuntimeData } from "../hooks/useRuntimeData";
+import { resolvePaperSize } from "@/domain/resume/theme/paperSize";
 // 全屏预览组件
 const FullscreenPreview = markRaw(defineAsyncComponent(() => import("./modes/fullscreen.vue")));
 const resumeStore = useResumeStore();
@@ -40,6 +41,8 @@ const commentWidth = computed(() => systemStore.isMobile || !systemStore.canHove
   ? 0 : commentsVisible.value && resumeStore.currentComments.length ? 324 : 36);
 const { currentData, currentConfig, currentUI, runtimeConfig, runtimeFields, previewSyncing } =
   storeToRefs(resumeStore);
+// 当前纸张尺寸：缩放适配按实际纸张计算
+const pageSize = computed(() => resolvePaperSize(currentUI.value?.page?.paperSize));
 const { markPreviewStart, markPreviewEnd } = useRuntimeData();
 // 预览区加载开始：组件初始化即记录，作为预览区加载耗时起点
 markPreviewStart();
@@ -68,7 +71,7 @@ const openFullscreen = () => {
 
 <template>
   <div ref="previewViewport" class="relative flex h-full min-w-0 flex-1 overflow-hidden">
-    <ScaleContainer v-model:comments-visible="commentsVisible" v-model:scale-mode="scaleMode" v-model:manual-scale="manualScale" class="min-w-0 flex-1" :comment-width="commentWidth" @scale-change="previewScale = $event" @fullscreen="openFullscreen">
+    <ScaleContainer v-model:comments-visible="commentsVisible" v-model:scale-mode="scaleMode" v-model:manual-scale="manualScale" class="min-w-0 flex-1" :comment-width="commentWidth" :page-size="pageSize" @scale-change="previewScale = $event" @fullscreen="openFullscreen">
       <!-- 纸张与页边批注共用缩放和滚动坐标，批注列位于纸张之外。 -->
       <div ref="previewHost" class="relative flex items-start gap-3">
         <div class="shrink-0"><ResumePage /></div>
