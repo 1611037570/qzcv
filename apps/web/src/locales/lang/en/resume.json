@@ -975,6 +975,8 @@
   "resumeCreateRetry": "Retry",
   "resumeCreateRandomPick": "Pick one at random",
   "resumeCreateRandomCard": "Random",
+  "resumeCreateBlankTitle": "Start from scratch",
+  "resumeCreateBlankCard": "New",
   "resumeCreateWriteYourself": "Start with yourself",
   "resumeCreateWriteYourselfTip": "Fill in only the header info; edit the rest in the editor",
   "resumeCreateNameLabel": "Name",

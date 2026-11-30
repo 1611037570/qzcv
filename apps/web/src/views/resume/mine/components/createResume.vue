@@ -83,10 +83,21 @@ const blankContent = ref(false);
 const formName = ref("");
 const formPosition = ref("");
 
+// 新建卡固定套用的主题：蓝色折角
+const NEW_RESUME_STYLE_ID = "blueAngleHeader";
+
 // 主动选中一套版式，内容取模板示例
 const chooseCard = (card) => {
   styleCard.value = card;
   blankContent.value = false;
+  step.value = 2;
+};
+// 新建：与随机卡同一套交互，只是主题固定为蓝色折角，内容从零开始
+const chooseNew = () => {
+  const card = cards.value.find((item) => item.id === NEW_RESUME_STYLE_ID);
+  if (!card) return;
+  styleCard.value = card;
+  blankContent.value = true;
   step.value = 2;
 };
 // 随机挑一套推荐版式，内容从零开始
@@ -246,17 +257,33 @@ watch(visible, (value) => {
           <SfButton plain @click="ensureBaseItem">{{ $t("resumeCreateRetry") }}</SfButton>
         </div>
 
-        <!-- 模板画廊：随机卡常驻首位，其余只放推荐档主题 -->
+        <!-- 模板画廊：新建卡与随机卡常驻首位，其余只放推荐档主题 -->
         <SfScrollbar v-else class="min-h-0 flex-1" flush>
           <div class="flex min-h-full shrink-0 flex-col">
             <div class="grid grid-cols-2 gap-3 pb-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+              <!-- 新建：与随机卡同一套卡片样式，主题固定为蓝色折角，内容从零开始 -->
+              <div
+                class="flex aspect-[794/1123] w-full cursor-pointer flex-col overflow-hidden rounded-[4px] border-2 border-dashed border-sf-b bg-sf-primary transition-colors hover:border-sf-theme"
+                @click="chooseNew"
+              >
+                <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 text-sf-text-2">
+                  <span class="flex h-15 w-15 items-center justify-center rounded-full bg-sf-bg-2 text-sf-text-2">
+                    <SfIcon icon="ph:file-plus-duotone" size="7" />
+                  </span>
+                  <span class="text-base font-black">{{ $t("resumeCreateBlankTitle") }}</span>
+                </div>
+                <div class="relative border-t border-sf-b bg-sf-primary p-1">
+                  <div class="truncate text-center text-base font-black text-sf-text">{{ $t("resumeCreateBlankCard") }}</div>
+                </div>
+              </div>
+
               <!-- 随机选：点一下从推荐档里随机挑一套版式，内容从零开始 -->
               <div
                 class="flex aspect-[794/1123] w-full cursor-pointer flex-col overflow-hidden rounded-[4px] border-2 border-dashed border-sf-b bg-sf-primary transition-colors hover:border-sf-theme"
                 @click="chooseRandom"
               >
                 <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 text-sf-text-2">
-                  <span class="flex h-15 w-15 items-center justify-center rounded-full bg-sf-theme-2 text-sf-theme">
+                  <span class="flex h-15 w-15 items-center justify-center rounded-full bg-sf-bg-2 text-sf-text-2">
                     <SfIcon icon="ph:dice-five-duotone" size="7" />
                   </span>
                   <span class="text-base font-black">{{ $t("resumeCreateRandomPick") }}</span>

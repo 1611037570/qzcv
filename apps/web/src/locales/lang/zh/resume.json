@@ -975,6 +975,8 @@
   "resumeCreateRetry": "重试",
   "resumeCreateRandomPick": "随机挑一套",
   "resumeCreateRandomCard": "随机选",
+  "resumeCreateBlankTitle": "从零开始",
+  "resumeCreateBlankCard": "新建",
   "resumeCreateWriteYourself": "先写下你自己",
   "resumeCreateWriteYourselfTip": "只填简历开头的信息，其余内容进编辑器再改",
   "resumeCreateNameLabel": "姓名",
