@@ -178,27 +178,16 @@ function handleAdd() {
               @click.stop="helpVisible = true"
             >
               <span class="line-clamp-2 min-w-0 flex-1 text-xs leading-6 text-sf-text-2">
-                {{ $t(`moduleHelp_${moduleTextKey}_description`) }}
+                {{ $t(`moduleIntro_${moduleTextKey}`) }}
               </span>
               <SfIcon icon="lucide:chevron-right" size="3" class="shrink-0 text-sf-text-3" />
             </button>
           </div>
           <slot />
-          <!-- 空态图标与文案居中排列，不使用背景底板。 -->
-          <div
-            v-if="showEmptyState"
-            class="mx-3 mt-3 flex flex-col items-center gap-3 p-3 pb-0! text-center"
-          >
-            <SfIcon
-              :icon="emptyModule?.icon ?? CUSTOM_MODULE_ICON"
-              size="7"
-              class="text-sf-text-2"
-            />
-            <p class="text-sm font-semibold text-sf-text">
-              {{ $t(`resumeEmpty_${moduleTextKey}_title`) }}
-            </p>
-            <p class="text-xs leading-relaxed text-sf-text-2">
-              {{ $t(`resumeEmpty_${moduleTextKey}_description`) }}
+          <!-- 空态只补充功能说明：模块名与图标已在标题行，避免重复 -->
+          <div v-if="showEmptyState" class="mx-3 mt-3 px-3 text-center">
+            <p class="text-sm leading-6 text-sf-text-2">
+              {{ $t(`moduleIntro_${moduleTextKey}`) }}
             </p>
           </div>
           <!-- 添加入口居中排列，悬停显示主题色虚线框，上下留白避免贴合分隔线。 -->
