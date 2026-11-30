@@ -127,11 +127,11 @@ const rowClass = (item) => {
   return "border-sf-b text-sf-text hover:border-sf-theme";
 };
 
-// 图标底板：选中填充主题色，隐藏降为灰底，其余使用主题浅色底
+// 图标底板：仅激活项填充主题色，隐藏降为浅灰，其余使用中性底色避免整列泛蓝
 const iconBoxClass = (item) => {
   if (item.hidden) return "bg-sf-bg text-sf-text-3";
   if (item.key === activeKey.value) return "bg-sf-theme text-sf-theme-text";
-  return "bg-sf-theme-3 text-sf-theme";
+  return "bg-sf-bg text-sf-text-2";
 };
 
 // 右下角状态角标：隐藏显示灰底，必填完成显示成功色，未完成显示警示色
