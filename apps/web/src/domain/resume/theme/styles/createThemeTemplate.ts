@@ -64,6 +64,7 @@ export const resolveThemeTemplate = (definition: ResumeThemeDefinition): ResumeT
     ...DEFAULT_UI,
     ...ui,
     page: {
+      paperSize: ui.page?.paperSize ?? DEFAULT_UI.page.paperSize, // 纸张尺寸沿用主题或全局默认值
       background: ui.page?.background ?? DEFAULT_UI.page.background,
       footer: ui.page?.footer ?? DEFAULT_UI.page.footer,
       showFooter: ui.page?.showFooter ?? DEFAULT_UI.page.showFooter, // 页尾显示状态沿用主题或全局默认值

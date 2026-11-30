@@ -1,6 +1,7 @@
 import type { LayoutColumns } from "@/domain/resume/theme/layouts";
 import type { ResumeAvatarAppearance } from "@/domain/resume/theme/avatar";
 import type { ResumeSchoolLogoAppearance } from "@/domain/resume/theme/schoolLogo";
+import type { ResumePaperSize } from "@/domain/resume/theme/paperSize";
 
 // 页尾模板编号，新增模板时统一扩展此类型与模板登记。
 export type FooterTemplateId = "total" | "number" | "page";
@@ -8,6 +9,7 @@ export type FooterTemplateId = "total" | "number" | "page";
 /** 简历界面配置；个人信息模板由主题预设提供，不开放用户切换。 */
 export interface ResumeUi {
   page: { // 页面颜色与留白
+    paperSize: ResumePaperSize; // 纸张尺寸，默认 A4
     background: string; // 纸张背景色
     padding: { // 页面边距，单位像素
       top: number; // 上边距

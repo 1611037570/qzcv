@@ -302,18 +302,19 @@ export const uiParamRanges = {
   // 左栏宽度占比（双栏布局）：上限 80 让右栏可窄到 20%，供右窄版式使用
   "layout.leftColumnWidth": { min: 20, max: 80, step: 1 },
   // 字体大小
-  "font.size": { min: 12, max: 48, step: 2 },
+  "font.size": { min: 12, max: 48, step: 1 },
   // 模块标题字号
-  "font.titleSize": { min: 12, max: 48, step: 2 },
+  "font.titleSize": { min: 12, max: 48, step: 1 },
   // 行高
   "font.lineHeight": { min: 1, max: 2, step: 0.1 },
   // 段落间距
-  "page.spacing.paragraph": { min: 0, max: 36, step: 3 },
+  "page.spacing.paragraph": { min: 0, max: 36, step: 1 },
   // 模块间距
   "page.spacing.module": { min: 2, max: 48, step: 1 },
 };
 export const DEFAULT_UI = {
   page: {
+    paperSize: "a4", // 纸张尺寸默认 A4，旧简历缺失该字段时同样按 A4 读取
     background: defaultPageBackground,
     padding: {
       top: defaultPaddingTop, // 页面上边距
