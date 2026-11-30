@@ -18,9 +18,9 @@ const horizontalPadding = computed(() => `${Number(ui.value?.page?.padding?.hori
 
 <template>
   <!-- 首页页眉独立占位；横线与资料使用同一主题色。 -->
-  <div class="relative h-[60px] w-full min-w-0" aria-hidden="true">
+  <div class="flex h-[60px] w-full min-w-0 flex-col justify-end" aria-hidden="true">
     <div
-      class="absolute right-0 bottom-0 left-0 flex min-w-0 items-end justify-between gap-3 border-b-[5px] pb-3"
+      class="flex min-w-0 items-end justify-between gap-3 border-b-[5px] pb-3"
       :style="{
         paddingLeft: horizontalPadding,
         paddingRight: horizontalPadding,

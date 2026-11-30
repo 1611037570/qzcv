@@ -1,6 +1,7 @@
 <script setup>
 import { computed, getCurrentInstance, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
+import { useRouter } from "vue-router";
 import { useDraggable } from "vue-draggable-plus";
 import { useResumeStore } from "@/stores";
 import { moveFieldByKey } from "@/components/business/dynamicForm/api";
@@ -18,6 +19,7 @@ import { $t } from "@/locales";
 import AddModule from "./add.vue";
 import ImportResumeAction from "./importResumeAction.vue";
 import ModuleProgress from "./progress/index.vue";
+import AtsCheck from "./atsCheck/index.vue";
 import MoreActions from "./moreActions.vue";
 import TemplateDrawer from "./templateDrawer.vue";
 import StyleDrawer from "./styleDrawer/index.vue";
@@ -36,6 +38,7 @@ const emit = defineEmits(["navigate"]);
 
 // 抽屉收起状态：仅移动端浮层使用，桌面端固定常驻不再支持收起
 const collapsed = ref(props.floating);
+const router = useRouter();
 
 // 模板与样式抽屉显隐：入口固定在模块树顶部
 const templateVisible = ref(false);
@@ -73,6 +76,11 @@ function handleModuleJump(key) {
     collapsed.value = true;
     emit("navigate");
   }
+}
+
+// AI 面试入口：跳转独立的面试训练页面
+function goInterview() {
+  router.push("/resume/interview");
 }
 
 // 完成度卡片等入口的跳转：抽屉形态下收起并通知工作区切回编辑面板
@@ -257,7 +265,23 @@ onUnmounted(() => {
         class="module-tree flex h-full min-h-0 min-w-0 flex-col bg-sf-primary p-1.5"
         :class="floating ? 'shadow-xl' : ''"
       >
-        <!-- 设计分类：模板与样式入口固定在最上方 -->
+        <!-- 检查与优化分类：随简历内容实时更新，固定在最上方 -->
+        <div class="px-1 pb-1.5 text-xs text-sf-text-3">{{ $t("completionRate") }}</div>
+        <ModuleProgress @navigate="handleNavigate" />
+        <!-- ATS 检测：真实导出 PDF 后解析文本层并评分 -->
+        <AtsCheck />
+        <!-- AI 面试入口：跳转独立面试训练页面 -->
+        <button
+          type="button"
+          class="mb-1.5 flex h-8 w-full shrink-0 cursor-pointer items-center gap-1.5 rounded-3xl border border-sf-b bg-sf-primary px-3 text-xs text-sf-text transition-colors select-none hover:border-sf-theme hover:text-sf-theme"
+          @click="goInterview"
+        >
+          <SfIcon icon="ph:microphone-duotone" size="4" />
+          <span class="min-w-0 flex-1 truncate text-left">{{ $t("aiInterview") }}</span>
+          <!-- 跳转独立面试页，外链图标提示会离开当前编辑页 -->
+          <SfIcon icon="ph:arrow-square-out-duotone" size="3" class="shrink-0 text-sf-text-3" />
+        </button>
+        <!-- 设计分类：模板与样式入口 -->
         <div class="px-1 pb-1.5 text-xs text-sf-text-3">{{ $t("designSection") }}</div>
         <div class="mb-1.5 flex shrink-0 items-center gap-1.5">
           <button
@@ -277,9 +301,6 @@ onUnmounted(() => {
             <span class="truncate">{{ $t("styleSettings") }}</span>
           </button>
         </div>
-        <!-- 完成度分类：随简历内容实时更新 -->
-        <div class="px-1 pb-1.5 text-xs text-sf-text-3">{{ $t("completionRate") }}</div>
-        <ModuleProgress @navigate="handleNavigate" />
         <!-- 内容分类：模块列表 -->
         <div class="px-1 pb-1.5 text-xs text-sf-text-3">{{ $t("resumeModuleTitle") }}</div>
         <!-- 负右边距抵消外层内边距，让滚动条贴住面板右边缘 -->

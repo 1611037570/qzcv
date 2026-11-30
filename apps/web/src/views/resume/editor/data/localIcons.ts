@@ -34,6 +34,7 @@ import LucideClipboardPasteIcon from "@iconify-vue/lucide/clipboard-paste";
 import LucideContrastIcon from "@iconify-vue/lucide/contrast";
 import LucideCopyIcon from "@iconify-vue/lucide/copy";
 import LucideSearchIcon from "@iconify-vue/lucide/search";
+import LucideScanTextIcon from "@iconify-vue/lucide/scan-text";
 import LucideEllipsisVerticalIcon from "@iconify-vue/lucide/ellipsis-vertical";
 import LucideEraserIcon from "@iconify-vue/lucide/eraser";
 import LucideEyeIcon from "@iconify-vue/lucide/eye";
@@ -116,6 +117,7 @@ import MingcuteCloseLineIcon from "@iconify-vue/mingcute/close-line";
 import MingcuteDownLineIcon from "@iconify-vue/mingcute/down-line";
 import MingcuteRightLineIcon from "@iconify-vue/mingcute/right-line";
 import MingcuteUpLineIcon from "@iconify-vue/mingcute/up-line";
+import PhArrowSquareOutDuotoneIcon from "@iconify-vue/ph/arrow-square-out-duotone";
 import PhArrowUUpLeftDuotoneIcon from "@iconify-vue/ph/arrow-u-up-left-duotone";
 import PhBrainDuotoneIcon from "@iconify-vue/ph/brain-duotone";
 import PhBriefcaseDuotoneIcon from "@iconify-vue/ph/briefcase-duotone";
@@ -219,6 +221,7 @@ export const PROJECT_ICON_LIST: Record<string, Component> = {
   "lucide:contrast": LucideContrastIcon,
   "lucide:copy": LucideCopyIcon,
   "lucide:search": LucideSearchIcon, // 模块搜索入口与面板标题图标。
+  "lucide:scan-text": LucideScanTextIcon, // ATS 检测入口图标。
   "lucide:ellipsis-vertical": LucideEllipsisVerticalIcon,
   "lucide:eraser": LucideEraserIcon,
   "lucide:eye": LucideEyeIcon,
@@ -301,6 +304,7 @@ export const PROJECT_ICON_LIST: Record<string, Component> = {
   "mingcute:down-line": MingcuteDownLineIcon,
   "mingcute:right-line": MingcuteRightLineIcon,
   "mingcute:up-line": MingcuteUpLineIcon,
+  "ph:arrow-square-out-duotone": PhArrowSquareOutDuotoneIcon,
   "ph:arrow-u-up-left-duotone": PhArrowUUpLeftDuotoneIcon,
   "ph:brain-duotone": PhBrainDuotoneIcon,
   "ph:briefcase-duotone": PhBriefcaseDuotoneIcon,

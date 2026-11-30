@@ -40,7 +40,7 @@ const hasContent = computed(() => {
   <component
     v-else-if="hasContent"
     :is="tag"
-    class="relative max-w-full min-w-0 break-words"
+    class="max-w-full min-w-0 break-words"
   >
     <FieldContent :content="fieldValue" :html="html" :class="boxClass" />
   </component>

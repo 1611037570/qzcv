@@ -29,11 +29,15 @@ export const comparePdfResume = (parsed: ParsedPdfResume, resumeItem: any): PdfF
   };
   const user = data.user;
   if (user && user.ui?.hidden !== true) {
+    // 电话允许携带国家区号，按后缀比对避免 +86 前缀导致误判
+    const expectedPhone = digits(String(user.data?.phone || ""));
+    const phoneMatched = expectedPhone.length >= 7
+      && parsed.phones.some((phone) => phone === expectedPhone || phone.endsWith(expectedPhone) || expectedPhone.endsWith(phone));
     if (user.ui?.name?.hidden !== true) add("姓名", user.data?.name, parsed.name, normalize(parsed.name) === normalize(String(user.data?.name || "")));
-    if (user.ui?.phone?.hidden !== true) add("电话", user.data?.phone, parsed.phones.join("、"), parsed.phones.includes(digits(String(user.data?.phone || ""))));
+    if (user.ui?.phone?.hidden !== true) add("电话", user.data?.phone, parsed.phones.join("、"), phoneMatched);
     if (user.ui?.email?.hidden !== true) add("邮箱", user.data?.email, parsed.emails.join("、"), parsed.emails.includes(String(user.data?.email || "").toLowerCase()));
   }
-  for (const [key, label, section] of [["work", "工作单位", parsed.work], ["internship", "实习单位", parsed.work], ["education", "学校", parsed.education]] as const) {
+  for (const [key, label, section] of [["work", "工作单位", parsed.work], ["internship", "实习单位", parsed.internship], ["project", "项目名称", parsed.project], ["education", "学校", parsed.education]] as const) {
     const module = data[key];
     if (!module || module.ui?.hidden === true || !Array.isArray(module.list)) continue;
     for (const entry of module.list) {

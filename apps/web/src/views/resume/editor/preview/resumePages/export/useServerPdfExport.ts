@@ -29,15 +29,15 @@ const readServerErrorMessage = async (error: any): Promise<string> => {
   }
 };
 
-export const printServerPDF = async (
-  onSuccess?: () => void,
-  itemOverride?: any,
-) => {
+/**
+ * 请求服务端生成当前简历 PDF，只返回文件内容，不触发浏览器下载。
+ * 导出下载与 ATS 检测共用同一套排队、取消与错误提示。
+ */
+export const createServerPdfBlob = async (itemOverride?: any): Promise<Blob | null> => {
   const resumeStore = useResumeStore();
-  const { getExportFileName, resumeTitle } = useResumeName();
   const { selectedModule, currentItem, system } = storeToRefs(resumeStore);
   const signal = resumeStore.beginPrinting();
-  if (!signal || !currentItem.value) return;
+  if (!signal || !currentItem.value) return null;
   // 脱敏导出传入独立副本，普通导出继续读取当前简历。
   const exportItem = itemOverride ?? currentItem.value;
   // 记录导出所属简历，避免旧服务端任务写入新简历状态
@@ -53,15 +53,8 @@ export const printServerPDF = async (
       cloneJson(system.value),
       signal,
     );
-    if (signal.aborted || !isCurrentResume()) return;
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = getExportFileName(resumeTitle.value, "pdf");
-    link.click();
-    URL.revokeObjectURL(url);
-    if (isCurrentResume()) onSuccess?.();
+    if (signal.aborted || !isCurrentResume()) return null;
+    return blob;
   } catch (error) {
     if (!signal.aborted && isCurrentResume()) {
       console.error("生成服务器PDF失败:", error);
@@ -73,8 +66,31 @@ export const printServerPDF = async (
           : "服务器PDF生成失败，请确认服务端已启动后重试。";
       ElMessage.error(serverMessage || fallback);
     }
+    return null;
   } finally {
     if (isCurrentResume()) resumeStore.setSelectedModules(cachedSelectedModule);
     resumeStore.finishPrinting(signal);
   }
+};
+
+export const printServerPDF = async (
+  onSuccess?: () => void,
+  itemOverride?: any,
+) => {
+  const resumeStore = useResumeStore();
+  const { getExportFileName, resumeTitle } = useResumeName();
+  const { currentItem } = storeToRefs(resumeStore);
+  // 记录下载前的简历，生成完成后若已切换则放弃本次下载
+  const resumeId = currentItem.value?.id;
+
+  const blob = await createServerPdfBlob(itemOverride);
+  if (!blob || !currentItem.value || currentItem.value.id !== resumeId) return;
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = getExportFileName(resumeTitle.value, "pdf");
+  link.click();
+  URL.revokeObjectURL(url);
+  onSuccess?.();
 };
