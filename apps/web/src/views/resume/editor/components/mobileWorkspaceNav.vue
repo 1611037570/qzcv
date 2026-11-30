@@ -29,7 +29,7 @@ const panelOptions = [
 <template>
   <!-- :style="{ marginBottom: 'max(0.75rem,env(safe-area-inset-bottom))' }" -->
   <!-- 底栏不设背景，仅保留顶部分割线；z-50 保证高于面板动画层与右侧工具栏收起态 -->
-  <nav class="relative z-50 w-full shrink-0">
+  <nav class="relative z-50 w-full shrink-0" data-tour="editor-mobile-nav">
     <div
       class="flex w-full items-center justify-center gap-1 border-t border-sf-bg-3 p-1"
       :aria-label="$t('resumePreview')"

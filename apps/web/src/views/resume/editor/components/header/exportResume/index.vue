@@ -137,6 +137,7 @@ const a = computed(() => ({
   <div
     @click="visible = true"
     class="flex h-9 cursor-pointer items-center gap-1 rounded-3xl border border-sf-b bg-sf-page p-1 px-2 text-sm transition-colors hover:bg-sf-theme hover:text-white"
+    data-tour="editor-export"
   >
     <SfIcon icon="material-symbols:download" size="4" />
     <span class="hidden sm:inline"> {{ $t("exportResume") }} </span>

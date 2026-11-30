@@ -70,7 +70,11 @@ const openFullscreen = () => {
 </script>
 
 <template>
-  <div ref="previewViewport" class="relative flex h-full min-w-0 flex-1 overflow-hidden">
+  <div
+    ref="previewViewport"
+    class="relative flex h-full min-w-0 flex-1 overflow-hidden"
+    data-tour="editor-preview"
+  >
     <ScaleContainer v-model:comments-visible="commentsVisible" v-model:scale-mode="scaleMode" v-model:manual-scale="manualScale" class="min-w-0 flex-1" :comment-width="commentWidth" :page-size="pageSize" @scale-change="previewScale = $event" @fullscreen="openFullscreen">
       <!-- 纸张与页边批注共用缩放和滚动坐标，批注列位于纸张之外。 -->
       <div ref="previewHost" class="relative flex items-start gap-3">

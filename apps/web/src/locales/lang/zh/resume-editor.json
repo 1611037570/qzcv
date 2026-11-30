@@ -1376,5 +1376,16 @@
   "editorMisc_originalResumeTip": "原始简历：保留完整内容，不应用脱敏",
   "editorMisc_modifyFields": "修改字段",
   "editorMisc_desensitizeReflowTip": "脱敏后会重新排版，页数以实际导出为准。",
-  "editorMisc_exportPdf": "导出 PDF"
+  "editorMisc_exportPdf": "导出 PDF",
+  "editorTourModuleTitle": "选择模块",
+  "editorTourModuleDescription": "左侧点模块就能切换内容，拖动可以调整顺序。",
+  "editorTourFormTitle": "填写内容",
+  "editorTourFormDescription": "中间填信息，右侧同步看到效果。",
+  "editorTourPreviewTitle": "实时预览",
+  "editorTourPreviewDescription": "右侧就是最终排版，点模块能跳回表单。",
+  "editorTourExportTitle": "导出简历",
+  "editorTourExportDescription": "写完点这里导出，可选 PDF、长图、Markdown 或 JSON。",
+  "editorTourSkip": "跳过",
+  "editorTourMobileViewTitle": "切换视图",
+  "editorTourMobileViewDescription": "底栏可在编辑、模板、样式和预览之间切换。"
 }

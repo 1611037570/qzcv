@@ -259,7 +259,7 @@ onBeforeUnmount(() => {
     <MobileModuleNav v-if="isMobile" />
     <div class="flex min-h-0 w-full flex-1">
       <ModuleSidebar v-if="!isMobile" />
-      <SfScrollbar class="resume-editor-form relative h-full min-h-0">
+      <SfScrollbar class="resume-editor-form relative h-full min-h-0" data-tour="editor-form">
         <FormLoading v-if="!showDynamicForm || !runtimeConfig" />
         <!-- 顶层模块列表增加间距 -->
         <AsyncDynamicForm

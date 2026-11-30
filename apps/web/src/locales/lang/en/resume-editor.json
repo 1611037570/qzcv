@@ -1376,5 +1376,16 @@
   "editorMisc_originalResumeTip": "Original resume: keeps all content, no desensitization applied",
   "editorMisc_modifyFields": "Modify Fields",
   "editorMisc_desensitizeReflowTip": "Layout is recalculated after desensitization; page count is based on the actual export.",
-  "editorMisc_exportPdf": "Export PDF"
+  "editorMisc_exportPdf": "Export PDF",
+  "editorTourModuleTitle": "Choose a module",
+  "editorTourModuleDescription": "Click a module on the left to switch content; drag to reorder.",
+  "editorTourFormTitle": "Fill in the content",
+  "editorTourFormDescription": "Type in the middle and see the result on the right.",
+  "editorTourPreviewTitle": "Live preview",
+  "editorTourPreviewDescription": "This is the final layout; click a module to jump back to the form.",
+  "editorTourExportTitle": "Export your resume",
+  "editorTourExportDescription": "Click here when done: PDF, long image, Markdown, or JSON.",
+  "editorTourSkip": "Skip",
+  "editorTourMobileViewTitle": "Switch views",
+  "editorTourMobileViewDescription": "Use the bottom bar to switch between edit, template, style, and preview."
 }

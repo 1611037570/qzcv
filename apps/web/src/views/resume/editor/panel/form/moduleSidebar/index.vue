@@ -264,6 +264,7 @@ onUnmounted(() => {
       <aside
         class="module-tree flex h-full min-h-0 min-w-0 flex-col bg-sf-primary p-1.5"
         :class="floating ? 'shadow-xl' : ''"
+        data-tour="editor-module-nav"
       >
         <!-- 检查与优化分类：随简历内容实时更新，固定在最上方 -->
         <div class="px-1 pb-1.5 text-xs text-sf-text-3">{{ $t("completionRate") }}</div>

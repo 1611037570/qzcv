@@ -64,6 +64,8 @@ export const DEFAULT_SYSTEM = {
   showDebug: false,
   // 是否启用浏览器建议提示
   showBrowserTip: true,
+  // 编辑器首次使用引导是否已结束：走完或跳过后置真，之后不再自动弹出
+  editorTourFinished: false,
 };
 // 默认编辑器配置
 export const DEFAULT_EDITOR = {
