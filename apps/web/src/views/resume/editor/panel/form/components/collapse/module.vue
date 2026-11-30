@@ -57,7 +57,8 @@ const showEmptyState = computed(
 const emptyModule = computed(() =>
   DEFAULT_MODULE_NAMES.find((module) => module.key === currentForm.value?.key),
 );
-const emptyStateKey = computed(() => emptyModule.value?.key ?? "custom");
+// 模块文案标识：说明行与空态引导共用，未登记的模块回退到自定义模块文案。
+const moduleTextKey = computed(() => emptyModule.value?.key ?? "custom");
 // 展开状态：单模块模式固定展开，任何收起操作都立即恢复
 const collapsed = defineModel("collapsed", {
   type: Array,
@@ -129,6 +130,12 @@ function handleAdd() {
           <div
             class="flex flex-1 items-center truncate text-base font-bold text-sf-text transition-colors group-hover:text-sf-theme"
           >
+            <!-- 模块图标作为标题标识，说明块不再重复展示图标 -->
+            <SfIcon
+              :icon="emptyModule?.icon ?? CUSTOM_MODULE_ICON"
+              size="5"
+              class="mr-3 shrink-0 cursor-default! text-sf-theme"
+            />
             <!-- 隐藏模块标题前的拖拽把手：单模块模式下不再支持模块间拖拽排序 -->
             <EditableTitle v-model="title" :strike-through="hidden">
               <template v-if="currentForm.key === 'skill'" #actions>
@@ -145,10 +152,6 @@ function handleAdd() {
             </EditableTitle>
           </div>
           <div class="flex items-center">
-            <!-- 帮助入口使用书本图标，表达模块写作指南。 -->
-            <SfTooltip :content="$t('moduleHelpCenter')">
-              <Icon @click.stop="helpVisible = true" icon="mdi:book-open-page-variant" />
-            </SfTooltip>
             <SfTooltip :content="$t('locatePreview')" v-if="!hidden">
               <Icon @click.stop="handlePreviewJump" icon="mdi:map-search-outline" />
             </SfTooltip>
@@ -167,6 +170,19 @@ function handleAdd() {
       <template #default>
         <div v-if="tip" class="mb-2">{{ tip }}</div>
         <div class="">
+          <!-- 模块说明：浅底块承载写作要点，点击进入完整帮助；空态已有引导时不重复展示 -->
+          <div v-if="!showEmptyState" class="px-3 pt-3">
+            <button
+              type="button"
+              class="flex w-full cursor-pointer items-center gap-3 rounded-xl bg-sf-bg p-3 text-left transition-colors hover:bg-sf-bg-2"
+              @click.stop="helpVisible = true"
+            >
+              <span class="line-clamp-2 min-w-0 flex-1 text-xs leading-6 text-sf-text-2">
+                {{ $t(`moduleHelp_${moduleTextKey}_description`) }}
+              </span>
+              <SfIcon icon="lucide:chevron-right" size="3" class="shrink-0 text-sf-text-3" />
+            </button>
+          </div>
           <slot />
           <!-- 空态图标与文案居中排列，不使用背景底板。 -->
           <div
@@ -179,10 +195,10 @@ function handleAdd() {
               class="text-sf-text-2"
             />
             <p class="text-sm font-semibold text-sf-text">
-              {{ $t(`resumeEmpty_${emptyStateKey}_title`) }}
+              {{ $t(`resumeEmpty_${moduleTextKey}_title`) }}
             </p>
             <p class="text-xs leading-relaxed text-sf-text-2">
-              {{ $t(`resumeEmpty_${emptyStateKey}_description`) }}
+              {{ $t(`resumeEmpty_${moduleTextKey}_description`) }}
             </p>
           </div>
           <!-- 添加入口居中排列，悬停显示主题色虚线框，上下留白避免贴合分隔线。 -->
