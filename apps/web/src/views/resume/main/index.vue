@@ -282,14 +282,12 @@ import ProjectFooter from "./projectFooter.vue";
 import OnlineWriters from "../components/onlineWriters.vue";
 // 首页展示区共用真实截图，切换入口后展示对应功能页面。
 import editorShot from "@/assets/images/resume/editor.webp";
-import createShot from "@/assets/images/resume/new.webp";
 import aiShot from "@/assets/images/resume/ai.webp";
 import { computed, onMounted, ref } from "vue";
 
 // 展示项与功能截图一一对应，标题和替代文字随当前选项同步切换。
 const editorShowcaseItems = computed(() => [
   { label: $t("resumeHomeEditorEyebrow"), image: editorShot }, // 标签为展示名称，图片为对应页面截图
-  { label: $t("resumeHomeCreateEyebrow"), image: createShot }, // 标签为展示名称，图片为新建简历页面截图
   { label: $t("resumeHomeAiEyebrow"), image: aiShot }, // 标签为展示名称，图片为智能助手页面截图
 ]);
 // 当前选中的展示项。
