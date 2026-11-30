@@ -19,6 +19,8 @@ import AddModule from "./add.vue";
 import ImportResumeAction from "./importResumeAction.vue";
 import ModuleProgress from "./progress/index.vue";
 import MoreActions from "./moreActions.vue";
+import TemplateDrawer from "./templateDrawer.vue";
+import StyleDrawer from "./styleDrawer/index.vue";
 import ResumeClosing from "@/views/resume/components/resumeClosing.vue";
 
 defineOptions({ name: "ModuleSidebar" });
@@ -32,8 +34,19 @@ const props = defineProps({
 });
 const emit = defineEmits(["navigate"]);
 
-// 抽屉收起状态：收起后整棵树滑出，布局宽度归零，由屏幕左缘浮层把手恢复
+// 抽屉收起状态：仅移动端浮层使用，桌面端固定常驻不再支持收起
 const collapsed = ref(props.floating);
+
+// 模板与样式抽屉显隐：入口固定在模块树顶部
+const templateVisible = ref(false);
+const styleVisible = ref(false);
+
+// 打开全局抽屉：移动端先收起模块树，避免遮罩与抽屉层级重叠
+function openDrawer(type) {
+  if (props.floating) collapsed.value = true;
+  if (type === "template") templateVisible.value = true;
+  else styleVisible.value = true;
+}
 
 // 模块图标映射：默认模块取登记表，自定义模块统一使用拼图图标
 const MODULE_ICON_MAP = new Map(DEFAULT_MODULE_NAMES.map(({ key, icon }) => [key, icon]));
@@ -244,26 +257,31 @@ onUnmounted(() => {
         class="module-tree flex h-full min-h-0 min-w-0 flex-col bg-sf-primary p-1.5"
         :class="floating ? 'shadow-xl' : ''"
       >
+        <!-- 模板与样式入口：固定在模块树最上方，分别打开对应抽屉 -->
+        <div class="mb-1.5 flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            class="flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-3xl border border-sf-b bg-sf-primary text-xs text-sf-text transition-colors select-none hover:border-sf-theme hover:text-sf-theme"
+            @click="openDrawer('template')"
+          >
+            <SfIcon icon="lucide:layout-template" size="4" />
+            <span class="truncate">{{ $t("changeTemplate") }}</span>
+          </button>
+          <button
+            type="button"
+            class="flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-3xl border border-sf-b bg-sf-primary text-xs text-sf-text transition-colors select-none hover:border-sf-theme hover:text-sf-theme"
+            @click="openDrawer('style')"
+          >
+            <SfIcon icon="lucide:palette" size="4" />
+            <span class="truncate">{{ $t("styleSettings") }}</span>
+          </button>
+        </div>
         <!-- 完成度：模块树最上方，随简历内容实时更新 -->
         <ModuleProgress @navigate="handleNavigate" />
-        <!-- 模块标题行：左侧标题与拖动排序提示，右侧收起入口合并为一行 -->
+        <!-- 模块标题行：左侧标题与拖动排序提示 -->
         <div class="flex items-center gap-1 px-1 pb-1.5 text-xs text-sf-text">
           <span class="font-medium">{{ $t("resumeModuleTitle") }}</span>
           <span>· {{ $t("dragSortHint") }}</span>
-          <SfTooltip
-            :content="$t('collapseModuleTree')"
-            placement="bottom"
-            class="ml-auto block shrink-0"
-          >
-            <button
-              type="button"
-              class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-3xl p-0 text-sf-text-2 transition-colors hover:bg-sf-bg"
-              :aria-label="$t('collapseModuleTree')"
-              @click="collapsed = true"
-            >
-              <SfIcon icon="mdi:chevron-left" size="4" />
-            </button>
-          </SfTooltip>
         </div>
         <!-- 负右边距抵消外层内边距，让滚动条贴住面板右边缘 -->
         <SfScrollbar class="module-list-scroll -mr-1.5 min-h-0 min-w-0 flex-1">
@@ -401,8 +419,9 @@ onUnmounted(() => {
           class="shrink-0 border-t border-sf-b px-1 pt-1.5 text-center text-[11px] leading-4 text-sf-text!"
         />
       </aside>
-      <!-- 边缘把手：固定在抽屉右缘，随滑块一起平移；收起后正好停在屏幕左缘，展开时充当收起按钮，不占布局宽度 -->
+      <!-- 边缘把手：仅移动端浮层保留，固定在抽屉右缘，随滑块一起平移 -->
       <SfTooltip
+        v-if="floating"
         :content="collapsed ? $t('expandModuleTree') : $t('collapseModuleTree')"
         placement="right"
         class="absolute top-1/2 left-full z-50 -translate-y-1/2"
@@ -410,8 +429,6 @@ onUnmounted(() => {
         <button
           type="button"
           class="flex h-12 w-6 cursor-pointer items-center justify-center overflow-hidden rounded-r-2xl border border-l-0 border-sf-b bg-sf-primary text-sf-text-2 transition-all duration-300 hover:text-sf-theme"
-          :class="collapsed || floating ? 'opacity-100' : 'pointer-events-none opacity-0'"
-          :aria-hidden="!(collapsed || floating)"
           :aria-label="collapsed ? $t('expandModuleTree') : $t('collapseModuleTree')"
           tabindex="-1"
           @click="collapsed = !collapsed"
@@ -420,6 +437,9 @@ onUnmounted(() => {
         </button>
       </SfTooltip>
     </div>
+    <!-- 模板与样式抽屉：内容挂到 body，位置与模板抽屉保持一致 -->
+    <TemplateDrawer v-model:visible="templateVisible" />
+    <StyleDrawer v-model:visible="styleVisible" />
   </div>
 </template>
 

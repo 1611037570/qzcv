@@ -5,18 +5,8 @@ import { storeToRefs } from "pinia";
 import i18n, { $t } from "@/locales";
 import eventBus from "@/utils/modules/eventBus";
 import { useResumeStore } from "@/stores";
-import { RESUME_HEIGHT, RESUME_WIDTH } from "../shared/constants";
-import Language from "./toolbar/language.vue";
-import TemplateDrawer from "./toolbar/templateDrawer.vue";
-import TemplateSettings from "./toolbar/templateSettings.vue";
-import Settings from "./toolbar/settings.vue";
-import MoreSettings from "./toolbar/moreSettings.vue";
-import FontFamily from "./toolbar/fontFamily.vue";
-import FontSize from "./toolbar/fontSize.vue";
-import FontColor from "./toolbar/fontColor.vue";
-import Spacing from "./toolbar/spacing.vue";
+import { resolvePaperSize } from "@/domain/resume/theme/paperSize";
 import SettingPill from "./toolbar/settingPill.vue";
-import OnePage from "./toolbar/onePage.vue";
 import PrintMode from "./toolbar/printMode.vue";
 
 defineOptions({ name: "ScaleContainer" });
@@ -30,6 +20,8 @@ const props = defineProps({
   scaleMode: { type: String, default: "onePage" },
   /** 初始手动缩放比例 */
   manualScale: { type: Number, default: 1 },
+  /** 当前纸张尺寸，缺省使用 A4 */
+  pageSize: { type: Object, default: undefined },
 });
 
 const emit = defineEmits(["fullscreen", "scale-change", "update:scaleMode", "update:manualScale"]);
@@ -60,9 +52,11 @@ const maxScale = ref(1);
 const PADDING = 20;
 const BACK_TOP_THRESHOLD = 200;
 const MIN_SCALE = 0.5;
+// 当前纸张宽高：缩放适配与标准尺寸都按实际纸张计算
+const paperMetrics = computed(() => props.pageSize ?? resolvePaperSize());
 // 批注占用固定屏幕宽度，只用剩余空间计算纸张比例，避免反向补偿导致循环缩放。
 const widthScale = (width) => Math.max(0.1, (width - PADDING - props.commentWidth) /
-  (props.commentWidth ? RESUME_WIDTH + 12 : Math.max(RESUME_WIDTH, contentSize.value.width)));
+  (props.commentWidth ? paperMetrics.value.widthPx + 12 : Math.max(paperMetrics.value.widthPx, contentSize.value.width)));
 const percent = (value) => `${Math.round(value * 100)}%`;
 const SCALE_LIST = computed(() => {
   i18n.global.locale.value;
@@ -79,10 +73,10 @@ const SCALE_LIST = computed(() => {
       name: $t("adaptiveMax"),
       active: scaleMode.value === "auto",
     },
-    // 标准 A4 使用页面原始尺寸，不随容器宽高自动缩小。
+    // 标准尺寸使用页面原始尺寸，不随容器宽高自动缩小。
     {
-      value: "a4", // 标准 A4 缩放模式标识。
-      name: $t("standardA4"), // 下拉选项显示名称。
+      value: "a4", // 标准尺寸缩放模式标识，兼容历史保存值。
+      name: paperMetrics.value.cssPageSize === "letter" ? $t("standardLetter") : $t("standardA4"), // 下拉选项按当前纸张显示名称。
       active: scaleMode.value === "a4", // 当前模式选中状态。
     },
     { divider: true },
@@ -105,7 +99,7 @@ const onePageScale = computed(() => {
   const { width, height } = availableSize.value;
   if (width <= PADDING || height <= PADDING) return 0.1;
   // 为固定尺寸批注预留空间，仅缩放简历纸张。
-  return Math.min(widthScale(width), (height - PADDING) / RESUME_HEIGHT);
+  return Math.min(widthScale(width), (height - PADDING) / paperMetrics.value.heightPx);
 });
 
 const scale = computed(() => {
@@ -131,7 +125,7 @@ const scaleLabel = computed(() =>
     : scaleMode.value === "onePage"
       ? $t("onePage")
       : scaleMode.value === "a4"
-        ? $t("standardA4")
+        ? paperMetrics.value.cssPageSize === "letter" ? $t("standardLetter") : $t("standardA4")
         : percent(transitionScale.value),
 );
 const minScale = computed(() => Math.min(MIN_SCALE, maxScale.value));
@@ -239,95 +233,65 @@ onUnmounted(() => eventBus.off("resume-standard-a4", setStandardA4));
 
 <template>
   <div class="group relative flex h-full flex-col self-stretch overflow-hidden">
-    <!-- 字体工具组独立放在最左侧，其余参数与视图操作继续按两行排列。 -->
+    <!-- 设置项已迁至左侧样式抽屉，这里只保留预览相关的缩放、批注与视图操作，统一为一行 -->
     <div
-      class="grid h-14 shrink-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-2 border-b border-sf-b bg-sf-primary pr-3 select-none"
+      class="toolbar-row flex h-14 shrink-0 items-center justify-end gap-3 overflow-x-auto border-b border-sf-b bg-sf-primary px-3 select-none"
       v-show="showToolbar"
     >
-      <!-- 两行统一左对齐，按钮靠自身内边距形成视觉间距，不再叠加容器间距。 -->
-      <div class="row-span-2 grid grid-rows-2">
-        <div class="flex items-center">
-          <FontFamily />
-        </div>
-        <div class="flex items-center">
-          <FontSize />
-          <FontColor />
-        </div>
-      </div>
-      <!-- 上行左侧调整内容密度，右侧管理缩放与页数，避免描边入口和文字相互挤压。 -->
-      <div class="toolbar-row flex min-h-0 items-center justify-between gap-3 overflow-x-auto">
-        <div class="flex items-center">
-          <Spacing />
-          <OnePage />
-        </div>
-        <div class="ml-auto flex items-center">
-          <SfDropdown
-            trigger="hover"
-            placement="bottom-start"
-            :show-arrow="false"
-            @visible-change="scaleDropdownVisible = $event"
-          >
-            <SettingPill
-              :label="$t('toolbarZoom')"
-              :value="scaleLabel"
-              :active="scaleDropdownVisible"
-            />
-            <template #dropdown>
-              <SfList
-                :list="SCALE_LIST"
-                class="w-[140px]"
-                :border="false"
-                :auto-close="false"
-                @onClick="handleScaleSelect"
-              >
-              </SfList>
-            </template>
-          </SfDropdown>
+      <div class="flex shrink-0 items-center">
+        <SfDropdown
+          trigger="hover"
+          placement="bottom-start"
+          :show-arrow="false"
+          @visible-change="scaleDropdownVisible = $event"
+        >
+          <SettingPill
+            :label="$t('toolbarZoom')"
+            :value="scaleLabel"
+            :active="scaleDropdownVisible"
+          />
+          <template #dropdown>
+            <SfList
+              :list="SCALE_LIST"
+              class="w-[140px]"
+              :border="false"
+              :auto-close="false"
+              @onClick="handleScaleSelect"
+            >
+            </SfList>
+          </template>
+        </SfDropdown>
+        <button
+          type="button"
+          class="h-6 shrink-0 cursor-pointer rounded-full px-3 text-[11px] whitespace-nowrap transition-colors hover:bg-sf-bg"
+          :class="commentsVisible ? 'text-sf-theme' : 'text-sf-text-2'"
+          :aria-pressed="commentsVisible"
+          @click="commentsVisible = !commentsVisible"
+        >{{ $t(commentsVisible ? "resumeCommentsHide" : "resumeCommentsShow") }}</button>
+        <span class="px-3 text-[11px] whitespace-nowrap text-sf-text-3">{{
+          $t("paperPageCount", { count: pageCount })
+        }}</span>
+        <PrintMode />
+        <!-- 全屏入口与配色切换归为预览操作，写法与灰度打印一致：Tooltip 包裹保证热区完整。 -->
+        <SfTooltip :content="$t('fullscreen')">
           <button
             type="button"
-            class="h-6 shrink-0 cursor-pointer rounded-full px-3 text-[11px] whitespace-nowrap transition-colors hover:bg-sf-bg"
-            :class="commentsVisible ? 'text-sf-theme' : 'text-sf-text-2'"
-            :aria-pressed="commentsVisible"
-            @click="commentsVisible = !commentsVisible"
-          >{{ $t(commentsVisible ? "resumeCommentsHide" : "resumeCommentsShow") }}</button>
-          <span class="px-3 text-[11px] whitespace-nowrap text-sf-text-3">{{
-            $t("paperPageCount", { count: pageCount })
-          }}</span>
-        </div>
-      </div>
-      <!-- 下行设置与预览操作两端分组，按钮沿用自身内边距，移除分割线。 -->
-      <div class="toolbar-row flex min-h-0 items-center justify-between gap-3 overflow-x-auto">
-        <div class="flex items-center">
-          <!-- 模板抽屉入口：点击后模板面板从预览区左缘滑出 -->
-          <TemplateDrawer />
-          <TemplateSettings />
-          <Settings />
-          <MoreSettings />
-          <Language />
-        </div>
-        <div class="ml-auto flex items-center">
-          <PrintMode />
-          <!-- 全屏入口与配色切换归为预览操作，写法与灰度打印一致：Tooltip 包裹保证热区完整。 -->
-          <SfTooltip :content="$t('fullscreen')">
-            <button
-              type="button"
-              class="flex h-6 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[11px] text-sf-text-2 transition-colors hover:bg-sf-bg"
-              @click="$emit('fullscreen')"
-            >
-              <SfIcon icon="lucide:maximize" size="4" />
-              <span class="whitespace-nowrap">{{ $t("fullscreen") }}</span>
-            </button>
-          </SfTooltip>
-          <SfTooltip v-if="selectedModule.length" :content="$t('clearSelection')">
-            <SfIcon
-              icon="lucide:circle-slash"
-              size="4"
-              boxSize="6"
-              class="cursor-pointer rounded-full text-sf-text-2 transition-colors hover:bg-sf-bg"
-              @click="clearSelectedModules"
-            />
-          </SfTooltip>
-        </div>
+            class="flex h-6 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[11px] text-sf-text-2 transition-colors hover:bg-sf-bg"
+            @click="$emit('fullscreen')"
+          >
+            <SfIcon icon="lucide:maximize" size="4" />
+            <span class="whitespace-nowrap">{{ $t("fullscreen") }}</span>
+          </button>
+        </SfTooltip>
+        <SfTooltip v-if="selectedModule.length" :content="$t('clearSelection')">
+          <SfIcon
+            icon="lucide:circle-slash"
+            size="4"
+            boxSize="6"
+            class="cursor-pointer rounded-full text-sf-text-2 transition-colors hover:bg-sf-bg"
+            @click="clearSelectedModules"
+          />
+        </SfTooltip>
       </div>
     </div>
     <!-- 预览滚动区外层：画布比面板低一档，纸张靠阴影浮起 -->

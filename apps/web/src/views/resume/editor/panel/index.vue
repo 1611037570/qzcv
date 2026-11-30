@@ -60,7 +60,7 @@ const { editorWidth, isGenerating } = storeToRefs(resumeStore);
 // 模块树改为加宽列表后需要最小横向空间，旧配置过窄时提升到默认宽度
 if (editorWidth.value < 560) editorWidth.value = DEFAULT_EDITOR.editorWidth;
 
-// 菜单配置：模板入口已迁至预览工具栏抽屉
+// 菜单配置：模板入口已迁至左侧模块树抽屉
 const menuList = computed(() => [
   {
     name: $t("edit"),
