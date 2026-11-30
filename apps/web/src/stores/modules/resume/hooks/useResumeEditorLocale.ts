@@ -451,6 +451,9 @@ function localizeField(field: any, translate: Translate) {
   if (!field || typeof field !== "object") return;
   if (typeof field.label === "string")
     field.label = translateResumeEditorText(field.label, translate);
+  // 展示用分区标题同样需要随界面语言切换
+  if (typeof field.sectionLabel === "string")
+    field.sectionLabel = translateResumeEditorText(field.sectionLabel, translate);
   if (Array.isArray(field.rules)) {
     field.rules.forEach((rule: any) => {
       if (typeof rule?.message === "string") {

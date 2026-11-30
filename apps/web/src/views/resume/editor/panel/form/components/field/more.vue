@@ -86,7 +86,7 @@ function handleCreateCustomField() {
   <!-- 模块取消默认底部留白后，更多字段区域自行保留底部间距。 -->
   <div class="w-full pb-3">
     <!-- 更多信息标题：与基本信息、副标题统一使用同一分区标题组件 -->
-    <FormSectionTitle label="更多信息" class="mb-1.5" />
+    <FormSectionTitle :label="$t('moreFields')" class="mb-1.5" />
     <!-- 已添加字段始终显示在入口上方 -->
     <slot />
     <!-- 常用字段始终显示，不收入下拉。 -->

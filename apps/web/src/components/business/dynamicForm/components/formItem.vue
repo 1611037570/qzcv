@@ -5,8 +5,9 @@
     :span="getSpan(currentForm.span)"
   >
     <SfFormItem
-      class="is-no-asterisk w-full"
+      class="w-full"
       :label="currentForm.hideLabel ? '' : currentForm.label"
+      :hide-required-asterisk="true"
       :prop="getProp(currentForm)"
       :rules="useRules() ? currentForm.rules : undefined"
     >
