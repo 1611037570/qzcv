@@ -103,7 +103,7 @@ const onePageScale = computed(() => {
 });
 
 const scale = computed(() => {
-  // 页面原始尺寸为 A4 对应的七百九十四乘一千一百二十三像素。
+  // 标准尺寸使用当前纸张的原始尺寸，不随容器缩放。
   if (scaleMode.value === "a4") return 1;
   if (scaleMode.value === "auto") return maxScale.value;
   if (scaleMode.value === "onePage") return onePageScale.value;
@@ -148,7 +148,7 @@ const setOnePageScale = () => {
   scaleMode.value = "onePage";
 };
 
-// 标准 A4：使用页面原始尺寸展示，供样式疑问入口确认后切换
+// 标准尺寸：使用当前纸张的原始尺寸展示，供样式疑问入口确认后切换
 const setStandardA4 = () => {
   scaleMode.value = "a4";
 };
@@ -222,7 +222,7 @@ useResizeObserver(contentRef, ([entry]) => {
   syncPageCount();
 });
 
-// QA 弹窗里的样式疑问入口通过事件切换标准 A4，避免跨组件逐层传递
+// QA 弹窗里的样式疑问入口通过事件切换标准尺寸，避免跨组件逐层传递
 onMounted(() => {
   eventBus.on("resume-standard-a4", setStandardA4);
   // 首帧渲染完成后先统计一次纸张数量
@@ -308,7 +308,7 @@ onUnmounted(() => eventBus.off("resume-standard-a4", setStandardA4));
         view-class="relative min-h-full w-full"
         @scroll="handleScroll"
       >
-        <!-- 顶部留白随内容滚动；标准 A4 超出容器宽度时靠左。 -->
+        <!-- 顶部留白随内容滚动；标准尺寸超出容器宽度时靠左。 -->
         <div
           class="absolute top-3"
           :class="

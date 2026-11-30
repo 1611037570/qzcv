@@ -8,7 +8,6 @@ import { enqueueThumbMount } from "./thumbMountQueue";
 
 defineOptions({ name: "ThumbPreview" });
 
-
 // 简历缩略图：将简历页面缩放至容器尺寸并居中显示，适配任意容器大小
 const props = defineProps({
   item: {
@@ -22,19 +21,18 @@ const paperMetrics = computed(() => resolvePaperSize(props.item?.ui?.page?.paper
 const wrapRef = ref(null);
 const scale = ref(1);
 
-useResizeObserver(wrapRef, ([entry]) => {
-  const { width, height } = entry.contentRect;
+// 按容器宽高与当前纸张计算完整显示的缩放比例
+const syncScale = ({ width, height }) => {
   if (width <= 0 || height <= 0) return;
   // 按较短的一侧缩放，确保整页简历都落在缩略图容器内。
   scale.value = Math.min(width / paperMetrics.value.widthPx, height / paperMetrics.value.heightPx);
-});
+};
+
+useResizeObserver(wrapRef, ([entry]) => syncScale(entry.contentRect));
 // 纸张尺寸异步就绪时重新计算缩放
 watch(paperMetrics, () => {
   const el = wrapRef.value;
-  if (!el) return;
-  const { width, height } = el.getBoundingClientRect();
-  if (width <= 0 || height <= 0) return;
-  scale.value = Math.min(width / paperMetrics.value.widthPx, height / paperMetrics.value.heightPx);
+  if (el) syncScale(el.getBoundingClientRect());
 });
 
 // 根节点与挂载标记：进入视口后才渲染缩略图，避免同屏多实例一次性渲染整份简历
