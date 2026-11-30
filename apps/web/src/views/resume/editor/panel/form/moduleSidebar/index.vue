@@ -257,7 +257,8 @@ onUnmounted(() => {
         class="module-tree flex h-full min-h-0 min-w-0 flex-col bg-sf-primary p-1.5"
         :class="floating ? 'shadow-xl' : ''"
       >
-        <!-- 模板与样式入口：固定在模块树最上方，分别打开对应抽屉 -->
+        <!-- 设计分类：模板与样式入口固定在最上方 -->
+        <div class="px-1 pb-1.5 text-xs text-sf-text-3">{{ $t("designSection") }}</div>
         <div class="mb-1.5 flex shrink-0 items-center gap-1.5">
           <button
             type="button"
@@ -276,13 +277,11 @@ onUnmounted(() => {
             <span class="truncate">{{ $t("styleSettings") }}</span>
           </button>
         </div>
-        <!-- 完成度：模块树最上方，随简历内容实时更新 -->
+        <!-- 完成度分类：随简历内容实时更新 -->
+        <div class="px-1 pb-1.5 text-xs text-sf-text-3">{{ $t("completionRate") }}</div>
         <ModuleProgress @navigate="handleNavigate" />
-        <!-- 模块标题行：左侧标题与拖动排序提示 -->
-        <div class="flex items-center gap-1 px-1 pb-1.5 text-xs text-sf-text">
-          <span class="font-medium">{{ $t("resumeModuleTitle") }}</span>
-          <span>· {{ $t("dragSortHint") }}</span>
-        </div>
+        <!-- 内容分类：模块列表 -->
+        <div class="px-1 pb-1.5 text-xs text-sf-text-3">{{ $t("resumeModuleTitle") }}</div>
         <!-- 负右边距抵消外层内边距，让滚动条贴住面板右边缘 -->
         <SfScrollbar class="module-list-scroll -mr-1.5 min-h-0 min-w-0 flex-1">
           <!-- 模块列表：卡片式模块行，名称超长截断，保证窄栏宽度稳定 -->
@@ -446,7 +445,7 @@ onUnmounted(() => {
 <style lang="scss" scoped>
 /* 抽屉容器：移动端与桌面端固定同一宽度，宽度全部由变量统一管理 */
 .module-tree-root {
-  --module-tree-width: 248px; /* 模块树固定宽度，容纳卡片式图标与两行文案 */
+  --module-tree-width: 220px; /* 模块树固定宽度，容纳卡片式图标与两行文案 */
 
   width: var(--module-tree-width);
   transition: width 0.3s ease-out;

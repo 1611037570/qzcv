@@ -92,20 +92,17 @@ const goFillModule = (key) => {
       :aria-label="$t('progressDetail')"
       @click="openDetail"
     >
-      <div class="flex items-baseline justify-between gap-3">
-        <span class="text-xs text-sf-text-3">{{ $t("completionRate") }}</span>
-        <!-- chevron 提示整张卡片可点击查看详情 -->
-        <span class="flex items-center gap-0.5 text-sm font-bold tabular-nums text-sf-text">
-          {{ displayProgress }}%
-          <SfIcon icon="mdi:chevron-right" size="3" class="font-normal text-sf-text-3" />
-        </span>
-      </div>
-      <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-sf-bg">
-        <div
-          class="h-full rounded-full transition-[width] duration-500"
-          :class="needsAdjustment ? 'bg-sf-warning' : 'bg-sf-success'"
-          :style="{ width: `${displayProgress}%` }"
-        />
+      <!-- 分组标题已展示完成度，卡片内将数值、进度条与详情入口排成一行 -->
+      <div class="flex items-center gap-3">
+        <span class="shrink-0 text-lg font-bold leading-none tabular-nums text-sf-text">{{ displayProgress }}%</span>
+        <div class="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-sf-bg">
+          <div
+            class="h-full rounded-full transition-[width] duration-500"
+            :class="needsAdjustment ? 'bg-sf-warning' : 'bg-sf-success'"
+            :style="{ width: `${displayProgress}%` }"
+          />
+        </div>
+        <SfIcon icon="mdi:chevron-right" size="3" class="shrink-0 text-sf-text-3" />
       </div>
       <!-- 还差：展示全部未填完的模块名，点击直接定位填写，不触发卡片打开详情 -->
       <div
