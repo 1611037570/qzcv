@@ -288,7 +288,7 @@ const resetText = () => {
           :key="option.value"
           type="button"
           class="h-6 w-6 cursor-pointer rounded-full border border-sf-b transition-colors hover:border-sf-text"
-          :class="{ 'border-2 border-sf-theme-2': activeFontColor === option.value }"
+          :class="{ 'border-2 border-sf-text': activeFontColor === option.value }"
           :style="{ backgroundColor: option.value }"
           :aria-label="$t(option.name)"
           :aria-pressed="activeFontColor === option.value"

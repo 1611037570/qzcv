@@ -15,5 +15,3 @@ defineProps({
     <span class="truncate text-[15px] text-sf-text">{{ label }}</span>
   </div>
 </template>
-
-<style lang="scss" scoped></style>
