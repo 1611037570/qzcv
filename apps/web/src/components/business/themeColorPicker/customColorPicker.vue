@@ -29,14 +29,13 @@ const customColorStyle = computed(() => ({
   <ElPopover
     trigger="click"
     placement="bottom-end"
-    :teleported="false"
     :popper-style="{ width: 'auto', padding: '0' }"
   >
     <template #reference>
       <button
         type="button"
-        class="flex cursor-pointer items-center gap-1 rounded-full border border-sf-b p-1 text-sm text-sf-text-2 transition-colors hover:border-sf-theme hover:text-sf-theme"
-        :class="{ 'border-2 border-sf-theme': isCustomColor }"
+        class="flex cursor-pointer items-center gap-1 rounded-full border border-sf-b p-1 text-sm text-sf-text-2 transition-colors hover:border-sf-text hover:text-sf-text"
+        :class="{ 'border-2 border-sf-text': isCustomColor }"
         :aria-label="props.label"
         :aria-pressed="isCustomColor"
       >

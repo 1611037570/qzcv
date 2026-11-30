@@ -17,7 +17,7 @@ const normalizeColor = (value) => String(value || "").toLowerCase();
       type="button"
       class="h-6 w-6 cursor-pointer rounded-full border border-sf-b transition-all duration-200 hover:scale-110"
       :class="{
-        'border-2 border-sf-theme': normalizeColor(modelValue) === normalizeColor(colorItem.value),
+        'border-2 border-sf-text': normalizeColor(modelValue) === normalizeColor(colorItem.value),
       }"
       :style="{
         backgroundColor: colorItem.value,
