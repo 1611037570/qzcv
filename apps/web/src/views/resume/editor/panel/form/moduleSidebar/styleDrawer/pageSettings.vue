@@ -107,11 +107,15 @@ const setPaperSize = (value) => {
   if (!currentUI.value?.page) return;
   currentUI.value.page.paperSize = value;
 };
+// 纸张尺寸单项重置：恢复当前主题预设，缺省回退 A4
+const resetPaperSize = () => {
+  setPaperSize(themePresetUi.value?.page?.paperSize || "a4");
+};
 
 // 分组重置：全部间距参数与纸张尺寸恢复当前主题预设
 const resetSpacing = () => {
   spacingFieldList.forEach(resetSpacingItem);
-  setPaperSize(themePresetUi.value?.page?.paperSize || "a4");
+  resetPaperSize();
 };
 
 // 面板内容随语言重新生成，并给出当前数值、单位与可调范围
@@ -137,7 +141,15 @@ const onFitOnePage = () => {
   <SettingCard v-if="currentUI" :title="$t('stylePageGroup')" :reset-label="$t('reset')" @reset="resetSpacing">
     <!-- 纸张尺寸：默认 A4，切换后排版与导出同步使用新纸张 -->
     <div class="flex flex-col gap-1.5">
-      <span class="text-sm text-sf-text">{{ $t("paperSize") }}</span>
+      <div class="flex items-center gap-1.5 text-sm text-sf-text">
+        <span>{{ $t("paperSize") }}</span>
+        <SfIcon
+          icon="material-symbols:restart-alt"
+          size="4"
+          class="cursor-pointer text-sf-text-2 transition-colors hover:text-sf-theme"
+          @click="resetPaperSize"
+        />
+      </div>
       <div class="flex gap-1">
         <SfButton
           v-for="option in paperSizeOptions"
@@ -158,7 +170,8 @@ const onFitOnePage = () => {
     </div>
     <!-- 智能一页与间距调整同属页面排版，按钮与其他操作保持同一套悬停反馈 -->
     <SfButton
-      class="h-10 w-full shrink-0 gap-1.5 font-medium"
+      class="w-full shrink-0 gap-1.5 font-medium"
+      size="small"
       type="bg"
       :disabled="isFittingOnePage"
       :aria-busy="isFittingOnePage"
