@@ -15,6 +15,14 @@ const { isMobile } = storeToRefs(useSystemStore());
 // 抽屉显隐由模块树入口控制
 const visible = defineModel("visible", { type: Boolean, default: false });
 
+// embedded：作为移动端底部导航的独立页面内嵌展示，不再使用浮层与遮罩
+const props = defineProps({
+  embedded: {
+    type: Boolean, // 是否为移动端内嵌页面形态
+    default: false,
+  },
+});
+
 // 抽屉宽度与左侧编辑区一致，移动端占满预览区
 const drawerStyle = computed(() => ({
   width: isMobile.value ? "100%" : `${editorWidth.value}px`,
@@ -22,10 +30,10 @@ const drawerStyle = computed(() => ({
 </script>
 
 <template>
-  <!-- 抽屉浮层挂到 body：避免被模块树的位移容器影响定位 -->
-  <Teleport to="body">
-    <!-- 遮罩在抽屉打开期间常驻：点击空白收起 -->
-    <Transition name="template-drawer-mask">
+  <!-- 抽屉浮层挂到 body：避免被模块树的位移容器影响定位；内嵌页面时保留在当前位置 -->
+  <Teleport to="body" :disabled="props.embedded">
+    <!-- 遮罩在抽屉打开期间常驻：点击空白收起；内嵌页面不显示遮罩 -->
+    <Transition v-if="!props.embedded" name="template-drawer-mask">
       <div
         v-if="visible"
         class="fixed inset-0 z-60 bg-sf-text"
@@ -34,12 +42,27 @@ const drawerStyle = computed(() => ({
       />
     </Transition>
     <Transition name="template-drawer">
-      <div v-if="visible" class="fixed inset-y-0 left-0 z-70" :style="drawerStyle">
-        <div class="flex h-full min-h-0 flex-col border-r border-sf-b bg-sf-primary shadow-xl">
-          <!-- 顶部栏：标题与关闭入口独立于模板列表 -->
+      <div
+        v-if="props.embedded || visible"
+        :class="
+          props.embedded
+            ? 'flex h-full min-h-0 w-full flex-col bg-sf-primary'
+            : 'fixed inset-y-0 left-0 z-70'
+        "
+        :style="props.embedded ? undefined : drawerStyle"
+      >
+        <div
+          :class="
+            props.embedded
+              ? 'flex h-full min-h-0 flex-col'
+              : 'flex h-full min-h-0 flex-col border-r border-sf-b bg-sf-primary shadow-xl'
+          "
+        >
+          <!-- 顶部栏：标题与关闭入口独立于模板列表；内嵌页面由底部导航切换，不显示关闭按钮 -->
           <div class="flex h-12 shrink-0 items-center justify-between px-4">
             <span class="text-sm font-medium text-sf-text">{{ $t("template") }}</span>
             <button
+              v-if="!props.embedded"
               type="button"
               class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-sf-text transition-colors hover:bg-sf-bg-2"
               :aria-label="$t('template')"

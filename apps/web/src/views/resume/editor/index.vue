@@ -42,6 +42,17 @@
           <AiMask :visible="isGenerating" />
         </div>
       </Transition>
+      <!-- 移动端模板页：底栏模板入口直接切换到完整模板设置 -->
+      <Transition :name="isMobile ? 'resume-motion' : ''">
+        <div
+          v-if="isMobile"
+          v-show="mobilePanel === 'template'"
+          class="mobile-panel relative z-10 flex min-w-0 flex-1 overflow-hidden bg-sf-primary"
+          :class="{ 'motion-mobile-right': isMobile }"
+        >
+          <TemplateDrawer embedded class="h-full w-full" />
+        </div>
+      </Transition>
       <!-- 移动端样式页：底栏中间入口直接切换到完整样式设置 -->
       <Transition :name="isMobile ? 'resume-motion' : ''">
         <div
@@ -53,11 +64,13 @@
           <StyleDrawer embedded class="h-full w-full" />
         </div>
       </Transition>
-      <!-- 移动端工具栏独立于面板显隐，编辑区与预览区均可打开；样式页不叠加浮层。 -->
-      <Toolbar v-if="isMobile && !focusMode && mobilePanel !== 'style'" />
+      <!-- 移动端工具栏独立于面板显隐，编辑区与预览区均可打开；模板页与样式页不叠加浮层。 -->
+      <Toolbar
+        v-if="isMobile && !focusMode && mobilePanel !== 'style' && mobilePanel !== 'template'"
+      />
       <!-- 移动端模块导航抽屉：与右侧工具栏同款交互，点击左缘把手从左侧滑出 -->
       <ModuleSidebar
-        v-if="isMobile && !focusMode && mobilePanel !== 'style'"
+        v-if="isMobile && !focusMode && mobilePanel !== 'style' && mobilePanel !== 'template'"
         floating
         @navigate="mobilePanel = 'edit'"
       />
@@ -119,6 +132,7 @@ import MobileWorkspaceNav from "./components/mobileWorkspaceNav.vue";
 import Preview from "./preview/index.vue";
 import Toolbar from "./toolbar/index.vue";
 import ModuleSidebar from "./panel/form/moduleSidebar/index.vue";
+import TemplateDrawer from "./panel/form/moduleSidebar/templateDrawer.vue";
 import StyleDrawer from "./panel/form/moduleSidebar/styleDrawer/index.vue";
 import { PROJECT_ICON_LIST } from "./data/localIcons";
 import { $t } from "@/locales";
