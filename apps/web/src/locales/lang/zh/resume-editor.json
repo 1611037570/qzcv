@@ -22,6 +22,7 @@
   "learningCenter_tags_tip": "普通复制继承原标签；岗位适配另存时自动追加“公司 · 岗位”标签，未填写公司时使用岗位名称。标签不会出现在投递文档中。",
   "learningCenterTitle": "学习中心",
   "learningCenterSubtitle": "查找功能，按步骤操作。",
+  "learningCenterReplayTour": "重看新手引导",
   "learningCenterSearch": "搜索功能或操作",
   "learningCenterContents": "功能目录",
   "learningCenterSearchResults": "搜索结果",

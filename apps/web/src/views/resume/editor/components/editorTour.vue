@@ -15,6 +15,7 @@
 import SfTour from "@/components/el/tour";
 import type { SfTourStep } from "@/components/el/tour";
 import { useResumeStore, useSystemStore } from "@/stores";
+import eventBus from "@/utils/modules/eventBus";
 import { storeToRefs } from "pinia";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { $t } from "@/locales";
@@ -85,14 +86,20 @@ const firstTarget = computed(() =>
 
 let timer: number | null = null;
 
-// 等待首屏目标渲染完成再展示，避免引导指向不存在的目标
-function showWhenReady(attempt = 0) {
-  if (!DEBUG_ALWAYS_SHOW_TOUR && finished.value) return;
+// 等待首屏目标渲染完成再展示，避免引导指向不存在的目标；force 供手动重看时跳过已看标记
+function showWhenReady(attempt = 0, force = false) {
+  if (!force && !DEBUG_ALWAYS_SHOW_TOUR && finished.value) return;
   if (document.querySelector(firstTarget.value) || attempt >= 20) {
     visible.value = true;
     return;
   }
-  timer = window.setTimeout(() => showWhenReady(attempt + 1), 100);
+  timer = window.setTimeout(() => showWhenReady(attempt + 1, force), 100);
+}
+
+// 学习中心点「重看新手引导」时重新打开，不受已看标记限制
+function replayTour() {
+  if (visible.value) return;
+  showWhenReady(0, true);
 }
 
 // 完成、关闭、跳过都记为已引导，写进用户配置后不再自动弹出；调试模式不写标记
@@ -102,12 +109,14 @@ function finishTour() {
 }
 
 onMounted(() => {
+  eventBus.on("resume-editor-tour-open", replayTour);
   if (!DEBUG_ALWAYS_SHOW_TOUR && finished.value) return;
   // 等首屏进入动画结束后再展示，避免与新用户抢注意力
   timer = window.setTimeout(() => showWhenReady(), 800);
 });
 
 onBeforeUnmount(() => {
+  eventBus.off("resume-editor-tour-open", replayTour);
   if (timer !== null) window.clearTimeout(timer);
 });
 </script>

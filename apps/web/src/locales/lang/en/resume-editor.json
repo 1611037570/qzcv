@@ -22,6 +22,7 @@
   "learningCenter_tags_tip": "Copies inherit existing tags. Job-tailored copies also receive a company and position tag, or just the position when no company is entered. Tags do not appear in application documents.",
   "learningCenterTitle": "Learning Center",
   "learningCenterSubtitle": "Find a feature and follow the steps.",
+  "learningCenterReplayTour": "Replay tour",
   "learningCenterSearch": "Search features or actions",
   "learningCenterContents": "Feature guides",
   "learningCenterSearchResults": "Search results",
