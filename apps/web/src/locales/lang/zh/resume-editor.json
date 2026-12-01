@@ -829,6 +829,8 @@
   "moreOptional": "更多可选",
   "dropdownInputHint": "找不到合适的？输入即可自定义",
   "moduleNavigation": "模块导航",
+  "previousModule": "上一个模块",
+  "nextModule": "下一个模块",
   "completionRate": "检查与优化",
   "aiInterview": "AI面试",
   "progressRemainingPrefix": "还差：",

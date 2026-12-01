@@ -176,25 +176,20 @@ watch(
   { immediate: true },
 );
 
-// 移动端预览与编辑是分屏的两个面板：点击预览模块要先切回编辑面板，定位与滚动才有可见容器可算。
+// 移动端预览与编辑是两个互斥面板：点击预览里的模块要先切回编辑面板，定位与滚动才有可见容器可算。
 const systemStore = useSystemStore();
 const { isMobile } = storeToRefs(systemStore);
-const openEditorPanelOnMobile = () => {
-  if (isMobile.value) eventBus.emit("resume-mobile-open-editor");
-};
+// 面板状态唯一由工作区持有并 provide 下来，这里只调用切换，不要再引入事件总线。
+const mobilePanel = inject("resumeMobilePanel", ref("preview"));
 
-const handleModuleClick = ({ moduleKey }) => {
+// 模块与条目共用一条定位链路：条目下标为空表示定位整个模块，模块点击与条目点击都走这里。
+// 与模块导航的 jumpToModuleNav 区别：这里本身就在预览里，只定位编辑区，不再回滚预览。
+const handleModuleLocate = ({ moduleKey, itemIndex = null }) => {
   if (!system.value.previewClickLocate) return;
-  openEditorPanelOnMobile();
+  if (isMobile.value) mobilePanel.value = "edit";
+  // 先写定位目标：locateEditor 遇到同一模块不会重置，条目下标才能保留。
   resumeStore.editingModuleKey = moduleKey;
-  resumeStore.editingItemIndex = null;
-  locateEditor(moduleKey);
-};
-const handleModuleItemClick = ({ moduleKey, itemIndex }) => {
-  if (!system.value.previewClickLocate) return;
-  openEditorPanelOnMobile();
-  resumeStore.editingModuleKey = moduleKey;
-  resumeStore.editingItemIndex = itemIndex ?? null;
+  resumeStore.editingItemIndex = itemIndex;
   locateEditor(moduleKey, itemIndex == null ? undefined : { itemIndex });
 };
 const handleModuleMouseEnter = (moduleKey) => clearPreviewSelection(moduleKey);
@@ -291,8 +286,8 @@ useSmartOnePage({
     :editing-item-index="visibleEditingItemIndex"
     :show-editor-interactions="showEditorInteractions"
     :move-directions-by-column="columnMoveContext.directions"
-    @module-click="handleModuleClick"
-    @module-item-click="handleModuleItemClick"
+    @module-click="handleModuleLocate"
+    @module-item-click="handleModuleLocate"
     @module-mouseenter="handleModuleMouseEnter"
     @module-move="handleModuleMove"
     @module-select="handleModuleSelect"

@@ -146,7 +146,6 @@ export const editorProgress = computed(() =>
 );
 
 const PREVIEW_HIGHLIGHT_DELAY = 10;
-const EDITOR_HIGHLIGHT_DELAY = 0;
 // 定位重试帧数：模块折叠内容与表单节点可能晚于本次定位才挂载
 const EDITOR_LOCATE_RETRY_FRAMES = 4;
 // 鼠标进入事件可能由滚动触发，等滚动停止后再允许清除定位高亮
@@ -156,7 +155,6 @@ let previewHighlightTimer: number | null = null;
 let previewHighlightLock = false;
 let previewScrollTarget: EventTarget | null = null;
 let previewScrollSettleTimer: number | null = null;
-let editorHighlightTimer: number | null = null;
 // 编辑标签未激活时暂存预览点击的定位动作，待表单挂载后执行。
 let pendingEditorLocation: (() => boolean) | null = null;
 // 左侧搜索定位使用独立状态，不写入预览选择按钮使用的 selectedModule
@@ -189,7 +187,8 @@ export const clearPreviewSelection = (key: string) => {
 };
 
 // 模块锚点列表：全部模块（含隐藏模块，便于搜索定位）；预览分页仍按显隐协议过滤
-const moduleList = computed(() => {
+// 桌面模块树、移动端横滑导航与内容搜索共用这一份列表，名称与显隐只在这里推导
+export const moduleList = computed(() => {
   const data = currentData.value;
   const fields = runtimeFields.value || [];
   return (
@@ -214,6 +213,20 @@ const moduleList = computed(() => {
       })
   );
 });
+
+// 模块导航高亮项：未定位时回落到首个模块（编辑区默认也只渲染首个模块）。
+// 桌面模块树与移动端横滑导航共用这一条规则，不在组件内各写一份判断。
+export const activeModuleKey = computed<string | null>(() => {
+  const key = resumeStore.editingModuleKey;
+  if (key && moduleList.value.some((item) => item.key === key)) return key;
+  return moduleList.value[0]?.key ?? null;
+});
+
+// 相邻模块：step 为 1 取下一个、-1 取上一个，越界返回 null，导航箭头据此置灰
+export const getAdjacentModule = (key: string | null, step: number) => {
+  const index = moduleList.value.findIndex((item) => item.key === key);
+  return index < 0 ? null : (moduleList.value[index + step] ?? null);
+};
 
 // 跳转预览区：滚动定位并激活当前模块边框
 export const jumpPreview = (key: string) => {
@@ -250,8 +263,8 @@ export const jumpPreview = (key: string) => {
   });
 };
 
-// 展开模块折叠面板并触发编辑区选中闪烁：定位类跳转的公共前置动作
-const activateModule = (key: string, highlight = true) => {
+// 展开模块折叠面板：定位类跳转的公共前置动作
+const activateModule = (key: string) => {
   // 切换到编辑标签，避免停留设计/模板标签时编辑区不可见
   eventBus.emit("switch-builder-tab", 0);
   // 展开模块折叠面板
@@ -260,8 +273,6 @@ const activateModule = (key: string, highlight = true) => {
     moduleData.ui ??= {};
     moduleData.ui.collapsed = ["1"];
   }
-  // 触发编辑区模块选中闪烁
-  if (highlight) scheduleEditorHighlight(key);
 };
 
 // 模块外圈锚点：命中字段时优先字段所在模块，缺失时回退目标模块
@@ -284,6 +295,8 @@ const scrollEditorTarget = (
     (hit?.itemIndex != null ? findEditorRecordAnchor(key, hit.itemIndex) : null) ??
     findEditorModuleAnchor(key, hit?.fieldKey);
   if (!target) return false;
+  // 编辑面板在移动端是另一个互斥面板：隐藏时锚点没有可见矩形，量到的位置不可信，留给后续重试
+  if (target.getClientRects().length === 0) return false;
   useScrollEditorTo(target);
   return true;
 };
@@ -299,18 +312,6 @@ export const flushPendingEditorLocation = () => {
 const retryEditorLocation = (remaining: number) => {
   if (flushPendingEditorLocation() || remaining <= 0) return;
   requestAnimationFrame(() => retryEditorLocation(remaining - 1));
-};
-
-// 延时 0 添加选中状态，避开同一轮定位滚动触发的鼠标进入事件
-const scheduleEditorHighlight = (key: string, hit?: Pick<ResumeSearchHit, "itemIndex">) => {
-  if (editorHighlightTimer !== null) window.clearTimeout(editorHighlightTimer);
-  editorHighlightTimer = window.setTimeout(() => {
-    eventBus.emit(
-      "df-select-module",
-      hit?.itemIndex == null ? key : { key, index: hit.itemIndex },
-    );
-    editorHighlightTimer = null;
-  }, EDITOR_HIGHLIGHT_DELAY);
 };
 
 // 跳转编辑区并保留模块当前的折叠状态
@@ -339,13 +340,13 @@ export const jumpToHit = (moduleKey: string, hit?: ResumeSearchHit) => {
   nextTick(() => scrollEditorTarget(moduleKey, hit));
 };
 
-// 预览区定位编辑区：切换模块并展开，滚动到对应位置后高亮
+// 预览区定位编辑区：切换模块并展开，滚动到对应位置
 export const locateEditor = (key: string, hit?: Pick<ResumeSearchHit, "itemIndex">) => {
   syncEditingModule(key);
-  // 展开模块并切回编辑标签；切换模块时强制展开，避免沿用上一次的收起状态
-  activateModule(key, false);
+  // 展开模块并切回编辑标签
+  activateModule(key);
   pendingEditorLocation = () => {
-    // 模块收起时即使子记录节点曾经挂载，也应回退到大模块定位与高亮。
+    // 模块收起时即使子记录节点曾经挂载，也应回退到大模块定位。
     const moduleCollapsed = currentData.value?.[key]?.ui?.collapsed;
     const moduleExpanded = !Array.isArray(moduleCollapsed) || moduleCollapsed.includes("1");
     const recordAnchor = hit?.itemIndex != null ? findEditorRecordAnchor(key, hit.itemIndex) : null;
@@ -353,7 +354,6 @@ export const locateEditor = (key: string, hit?: Pick<ResumeSearchHit, "itemIndex
       moduleExpanded && recordAnchor !== null && recordAnchor.getClientRects().length > 0;
     const targetHit = recordVisible ? hit : undefined;
     if (!scrollEditorTarget(key, targetHit)) return false;
-    scheduleEditorHighlight(key, targetHit);
     return true;
   };
   // 锚点可能晚于本次调用才挂载，重试几帧后再交给后续 flush 继续等待
@@ -384,7 +384,7 @@ export const jumpToCheckTarget = (target: ResumeCheckTarget): boolean => {
   if (moduleList.value.find((module) => module.key === key)?.hidden) {
     resumeStore.setModuleHidden(key, false);
   }
-  activateModule(key, false);
+  activateModule(key);
   if (target.record) {
     const record = target.record as { ui?: { collapsed?: string[] /* 记录折叠状态 */ } /* 记录展示状态 */ };
     record.ui ??= {};
@@ -398,11 +398,18 @@ export const jumpToCheckTarget = (target: ResumeCheckTarget): boolean => {
     if (target.record && !findEditorRecordAnchor(key, itemIndex)) return false;
     const hit = target.record ? { itemIndex /* 记录当前下标 */ } : undefined;
     if (!scrollEditorTarget(key, hit)) return false;
-    scheduleEditorHighlight(key, hit);
     return true;
   };
   nextTick(() => retryEditorLocation(EDITOR_LOCATE_RETRY_FRAMES));
   return true;
+};
+
+// 导航点击模块：写入编辑定位并联动编辑区与预览区滚动（移动横滑导航与桌面模块树共用）
+export const jumpToModuleNav = (key: string) => {
+  resumeStore.editingModuleKey = key;
+  resumeStore.editingItemIndex = null;
+  jumpEditor(key);
+  jumpPreview(key);
 };
 
 // 联动跳转：编辑区 + 预览区（模块导航使用）

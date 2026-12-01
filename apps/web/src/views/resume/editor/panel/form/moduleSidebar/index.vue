@@ -10,10 +10,11 @@ import {
   DEFAULT_MODULE_NAMES,
 } from "@/stores/modules/resume/config/defaultConfig";
 import {
+  activeModuleKey,
   editorProgress,
-  jumpEditor,
-  jumpPreview,
   jumpToCheckTarget,
+  jumpToModuleNav,
+  moduleList,
 } from "../../../hooks/useModuleNav";
 import { $t } from "@/locales";
 import AddModule from "./add.vue";
@@ -53,8 +54,6 @@ function openDrawer(type) {
 
 // 模块图标映射：默认模块取登记表，自定义模块统一使用拼图图标
 const MODULE_ICON_MAP = new Map(DEFAULT_MODULE_NAMES.map(({ key, icon }) => [key, icon]));
-// 模块树当前高亮项：进入时默认个人信息，之后只由点击决定
-const activeKey = ref("user");
 
 const resumeStore = useResumeStore();
 const { runtimeConfig } = storeToRefs(resumeStore);
@@ -67,11 +66,7 @@ let draggable = null;
 
 // 点击模块树同步定位编辑区与预览区；抽屉形态下选中后收起，并通知工作区切回编辑面板
 function handleModuleJump(key) {
-  activeKey.value = key;
-  resumeStore.editingModuleKey = key;
-  resumeStore.editingItemIndex = null;
-  jumpEditor(key);
-  jumpPreview(key);
+  jumpToModuleNav(key);
   if (props.floating) {
     collapsed.value = true;
     emit("navigate");
@@ -90,20 +85,21 @@ function handleNavigate() {
   emit("navigate");
 }
 
-// 左侧展示全部模块名称，同时带上隐藏状态与记录数量
+// 左侧模块树列表：模块标识、名称与显隐沿用导航共用的 moduleList，
+// 这里只补充模块树自身的图标、固定标记与记录数量，避免两处各写一份名称与显隐判断
 const moduleItems = computed(() =>
-  (runtimeConfig.value?.fields || []).map((field) => {
-    const records = resumeStore.currentData?.[field.key]?.list;
+  moduleList.value.map(({ key, name, hidden, field }) => {
+    const records = resumeStore.currentData?.[key]?.list;
     return {
-      key: field.key,
-      name: resumeStore.getModel(field.key)?.name || field.key,
+      key,
+      name,
       // 图标随模块登记表展示，自定义模块沿用拼图图标
       icon:
-        MODULE_ICON_MAP.get(field.key) ||
-        (field.key.startsWith("custom") ? CUSTOM_MODULE_ICON : "mdi:puzzle-outline"),
-      fixed: field.fixed,
-      // 隐藏模块在模块树中降为灰阶并显示圆点
-      hidden: resumeStore.currentData?.[field.key]?.ui?.hidden === true,
+        MODULE_ICON_MAP.get(key) ||
+        (key.startsWith("custom") ? CUSTOM_MODULE_ICON : "mdi:puzzle-outline"),
+      // 固定模块不可拖拽排序、不可删除
+      fixed: field?.fixed,
+      hidden,
       // 记录数量：对象模块没有记录，返回 null 时不展示
       count: Array.isArray(records) ? records.length : null,
     };
@@ -122,7 +118,7 @@ const moduleDoneMap = computed(() => {
 
 // 模块卡片状态样式：选中与悬停只做边框反馈，隐藏模块整体降灰
 const rowClass = (item) => {
-  if (item.key === activeKey.value) return "border-sf-theme font-medium text-sf-text";
+  if (item.key === activeModuleKey.value) return "border-sf-theme font-medium text-sf-text";
   if (item.hidden) return "border-sf-b text-sf-text-3 opacity-70";
   return "border-sf-b text-sf-text hover:border-sf-theme";
 };
@@ -130,7 +126,7 @@ const rowClass = (item) => {
 // 图标底板：仅激活项填充主题色，隐藏降为浅灰，其余使用中性底色避免整列泛蓝
 const iconBoxClass = (item) => {
   if (item.hidden) return "bg-sf-bg text-sf-text-3";
-  if (item.key === activeKey.value) return "bg-sf-theme text-sf-theme-text";
+  if (item.key === activeModuleKey.value) return "bg-sf-theme text-sf-theme-text";
   return "bg-sf-bg text-sf-text-2";
 };
 
@@ -187,15 +183,7 @@ function delModule(item) {
   });
 }
 
-// 表单进入模块编辑状态时，同步更新模块树高亮项。
-watch(
-  () => resumeStore.editingModuleKey,
-  (key) => {
-    if (!key || !moduleItems.value.some((item) => item.key === key)) return;
-    activeKey.value = key;
-  },
-);
-
+// 模块项变化时同步拖拽列表；高亮由 activeModuleKey 统一计算，不需要另行同步
 watch(
   moduleItems,
   (items) => {
