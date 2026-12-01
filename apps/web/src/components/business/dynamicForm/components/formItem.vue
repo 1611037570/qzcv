@@ -6,6 +6,8 @@
   >
     <SfFormItem
       class="w-full"
+      :class="{ 'media-form-item': mediaField }"
+      :style="mediaField ? mediaFormStyle : undefined"
       :label="currentForm.hideLabel ? '' : currentForm.label"
       :hide-required-asterisk="true"
       :prop="getProp(currentForm)"
@@ -100,6 +102,19 @@ const { pathContext, currentForm, selected, draggable, dragClass } = defineProps
 const emit = defineEmits<{
   remove: [];
 }>();
+// 头像与校徽沿用姓名卡片的左右结构：预览占左列，标题与操作留在右列
+const mediaField = computed(() =>
+  ["imageUpload", "schoolLogo"].includes(currentForm.component),
+);
+// 图片字段左列固定为预览位，右列放标题与操作条
+const mediaFormStyle = {
+  display: "grid",
+  gridTemplateColumns: "70px minmax(0, 1fr)",
+  gridTemplateRows: "auto auto",
+  alignItems: "center",
+  columnGap: "6px",
+  rowGap: "4px",
+};
 const rootData: any = inject(DF_ROOT_DATA);
 const useRules = inject(DF_USE_RULES, () => true);
 // 标题操作与输入控件共用实例组件注册机制，不在表单中写业务特例。
@@ -188,5 +203,49 @@ const getSpan = (span: number | string | undefined) => {
   border: 2px dashed var(--color-sf-theme);
   pointer-events: none;
   content: "";
+}
+</style>
+
+<style>
+/* 图片字段按姓名卡片对齐：inline style 已固定两列，这里只负责把标题与内容放进右列 */
+.media-form-item.el-form-item > .el-form-item__label {
+  grid-column: 2;
+  grid-row: 1;
+  width: auto !important;
+  margin-bottom: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: 24px;
+}
+
+.media-form-item.el-form-item > .el-form-item__content {
+  display: contents !important;
+  margin-left: 0 !important;
+}
+
+.media-form-item.el-form-item .media-preview {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+.media-form-item.el-form-item .media-actions {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+}
+
+/* SfIcon 根节点自带 cursor-pointer，禁用时要同时覆盖内部图标 */
+.media-form-item.el-form-item .media-actions .media-disabled-action:disabled,
+.media-form-item.el-form-item .media-actions .media-disabled-action:disabled * {
+  cursor: not-allowed !important;
+}
+
+.media-form-item.el-form-item .media-actions .media-disabled-loading:disabled,
+.media-form-item.el-form-item .media-actions .media-disabled-loading:disabled * {
+  cursor: wait !important;
+}
+
+.media-form-item.el-form-item > .el-form-item__error {
+  grid-column: 2;
 }
 </style>

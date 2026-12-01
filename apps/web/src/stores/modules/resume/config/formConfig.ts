@@ -308,9 +308,8 @@ export const DEFAULT_USER_FORM = [
         sectionLabel: "基本信息",
         component: "imageUpload",
         required: false,
-        span: 12, // 头像与校徽各占半行，并排展示。
-        // 头像右侧留出卡片间距，并扣除对应宽度以保持与校徽同排。
-        colClass: DEFAULT_COL_CLASS + " py-1 px-3! mr-3 max-w-[calc(50%_-_0.75rem)]!",
+        span: 24, // 头像与校徽各占整行，保持左右布局宽度一致。
+        colClass: DEFAULT_COL_CLASS + " py-1 px-3!",
         // 头像操作接入统一标题行，隐藏状态仍由表单项维护。
         ui: {
           removable: true, // 删除入口统一放在标题行右侧，仅清除头像图片。
@@ -334,9 +333,9 @@ export const DEFAULT_USER_FORM = [
         type: "object", // 使用独立图片字段。
         key: "logo", // 校徽字段标识。
         label: "校徽", // 校徽入口标题。
-        tip: "校徽位置随头像位置调整，可在「布局 → 头像位置」中修改。", // 提示校徽位置的调整入口。
+        tip: "校徽在简历中的位置随头像位置调整，可在「样式修改 → 布局 → 头像位置」中修改。", // 提示校徽在简历中的调整入口。
         component: "schoolLogo", // 独立校徽编辑组件。
-        span: 12, // 与头像同排，占半行宽度。
+        span: 24, // 与头像一致占整行。
         colClass: DEFAULT_COL_CLASS + " py-1 px-3!", // 与头像卡片保持相同样式。
         required: false, // 校徽为可选内容。
         ui: { // 校徽字段界面配置。

@@ -402,7 +402,7 @@ const TEXT_KEYS_SOURCE = `
   请填写此项: "validationRequired",
   "日期格式应为 YYYY.MM": "validationMonthFormat",
   "日期格式应为 YYYY.MM 或 至今": "validationMonthPresentFormat",
-  "校徽位置随头像位置调整，可在「布局 → 头像位置」中修改。": "logoPositionTip",
+  "校徽在简历中的位置随头像位置调整，可在「样式修改 → 布局 → 头像位置」中修改。": "logoPositionTip",
   请输入求职岗位: "positionInputPlaceholder",
   所在城市: "locationCity",
   请选择所在城市: "locationCityPlaceholder",

@@ -59,7 +59,6 @@ const innerStyle = computed(() => {
 
 // 图片查看器显隐
 const previewVisible = ref(false);
-
 // 下载当前保存的头像，并根据图片格式设置文件扩展名。
 const exportAvatar = () => {
   const format = image.value.match(/^data:image\/([a-zA-Z0-9.+-]+)/)?.[1]?.toLowerCase();
@@ -73,7 +72,7 @@ const exportAvatar = () => {
 };
 
 // 图片上传全流程 hook：vueuse 选择文件，内部完成裁切压缩并返回完整图片 Data URL
-const { openPicker, handleFile, cropVisible, cropSrc, confirmCrop, closeCrop } = useImageUpload({
+const { openPicker, handleFile, loading, cropVisible, cropSrc, confirmCrop, closeCrop } = useImageUpload({
   crop: true,
   outputWidth: props.width,
   outputHeight: props.height,
@@ -184,61 +183,55 @@ const handleConfirmCrop = async (cropper) => {
 </script>
 
 <template>
-  <!-- 固定正方形预览框，图片按裁切比例居中，上传前后卡片高度不变 -->
-  <div class="flex flex-col gap-1.5">
-    <div
-      class="group relative flex cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed border-sf-b bg-sf-bg text-sf-text-3 transition-colors hover:border-sf-theme hover:text-sf-theme"
-      :style="{ width: `${PREVIEW_SIZE}px`, height: `${PREVIEW_SIZE}px` }"
-      @click="uploadVisible = true"
-    >
-      <img v-if="image" :src="image" :style="innerStyle" class="rounded-lg object-cover" :alt="$t('avatar')" />
-      <!-- 已上传时鼠标悬停显示"更换头像"遮罩提示 -->
-      <div
-        v-if="image"
-        class="absolute inset-0 flex items-center justify-center bg-black/50 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100"
+  <!-- 左侧预览位点击上传；右侧操作条只保留上传、查看、导出 -->
+  <div
+    class="media-preview flex cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed border-sf-b bg-sf-bg text-sf-text-3 transition-colors hover:border-sf-theme hover:text-sf-theme"
+    :style="{ width: `${PREVIEW_SIZE}px`, height: `${PREVIEW_SIZE}px` }"
+    @click="uploadVisible = true"
+  >
+    <img v-if="image" :src="image" :style="innerStyle" class="rounded-lg object-cover" :alt="$t('avatar')" />
+    <div v-else class="flex flex-col items-center gap-1">
+      <SfIcon icon="mdi:image-plus" size="5" />
+      <span class="text-xs">{{ loading ? $t("processing") : $t("uploadAvatar") }}</span>
+    </div>
+  </div>
+
+  <div class="media-actions flex h-8 w-fit min-w-0 items-center gap-0 rounded-2xl bg-sf-bg px-3 text-sf-text-2">
+    <SfTooltip :content="$t('uploadAvatar')">
+      <button
+        type="button"
+        class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg transition-colors hover:text-sf-theme"
+        @click="uploadVisible = true"
       >
-        {{ $t("changeAvatar") }}
-      </div>
-      <div v-else class="flex flex-col items-center gap-1">
-        <SfIcon icon="mdi:image-plus" size="5" />
-        <span class="text-xs">{{ loading ? $t("processing") : $t("uploadAvatar") }}</span>
-      </div>
-    </div>
+        <SfIcon icon="ic:round-file-upload" size="4" />
+      </button>
+    </SfTooltip>
+    <SfTooltip :content="$t('viewImage')">
+      <button
+        type="button"
+        :disabled="!image"
+        class="media-disabled-action flex h-6 w-6 items-center justify-center rounded-lg transition-colors"
+        :class="image ? 'cursor-pointer hover:text-sf-theme' : 'cursor-not-allowed text-sf-text-3'"
+        @click="previewVisible = true"
+      >
+        <SfIcon icon="ic:round-zoom-in" size="4" />
+      </button>
+    </SfTooltip>
+    <SfTooltip :content="$t('exportAvatar')">
+      <button
+        type="button"
+        :disabled="!image"
+        class="media-disabled-action flex h-6 w-6 items-center justify-center rounded-lg transition-colors"
+        :class="image ? 'cursor-pointer hover:text-sf-theme' : 'cursor-not-allowed text-sf-text-3'"
+        @click="exportAvatar"
+      >
+        <SfIcon icon="material-symbols:download" size="4" />
+      </button>
+    </SfTooltip>
+  </div>
+  <el-image-viewer v-if="previewVisible" :url-list="[image]" @close="previewVisible = false" />
 
-    <!-- 操作统一收进图标行，未上传时保留空行以维持两卡等高 -->
-    <div class="flex h-7 items-center gap-1">
-      <SfTooltip v-if="image" :content="$t('reselectImage')">
-        <button
-          type="button"
-          class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-sf-text-2 transition-colors hover:bg-sf-bg hover:text-sf-theme"
-          @click="openPicker"
-        >
-          <SfIcon icon="ic:round-file-upload" size="4" />
-        </button>
-      </SfTooltip>
-      <SfTooltip v-if="image" :content="$t('viewImage')">
-        <button
-          type="button"
-          class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-sf-text-2 transition-colors hover:bg-sf-bg hover:text-sf-theme"
-          @click="previewVisible = true"
-        >
-          <SfIcon icon="ic:round-zoom-in" size="4" />
-        </button>
-      </SfTooltip>
-      <SfTooltip v-if="image" :content="$t('exportAvatar')">
-        <button
-          type="button"
-          class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-sf-text-2 transition-colors hover:bg-sf-bg hover:text-sf-theme"
-          @click="exportAvatar"
-        >
-          <SfIcon icon="material-symbols:download" size="4" />
-        </button>
-      </SfTooltip>
-    </div>
-    <!-- 图片查看器：点击查看上传的大图 -->
-    <el-image-viewer v-if="previewVisible" :url-list="[image]" @close="previewVisible = false" />
-
-    <!-- 上传弹窗：点击头像先进入弹窗，再从弹窗选择或拖入图片 -->
+  <!-- 上传弹窗：点击头像先进入弹窗，再从弹窗选择或拖入图片 -->
     <SfModal v-model="uploadVisible" :title="$t('uploadAvatar')" width="400px">
       <div
         ref="dropZoneRef"
@@ -360,6 +353,5 @@ const handleConfirmCrop = async (cropper) => {
         </div>
       </div>
     </ImageCropModal>
-  </div>
 </template>
 

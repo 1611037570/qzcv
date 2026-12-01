@@ -55,8 +55,7 @@ const innerStyle = computed(() => {
 
 // 图片查看器显隐
 const previewVisible = ref(false);
-
-// 导出当前校徽，并根据图片格式设置文件扩展名。
+// 下载当前保存的校徽，并根据图片格式设置文件扩展名。
 const exportLogo = () => {
   const format = image.value.match(/^data:image\/([a-zA-Z0-9.+-]+)/)?.[1]?.toLowerCase();
   const extension = format === "jpeg" ? "jpg" : format === "svg+xml" ? "svg" : format || "webp";
@@ -67,60 +66,63 @@ const exportLogo = () => {
   link.click();
   link.remove();
 };
+
 onBeforeUnmount(closeCrop);
 </script>
 
 <template>
-  <div class="flex flex-col gap-1.5">
-    <!-- 正方形预览框：横版校徽按 3:1 居中显示，不再被方形框压成一条 -->
-    <button
-      type="button"
-      class="group relative flex cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed border-sf-b bg-sf-bg text-sf-text-3 transition-colors hover:border-sf-theme hover:text-sf-theme disabled:cursor-wait"
-      :style="{ width: `${PREVIEW_SIZE}px`, height: `${PREVIEW_SIZE}px` }"
-      :disabled="loading"
-      :aria-label="$t('uploadSchoolLogo')"
-      @click="openPicker"
-    >
-      <img v-if="image" :src="image" :style="innerStyle" class="rounded-lg object-contain" :alt="$t('schoolLogo')" />
-      <div v-else class="flex flex-col items-center gap-1">
-        <SfIcon icon="mdi:image-plus" size="5" />
-        <span class="text-xs">{{ loading ? $t("processing") : $t("uploadSchoolLogo") }}</span>
-      </div>
-    </button>
-
-    <!-- 操作统一收进图标行，未上传时保留空行以维持与头像卡片等高 -->
-    <div class="flex h-7 items-center gap-1">
-      <SfTooltip v-if="image" :content="$t('reselectImage')">
-        <button
-          type="button"
-          class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-sf-text-2 transition-colors hover:bg-sf-bg hover:text-sf-theme disabled:cursor-wait"
-          :disabled="loading"
-          @click="openPicker"
-        >
-          <SfIcon icon="ic:round-file-upload" size="4" />
-        </button>
-      </SfTooltip>
-      <SfTooltip v-if="image" :content="$t('viewImage')">
-        <button
-          type="button"
-          class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-sf-text-2 transition-colors hover:bg-sf-bg hover:text-sf-theme"
-          @click="previewVisible = true"
-        >
-          <SfIcon icon="ic:round-zoom-in" size="4" />
-        </button>
-      </SfTooltip>
-      <SfTooltip v-if="image" :content="$t('exportAvatar')">
-        <button
-          type="button"
-          class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-sf-text-2 transition-colors hover:bg-sf-bg hover:text-sf-theme"
-          @click="exportLogo"
-        >
-          <SfIcon icon="material-symbols:download" size="4" />
-        </button>
-      </SfTooltip>
+  <!-- 左侧预览位点击上传；右侧操作条只保留上传、查看、导出 -->
+  <button
+    type="button"
+    class="media-preview flex cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-dashed border-sf-b bg-sf-bg text-sf-text-3 transition-colors hover:border-sf-theme hover:text-sf-theme disabled:cursor-wait"
+    :style="{ width: `${PREVIEW_SIZE}px`, height: `${PREVIEW_SIZE}px` }"
+    :disabled="loading"
+    :aria-label="$t('uploadSchoolLogo')"
+    @click="openPicker"
+  >
+    <img v-if="image" :src="image" :style="innerStyle" class="rounded-lg object-contain" :alt="$t('schoolLogo')" />
+    <div v-else class="flex flex-col items-center gap-1">
+      <SfIcon icon="mdi:image-plus" size="5" />
+      <span class="text-xs">{{ loading ? $t("processing") : $t("uploadSchoolLogo") }}</span>
     </div>
+  </button>
+
+  <div class="media-actions flex h-8 w-fit min-w-0 items-center gap-0 rounded-2xl bg-sf-bg px-3 text-sf-text-2">
+    <SfTooltip :content="$t('uploadSchoolLogo')">
+      <button
+        type="button"
+        :disabled="loading"
+        class="media-disabled-loading flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg transition-colors hover:text-sf-theme disabled:cursor-wait"
+        @click="openPicker"
+      >
+        <SfIcon icon="ic:round-file-upload" size="4" />
+      </button>
+    </SfTooltip>
+    <SfTooltip :content="$t('viewImage')">
+      <button
+        type="button"
+        :disabled="!image"
+        class="media-disabled-action flex h-6 w-6 items-center justify-center rounded-lg transition-colors"
+        :class="image ? 'cursor-pointer hover:text-sf-theme' : 'cursor-not-allowed text-sf-text-3'"
+        @click="previewVisible = true"
+      >
+        <SfIcon icon="ic:round-zoom-in" size="4" />
+      </button>
+    </SfTooltip>
+    <SfTooltip :content="$t('exportAvatar')">
+      <button
+        type="button"
+        :disabled="!image"
+        class="media-disabled-action flex h-6 w-6 items-center justify-center rounded-lg transition-colors"
+        :class="image ? 'cursor-pointer hover:text-sf-theme' : 'cursor-not-allowed text-sf-text-3'"
+        @click="exportLogo"
+      >
+        <SfIcon icon="material-symbols:download" size="4" />
+      </button>
+    </SfTooltip>
   </div>
   <el-image-viewer v-if="previewVisible" :url-list="[image]" @close="previewVisible = false" />
+
   <ImageCropModal
     :model-value="cropVisible"
     :src="cropSrc"

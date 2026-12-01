@@ -238,7 +238,7 @@
   "socialAccounts": "Social Accounts",
   "educationExperience": "Education",
   "schoolLogo": "School Logo",
-  "logoPositionTip": "The logo follows the avatar position. You can change it in Layout → Avatar Position.",
+  "logoPositionTip": "The logo position in the resume follows the avatar position. You can change it in Style → Layout → Avatar Position.",
   "schoolLogoSize": "Logo Size",
   "uploadSchoolLogo": "Upload Logo",
   "schoolLogoSquareRatio": "1:1 Square",

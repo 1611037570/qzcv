@@ -238,7 +238,7 @@
   "socialAccounts": "社交账号",
   "educationExperience": "教育经历",
   "schoolLogo": "校徽",
-  "logoPositionTip": "校徽位置随头像位置调整，可在「布局 → 头像位置」中修改。",
+  "logoPositionTip": "校徽在简历中的位置随头像位置调整，可在「样式修改 → 布局 → 头像位置」中修改。",
   "schoolLogoSize": "校徽大小",
   "uploadSchoolLogo": "上传校徽",
   "schoolLogoSquareRatio": "1:1 正方形",
