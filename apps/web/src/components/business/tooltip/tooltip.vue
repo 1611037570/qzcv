@@ -5,7 +5,14 @@
       :is="
         h(
           ElTooltip,
-          { placement: 'top', ...$attrs, disabled: isMobile || $attrs.disabled, ref: changeRef },
+          {
+            placement: 'top',
+            // 使用自定义过渡：仅保留淡入，移出触发区立即收起
+            transition: 'sf-tooltip-fade',
+            ...$attrs,
+            disabled: isMobile || $attrs.disabled,
+            ref: changeRef,
+          },
           $slots,
         )
       "
@@ -47,3 +54,19 @@ defineExpose({} as ComponentInstance<typeof ElTooltip>);
 </script>
 
 <style lang="scss" scoped></style>
+
+<style lang="scss">
+/* 提示气泡淡入保留，移出触发区时不做淡出，立即消失不滞留 */
+.sf-tooltip-fade-enter-active {
+  transition: opacity 0.15s ease;
+}
+
+.sf-tooltip-fade-leave-active {
+  transition: none;
+}
+
+.sf-tooltip-fade-enter-from,
+.sf-tooltip-fade-leave-to {
+  opacity: 0;
+}
+</style>
