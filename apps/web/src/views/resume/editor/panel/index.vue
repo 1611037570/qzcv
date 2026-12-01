@@ -86,7 +86,7 @@ const activeMenu = computed(() => menuList.value[activeIndex.value] || menuList.
     class="mobile-resume-builder relative flex h-full flex-col border-r border-sf-b"
   >
     <!-- 栏头：与预览区视图条同高，左侧为落库状态与本地备份，右侧为编辑/AI/模板标签 -->
-    <div class="flex h-14 shrink-0 items-center gap-1.5 border-b border-sf-b bg-sf-primary px-3">
+    <div class="flex h-10 shrink-0 items-center gap-1.5 border-b border-sf-b bg-sf-primary px-3">
       <!-- 保存状态区：迁自顶部文件栏，落库状态与本地备份并排 -->
       <div class="flex shrink-0 items-center">
         <SaveStatus />
@@ -96,7 +96,7 @@ const activeMenu = computed(() => menuList.value[activeIndex.value] || menuList.
         :list="menuList"
         v-model:index="activeIndex"
         v-model:disabled="isGenerating"
-        class="ml-auto min-w-0 w-60"
+        class="ml-auto h-8 min-w-0 w-60"
       />
     </div>
     <div class="relative flex min-h-0 w-full flex-1 flex-col text-sf-base">

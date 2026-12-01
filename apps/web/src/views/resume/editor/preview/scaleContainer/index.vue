@@ -235,7 +235,7 @@ onUnmounted(() => eventBus.off("resume-standard-a4", setStandardA4));
   <div class="group relative flex h-full flex-col self-stretch overflow-hidden">
     <!-- 设置项已迁至左侧样式抽屉，这里只保留预览相关的缩放、批注与视图操作，统一为一行 -->
     <div
-      class="toolbar-row flex h-14 shrink-0 items-center justify-end gap-3 overflow-x-auto border-b border-sf-b bg-sf-primary px-3 select-none"
+      class="toolbar-row flex h-10 shrink-0 items-center justify-end gap-3 overflow-x-auto border-b border-sf-b bg-sf-primary px-3 select-none"
       v-show="showToolbar"
     >
       <div class="flex shrink-0 items-center">
