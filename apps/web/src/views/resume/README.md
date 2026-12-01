@@ -44,7 +44,7 @@
 | `editor/components/header/learningCenter/data.ts` | 分类、文章与模块写作参考的映射 |
 | `editor/components/header/learningCenter/learningCenterModal.vue` | 搜索、目录与教程展示 |
 | `apps/web/src/locales/lang/zh/resume-editor.json`、`en/resume-editor.json` | `learningCenter*`（操作教程）、`moduleHelp_*`（模块帮助）和 `moduleIntro_*`（模块功能说明）文案 |
-| `editor/panel/form/components/collapse/module.vue`、`helpCenter.vue` | 模块标题左侧的图标与标题下的常驻说明块（`moduleIntro_*` 功能说明，两行截断，点击打开帮助弹窗）；弹窗与学习中心共用 `moduleHelp_*` 模块帮助文案；列表为空时说明块让位给空态，空态只保留同一段功能说明与添加入口 |
+| `editor/panel/form/components/collapse/module.vue`、`helpCenter.vue` | 模块标题行（图标色块、标题与操作图标）及其下方的功能说明（`moduleIntro_*`，两行截断，点击打开帮助弹窗）；弹窗与学习中心共用 `moduleHelp_*` 模块帮助文案；列表为空时说明让位给空态，空态只保留同一段功能说明与添加入口 |
 
 - 教程以功能使用为主：写清从哪里打开、点击什么、操作后得到什么；每步只说明一个动作，使用界面上的真实名称。
 - 摘要只说明用途；提示只保留会影响操作的必要限制，避免重复步骤、泛泛建议和实现细节。

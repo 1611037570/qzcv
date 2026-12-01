@@ -59,18 +59,11 @@ const emptyModule = computed(() =>
 );
 // 模块文案标识：说明行与空态引导共用，未登记的模块回退到自定义模块文案。
 const moduleTextKey = computed(() => emptyModule.value?.key ?? "custom");
-// 展开状态：单模块模式固定展开，任何收起操作都立即恢复
-const collapsed = defineModel("collapsed", {
+// 折叠状态沿用配置绑定：单模块模式已不支持折叠，保留 prop 避免该字段变成透传属性
+defineModel("collapsed", {
   type: Array,
   default: () => [...EXPANDED],
 });
-watch(
-  () => collapsed.value,
-  (value) => {
-    if (value?.[0] !== "1") collapsed.value = [...EXPANDED];
-  },
-  { immediate: true },
-);
 
 // 隐藏状态：控制模块在简历预览中显示/隐藏
 const hidden = defineModel("hidden", {
@@ -118,25 +111,25 @@ function handleAdd() {
 </script>
 
 <template>
-  <!-- 单模块模式固定展开，不再提供折叠交互 -->
-  <SfCollapse v-model="collapsed" :border="false" class="bg-sf-primary!">
-    <SfCollapseItem
-      name="1"
-      lazy
-      class="resume-module-box"
-    >
-      <template #title>
-        <div class="group flex h-full w-full items-center justify-between">
-          <div
-            class="flex flex-1 items-center truncate text-base font-bold text-sf-text transition-colors group-hover:text-sf-theme"
+  <!-- 单模块模式固定展开，不再使用折叠组件 -->
+  <div class="resume-module-box bg-sf-primary">
+    <header class="flex w-full flex-col gap-3 border-b border-sf-b px-3 py-3">
+      <!-- 标题行：图标色块、标题与操作图标 -->
+      <div class="group flex w-full items-center justify-between">
+        <div class="flex min-w-0 flex-1 items-center">
+          <!-- 模块图标用浅主题底色块承载，作为模块标识 -->
+          <span
+            class="mr-3 flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sf-theme-3 text-sf-theme"
           >
-            <!-- 模块图标作为标题标识，说明块不再重复展示图标 -->
             <SfIcon
               :icon="emptyModule?.icon ?? CUSTOM_MODULE_ICON"
-              size="5"
-              class="mr-3 shrink-0 cursor-default! text-sf-theme"
+              size="6"
+              class="cursor-default!"
             />
-            <!-- 隐藏模块标题前的拖拽把手：单模块模式下不再支持模块间拖拽排序 -->
+          </span>
+          <div
+            class="flex min-w-0 flex-1 items-center truncate text-lg font-bold text-sf-text transition-colors group-hover:text-sf-theme"
+          >
             <EditableTitle v-model="title" :strike-through="hidden">
               <template v-if="currentForm.key === 'skill'" #actions>
                 <SkillDropdown />
@@ -151,60 +144,59 @@ function handleAdd() {
               </template>
             </EditableTitle>
           </div>
-          <div class="flex items-center">
-            <SfTooltip :content="$t('locatePreview')" v-if="!hidden">
-              <Icon @click.stop="handlePreviewJump" icon="mdi:map-search-outline" />
-            </SfTooltip>
-            <SfTooltip :content="hidden ? $t('show') : $t('hide')">
-              <Icon @click.stop="toggleHidden" :icon="hidden ? 'lucide:eye' : 'lucide:eye-off'" />
-            </SfTooltip>
-            <Icon
-              v-if="currentForm.key !== 'user'"
-              @click.stop="del"
-              icon="ic:round-delete"
-              size="4"
-            />
-          </div>
         </div>
-      </template>
-      <template #default>
-        <div v-if="tip" class="mb-2">{{ tip }}</div>
-        <div class="">
-          <!-- 模块说明：浅底块承载写作要点，点击进入完整帮助；空态已有引导时不重复展示 -->
-          <div v-if="!showEmptyState" class="px-3 pt-3">
-            <button
-              type="button"
-              class="flex w-full cursor-pointer items-center gap-3 rounded-xl bg-sf-bg p-3 text-left transition-colors hover:bg-sf-bg-2"
-              @click.stop="helpVisible = true"
-            >
-              <span class="line-clamp-2 min-w-0 flex-1 text-xs leading-6 text-sf-text-2">
-                {{ $t(`moduleIntro_${moduleTextKey}`) }}
-              </span>
-              <SfIcon icon="lucide:chevron-right" size="3" class="shrink-0 text-sf-text-3" />
-            </button>
-          </div>
-          <slot />
-          <!-- 空态只补充功能说明：模块名与图标已在标题行，避免重复 -->
-          <div v-if="showEmptyState" class="mx-3 mt-3 px-3 text-center">
-            <p class="text-sm leading-6 text-sf-text-2">
-              {{ $t(`moduleIntro_${moduleTextKey}`) }}
-            </p>
-          </div>
-          <!-- 添加入口居中排列，悬停显示主题色虚线框，上下留白避免贴合分隔线。 -->
-          <div class="px-3 py-3" v-if="showAdd">
-            <button
-              type="button"
-              class="flex-c w-full cursor-pointer gap-3 rounded-3xl border border-dashed border-sf-b py-2 text-xs text-sf-text transition-colors hover:border-sf-theme hover:text-sf-theme"
-              @click="handleAdd"
-            >
-              <SfIcon icon="ic:round-add" size="4" />
-              <span>{{ $t("addRecord", { name: title }) }}</span>
-            </button>
-          </div>
+        <div class="ml-3 flex shrink-0 items-center">
+          <SfTooltip :content="$t('locatePreview')" v-if="!hidden">
+            <Icon @click.stop="handlePreviewJump" icon="mdi:map-search-outline" />
+          </SfTooltip>
+          <SfTooltip :content="hidden ? $t('show') : $t('hide')">
+            <Icon @click.stop="toggleHidden" :icon="hidden ? 'lucide:eye' : 'lucide:eye-off'" />
+          </SfTooltip>
+          <Icon
+            v-if="currentForm.key !== 'user'"
+            @click.stop="del"
+            icon="ic:round-delete"
+            size="4"
+          />
         </div>
-      </template>
-    </SfCollapseItem>
-  </SfCollapse>
+      </div>
+      <!-- 模块说明：跟随标题行展示，点击打开完整帮助；空态已单独引导时不重复 -->
+      <button
+        v-if="!showEmptyState"
+        type="button"
+        class="flex w-full cursor-pointer items-start gap-3 text-left text-xs leading-6 text-sf-text-2 transition-colors hover:text-sf-text"
+        @click.stop="helpVisible = true"
+      >
+        <span class="line-clamp-2 min-w-0 flex-1">{{ $t(`moduleIntro_${moduleTextKey}`) }}</span>
+        <!-- 行尾箭头提示可进入帮助，与首行文字共用行高 -->
+        <span class="flex h-6 shrink-0 items-center">
+          <SfIcon icon="lucide:chevron-right" size="3" class="text-sf-text-3" />
+        </span>
+      </button>
+    </header>
+    <!-- 模块内容：单模块模式下始终展开 -->
+    <div>
+      <div v-if="tip" class="mb-2">{{ tip }}</div>
+      <slot />
+      <!-- 空态只补充功能说明：模块名与图标已在标题行，避免重复 -->
+      <div v-if="showEmptyState" class="mx-3 mt-3 px-3 text-center">
+        <p class="text-sm leading-6 text-sf-text-2">
+          {{ $t(`moduleIntro_${moduleTextKey}`) }}
+        </p>
+      </div>
+      <!-- 添加入口居中排列，悬停显示主题色虚线框，上下留白避免贴合分隔线。 -->
+      <div class="px-3 py-3" v-if="showAdd">
+        <button
+          type="button"
+          class="flex-c w-full cursor-pointer gap-3 rounded-3xl border border-dashed border-sf-b py-2 text-xs text-sf-text transition-colors hover:border-sf-theme hover:text-sf-theme"
+          @click="handleAdd"
+        >
+          <SfIcon icon="ic:round-add" size="4" />
+          <span>{{ $t("addRecord", { name: title }) }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
   <HelpCenter
     v-if="helpVisible"
     v-model="helpVisible"
@@ -220,25 +212,8 @@ function handleAdd() {
 .resume-module-box {
   @apply overflow-hidden border border-sf-b transition-colors;
 }
-/* 折叠项经过组件转发，直接命中模块内容节点以清除默认下内边距。 */
-:global(.resume-module-box .el-collapse-item__content) {
-  padding-bottom: 0 !important;
-}
 /* 模块内部字段与记录保持统一纵向间距，与 gap-3 对齐。 */
-.resume-module-box :deep(.el-collapse-item__content .el-row) {
+.resume-module-box :deep(.el-row) {
   row-gap: 0.75rem;
-}
-/* 模块头部背景跟随明暗主题，并覆盖全局透明背景 */
-.resume-module-box > :deep(.el-collapse-item__header) {
-  @apply px-3;
-}
-
-/* 展开时在底边添加分隔线 */
-.resume-module-box > :deep(.el-collapse-item__header.is-active) {
-  @apply border-b!  border-sf-b!;
-}
-/* 单模块模式固定展开，隐藏折叠箭头 */
-.resume-module-box > :deep(.el-collapse-item__header .el-collapse-item__arrow) {
-  display: none;
 }
 </style>

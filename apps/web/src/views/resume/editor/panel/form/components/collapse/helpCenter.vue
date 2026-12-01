@@ -22,36 +22,36 @@ const helpKey = computed(() => helpModule.value?.key ?? "custom");
   <SfModal
     v-model="visible"
     :title="$t('moduleHelpCenter')"
-    title-class="justify-start! px-3 pt-3 text-sm! font-normal! text-sf-text-2"
+    title-class="justify-start! text-base! font-normal!"
     width="600px"
   >
     <!-- 帮助内容使用统一滚动条，高度上限交由滚动容器控制。 -->
     <SfScrollbar
       max-height="66vh"
       class="h-auto! flex-none!"
-      view-class="gap-6 px-3 pt-3 pb-3 text-sf-text"
+      view-class="gap-3 pr-3 text-sf-text"
       flush
     >
-      <!-- 模块图标与常规字重标题组成引导区，说明使用独立浅底块承载。 -->
+      <!-- 模块概览：图标与两行标题组成头部，说明用浅底块承载 -->
       <section class="flex flex-col gap-3">
-        <header class="flex items-center gap-3">
-          <span class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-sf-bg text-sf-theme">
-            <SfIcon :icon="helpModule?.icon ?? CUSTOM_MODULE_ICON" size="6" class="cursor-default!" />
+        <header class="flex items-center gap-3 border-b border-sf-b pb-3">
+          <span class="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sf-bg text-sf-theme">
+            <SfIcon :icon="helpModule?.icon ?? CUSTOM_MODULE_ICON" size="5" class="cursor-default!" />
           </span>
-          <div class="flex min-w-0 flex-col gap-3">
-            <p class="text-xs leading-none text-sf-text-3">{{ $t("resumeExampleGuideTitle") }}</p>
-            <h2 class="text-lg leading-6 font-normal break-words">
+          <div class="flex min-w-0 flex-col">
+            <p class="text-xs leading-5 text-sf-text-3">{{ $t("resumeExampleGuideTitle") }}</p>
+            <h2 class="truncate text-lg leading-6 font-semibold text-sf-text">
               {{ $t("moduleHelpTitle", { name: moduleTitle }) }}
             </h2>
           </div>
         </header>
-        <p class="rounded-3xl bg-sf-bg p-6 text-sm leading-6 text-sf-text-2">
+        <p class="rounded-xl bg-sf-bg p-3 text-sm leading-6 text-sf-text-2">
           {{ $t(`moduleHelp_${helpKey}_description`) }}
         </p>
       </section>
       <section class="flex flex-col gap-3">
         <header class="flex items-center gap-3">
-          <h3 class="shrink-0 text-sm font-normal">{{ $t("moduleHelpQuestions") }}</h3>
+          <h3 class="shrink-0 text-sm font-medium text-sf-text">{{ $t("moduleHelpQuestions") }}</h3>
           <span class="h-px flex-1 bg-sf-b" aria-hidden="true" />
           <span class="text-xs tracking-widest text-sf-text-3" aria-hidden="true">Q&amp;A</span>
         </header>
@@ -61,7 +61,7 @@ const helpKey = computed(() => helpModule.value?.key ?? "custom");
             v-for="index in 2"
             :key="index"
             :name="index"
-            class="help-question overflow-hidden rounded-2xl border border-sf-b transition-colors hover:bg-sf-bg"
+            class="help-question overflow-hidden rounded-xl border border-sf-b transition-colors hover:border-sf-theme"
             :class="{ 'bg-sf-bg': expandedQuestions.includes(index) }"
           >
             <template #title>
@@ -93,7 +93,7 @@ const helpKey = computed(() => helpModule.value?.key ?? "custom");
 
 /* 问题标题支持多行，覆盖通用折叠组件的固定行高与高度。 */
 .help-question :deep(.el-collapse-item__header) {
-  @apply h-auto! min-h-15! px-3 py-3 leading-6!;
+  @apply h-auto! min-h-10! px-3 py-2 leading-6!;
 }
 
 /* 答案与标题使用一致的内边距，取消通用组件的额外底部留白。 */
