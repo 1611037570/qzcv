@@ -17,17 +17,16 @@
     "eyeCare": "Eye Care Mode"
     },
     "donation": {
-    "supportProject": "Support Project",
-    "otherWays": "Other Ways to Support",
-    "otherWaysDescription": "Besides financial support, you can also support the project in the following ways:",
-    "githubStars": "Star the project on GitHub",
-    "recommendProject": "Recommend it to friends and colleagues",
+    "supportProject": "Support Skiff Resume",
+    "otherWays": "Other ways to support",
+    "githubStars": "Star us",
+    "recommendProject": "Recommend to friends",
+    "suggestion": "Share a suggestion",
     "thanks": "Thank you for your support!",
-    "donationDescription": "If you enjoy this project, a donation is both material and emotional support.",
-    "donationImpact": "Every contribution helps the project continue to grow and improve.",
+    "donationImpact": "If it has helped you, you can buy the author a coffee to keep Skiff Resume going.",
+    "donationScanTip": "Scan to donate, any amount",
     "alipay": "Alipay",
-    "wechatPay": "WeChat Pay",
-    "go": "Go"
+    "wechatPay": "WeChat"
     },
     "copyright": "Copyright",
     "allRightsReserved": "All Rights Reserved",

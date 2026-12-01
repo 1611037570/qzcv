@@ -16,28 +16,25 @@ const list = computed(() => {
 </script>
 
 <template>
-  <!-- 描述 -->
-  <div class="mb-3 text-center leading-relaxed text-sf-text">
-    {{ $t("core.donation.donationDescription") }}
-    <br />
-    {{ $t("core.donation.donationImpact") }}
-  </div>
+  <!-- 赞助说明与收款码同属一个信息块，纵向间距由本组件统一控制，外层不再叠加留白 -->
+  <div class="flex flex-col gap-3">
+    <!-- 说服文案用正文字号与正文色，避免被当成可跳过的灰字 -->
+    <p class="text-base leading-7 text-sf-text">{{ $t("core.donation.donationImpact") }}</p>
 
-  <!-- 支付方式容器 -->
-  <div class="mt-3 mb-3 grid w-full grid-cols-2 gap-2">
-    <div v-for="item in list" :key="item.name" class="flex-c flex-col">
-      <div
-        class="group flex-c flex-col items-center rounded-3xl border border-sf-b bg-white p-3 transition-all duration-300"
+    <!-- 收款码：二维码与名称收进同一张紧凑卡片，两枚整体居中，作为赞助的主体 -->
+    <div class="flex flex-wrap items-start justify-center gap-3">
+      <figure
+        v-for="item in list"
+        :key="item.name"
+        class="flex flex-col items-center gap-1.5 rounded-xl border border-sf-b bg-sf-primary p-1.5"
       >
-        <SfImg
-          :src="item.value"
-          :alt="item.name"
-          fit="contain"
-          class="h-48 w-48 cursor-pointer transition-all duration-200 group-hover:scale-[1.05]"
-        />
-      </div>
-      <span class="mt-3 font-semibold text-sf-text">{{ item.name }}</span>
+        <SfImg :src="item.value" :alt="item.name" fit="contain" class="aspect-square w-30" />
+        <figcaption class="pb-1.5 text-base font-medium text-sf-text">{{ item.name }}</figcaption>
+      </figure>
     </div>
+
+    <!-- 与上方说服文案保持同字号同文字色，避免被当成可跳过的灰字 -->
+    <p class="text-center text-base leading-7 text-sf-text">{{ $t("core.donation.donationScanTip") }}</p>
   </div>
 </template>
 

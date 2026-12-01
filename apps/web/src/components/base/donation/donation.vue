@@ -1,7 +1,6 @@
 <script setup>
 defineOptions({ name: "SfDonation" });
-import Donation from "./modalDonation.vue";
-import Money from "./money.vue";
+import DonationPanel from "./donationPanel.vue";
 
 
 // 图形尺寸与交互区域分别配置，默认保留其他页面的原有外观。
@@ -29,9 +28,11 @@ const color = inject("color", "text-sf-base");
         />
       </SfTooltip>
     </slot>
-    <SfModal v-model="modalValue" :title="$t('core.donation.supportProject')">
-      <Money />
-      <Donation />
+    <SfModal v-model="modalValue" :title="$t('core.donation.supportProject')" width="480px">
+      <!-- 赞助内容统一由面板组件提供，与导出成功弹窗共用 -->
+      <SfScrollbar max-height="70vh" class="h-auto! flex-none!" view-class="gap-3 pr-3" flush>
+        <DonationPanel />
+      </SfScrollbar>
     </SfModal>
   </div>
 </template>
