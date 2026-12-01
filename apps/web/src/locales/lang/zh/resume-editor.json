@@ -350,6 +350,8 @@
   "resumeLanguage": "语言",
   "grayPrintMode": "灰度模式",
   "paperPageCount": "共 {count} 页",
+  "paginationPreview": "分页预览",
+  "paginationPageInfo": "第 {current} 页，共 {total} 页",
   "customPositionCategory": "自定义",
   "frontEndDeveloper": "前端开发",
   "javaDeveloper": "Java开发",

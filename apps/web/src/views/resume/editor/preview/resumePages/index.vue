@@ -349,10 +349,9 @@ defineExpose({
         </div>
         <!-- 实际渲染的分页内容，页面只消费 PagePlan 中的分片。 -->
         <div ref="rootRef" class="relative flex flex-col gap-3">
+          <template v-for="page in visiblePages" :key="page.pageIndex">
           <ResumePageShell
-            v-for="page in visiblePages"
             class="cursor-pointer"
-            :key="page.pageIndex"
             :ui="ui"
             :page-size="paperSize"
             :styles="{ paddingStyle, fontStyle, lineHeightStyle }"
@@ -423,6 +422,17 @@ defineExpose({
               </template>
             </div>
           </ResumePageShell>
+          <!-- 分页信息条：仅编辑预览展示，导出、全屏与缩略图沿用纯纸张内容 -->
+          <div
+            v-if="mode === 'editor'"
+            class="flex items-center justify-between px-3 text-xs text-sf-text-3"
+          >
+            <span>{{ $t("paginationPreview") }}</span>
+            <span>{{
+              $t("paginationPageInfo", { current: page.pageIndex + 1, total: pages.length })
+            }}</span>
+          </div>
+          </template>
         </div>
       </template>
     </template>

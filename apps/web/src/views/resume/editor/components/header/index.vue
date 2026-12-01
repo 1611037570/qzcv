@@ -1,5 +1,4 @@
 <script setup>
-import HistoryNav from "./historyNav.vue";
 import Title from "./title.vue";
 import FeedbackAction from "./feedbackAction.vue";
 import CloudSync from "./cloudSync/index.vue";
@@ -20,7 +19,6 @@ import ProjectTitle from "../../../components/projectTitle.vue";
     </div>
 
     <div class="flex shrink-0 items-center gap-3">
-      <HistoryNav />
       <FeedbackAction />
       <CloudSync />
       <ExportResume />

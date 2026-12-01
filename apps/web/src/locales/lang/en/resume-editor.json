@@ -350,6 +350,8 @@
   "resumeLanguage": "Language",
   "grayPrintMode": "Grayscale",
   "paperPageCount": "{count} pages",
+  "paginationPreview": "Pagination Preview",
+  "paginationPageInfo": "Page {current} of {total}",
   "customPositionCategory": "Custom",
   "frontEndDeveloper": "Front-end Developer",
   "javaDeveloper": "Java Developer",
