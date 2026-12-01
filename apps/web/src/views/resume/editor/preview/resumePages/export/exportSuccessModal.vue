@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from "vue";
 import SendResume from "@/views/resume/components/sendResume/index.vue";
-import Money from "@/components/base/donation/money.vue";
+import DonationPanel from "@/components/base/donation/donationPanel.vue";
 import eventBus from "@/utils/modules/eventBus";
 
 defineOptions({ name: "ExportSuccessModal" });
@@ -30,12 +30,20 @@ defineExpose({ open });
 </script>
 
 <template>
-  <SfModal v-model="visible" :title="$t('exportSuccess')">
-    <Money />
-    <div class="flex-c gap-3">
-      <SfButton type="bg" @click="visible = false">{{ $t("continueEditing") }}</SfButton>
-      <SfButton @click="continueExport">{{ $t("continueExport") }}</SfButton>
-      <SfButton @click="goDeliverResume">{{ $t("deliverResume") }}</SfButton>
+  <SfModal v-model="visible" :title="$t('exportSuccess')" width="480px">
+    <div class="flex max-h-[72vh] min-h-0 flex-col gap-3">
+      <!-- 赞助：复用与工具栏赞助弹窗同一份面板，内容只在基础组件里维护 -->
+      <SfScrollbar class="min-h-0 flex-1!" view-class="flex flex-col gap-3 pr-3" flush>
+        <DonationPanel />
+      </SfScrollbar>
+      <!-- 操作区：继续导出固定在右端作为主操作，继续编辑与投递简历归到左侧 -->
+      <footer class="flex flex-none flex-wrap items-center justify-between gap-3 border-t border-sf-b pt-3">
+        <div class="flex items-center gap-3">
+          <SfButton type="bg" size="small" @click="visible = false">{{ $t("continueEditing") }}</SfButton>
+          <SfButton type="bg" size="small" @click="goDeliverResume">{{ $t("deliverResume") }}</SfButton>
+        </div>
+        <SfButton type="theme" size="small" @click="continueExport">{{ $t("continueExport") }}</SfButton>
+      </footer>
     </div>
   </SfModal>
   <!-- 投递简历弹窗由本组件统一管理 -->
