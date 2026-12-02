@@ -127,8 +127,7 @@ watch([() => route.path, isMobile], () => {
   <aside class="relative z-50 hidden h-full w-fit shrink-0 flex-col border-r border-sf-b bg-sf-primary text-sf-text md:flex">
     <!-- 品牌区与顶部栏同高，标识在整条内居中，保留组件自带的圆角悬停底色。 -->
     <ProjectTitle
-      class="flex h-12 shrink-0 items-center justify-center border-b border-sf-b px-3 [&_.animate-pulse]:animate-none [&_a]:gap-3 [&_a>span]:text-xl [&_a>span]:font-semibold [&_a>span]:tracking-normal"
-      :logo-size="6"
+      class="flex h-12 shrink-0 items-center justify-center border-b border-sf-b px-3"
       url="/resume"
     />
     <!-- 导航复用滚动条横向间距，分组标题与上下条目保持一致间距。 -->
@@ -179,7 +178,7 @@ watch([() => route.path, isMobile], () => {
       <span class="h-px w-[18px] rounded-full bg-current"></span>
       <span class="h-px w-[18px] rounded-full bg-current"></span>
     </button>
-    <ProjectTitle class="flex [&_.animate-pulse]:animate-none [&_a]:gap-3 [&_a]:px-0 [&_a>span]:flex" url="/resume" />
+    <ProjectTitle class="flex" url="/resume" />
   </header>
 
   <el-drawer
