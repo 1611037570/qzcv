@@ -261,16 +261,19 @@ onUnmounted(() => eventBus.off("resume-standard-a4", setStandardA4));
             </SfList>
           </template>
         </SfDropdown>
-        <button
-          type="button"
-          class="h-6 shrink-0 cursor-pointer rounded-full px-3 text-[11px] whitespace-nowrap transition-colors hover:bg-sf-bg"
-          :class="commentsVisible ? 'text-sf-theme' : 'text-sf-text-2'"
-          :aria-pressed="commentsVisible"
-          @click="commentsVisible = !commentsVisible"
-        >{{ $t(commentsVisible ? "resumeCommentsHide" : "resumeCommentsShow") }}</button>
-        <span class="px-3 text-[11px] whitespace-nowrap text-sf-text-3">{{
-          $t("paperPageCount", { count: pageCount })
-        }}</span>
+        <!-- 批注入口与模块树一致：用眼睛图标反馈显示状态，文字固定为「批注」 -->
+        <SfTooltip :content="$t(commentsVisible ? 'resumeCommentsHide' : 'resumeCommentsShow')">
+          <button
+            type="button"
+            class="flex h-6 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[11px] transition-colors hover:bg-sf-bg"
+            :class="commentsVisible ? 'text-sf-theme' : 'text-sf-text-2'"
+            :aria-pressed="commentsVisible"
+            @click="commentsVisible = !commentsVisible"
+          >
+            <SfIcon :icon="commentsVisible ? 'lucide:eye-off' : 'lucide:eye'" size="4" />
+            <span class="whitespace-nowrap">{{ $t("resumeCommentsTitle") }}</span>
+          </button>
+        </SfTooltip>
         <PrintMode />
         <!-- 全屏入口与配色切换归为预览操作，写法与灰度打印一致：Tooltip 包裹保证热区完整。 -->
         <SfTooltip :content="$t('fullscreen')">
@@ -292,6 +295,10 @@ onUnmounted(() => eventBus.off("resume-standard-a4", setStandardA4));
             @click="clearSelectedModules"
           />
         </SfTooltip>
+        <!-- 页数信息放到工具栏末尾 -->
+        <span class="px-3 text-[11px] whitespace-nowrap text-sf-text-3">{{
+          $t("paperPageCount", { count: pageCount })
+        }}</span>
       </div>
     </div>
     <!-- 预览滚动区外层：画布比面板低一档，纸张靠阴影浮起 -->

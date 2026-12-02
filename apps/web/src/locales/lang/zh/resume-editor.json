@@ -348,7 +348,7 @@
   "appearance": "外观",
   "layoutStyle": "版式",
   "resumeLanguage": "语言",
-  "grayPrintMode": "灰度模式",
+  "grayPrintMode": "灰度",
   "paperPageCount": "共 {count} 页",
   "paginationPreview": "分页预览",
   "paginationPageInfo": "第 {current} 页，共 {total} 页",
