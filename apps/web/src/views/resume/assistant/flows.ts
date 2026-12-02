@@ -38,7 +38,7 @@ export const flows: Record<string, Flow> = {
 export const suggestions: SuggestCard[] = [
   {
     icon: "ph:list-checks-duotone",
-    title: "一键调整",
+    title: "智能修复",
     flow: "oneKeyAdjust",
     category: "resume",
   },
