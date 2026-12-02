@@ -971,6 +971,8 @@
   "progressAllPassed": "All checks passed",
   "progressRequiredChip": "Required {done}/{total}",
   "progressModulePassed": "This section passed all checks",
+  "moduleProgressMore": "{count} more",
+  "moduleProgressAction": "Click to locate items to complete",
   "formatIssues": "Format issues",
   "invalidFormat": "Invalid format",
   "atsChecks": "ATS check suggestions",

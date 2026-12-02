@@ -1,7 +1,8 @@
 <script setup>
 import { useResumeStore } from "@/stores";
 import { useFormContext } from "@/components/business/dynamicForm/api";
-import { jumpPreview } from "../../../../hooks/useModuleNav";
+import { editorProgress, jumpPreview, jumpToCheckTarget } from "../../../../hooks/useModuleNav";
+import { formatResumeCheckIssue } from "../../../../hooks/resumeChecks";
 import { useScrollEditorTo } from "../../../../hooks/useScrollEditorTo";
 import eventBus from "@/utils/modules/eventBus";
 import {
@@ -86,6 +87,27 @@ function toggleHidden() {
   resumeStore.setModuleHidden(currentForm.value.key, !hidden.value);
 }
 
+// 当前模块的完成度与问题清单，与顶部完成度卡片共用同一份计算结果
+const moduleProgress = computed(() =>
+  editorProgress.value.list.find((item) => item.key === currentForm.value?.key),
+);
+// 必填项未填完时才展示头部进度，已完成模块不占位
+const incomplete = computed(() => (moduleProgress.value?.progress ?? 100) < 100);
+// 气泡内最多展示的问题行数，避免长清单把浮层撑出屏幕
+const MAX_PROGRESS_ISSUES = 5;
+const previewIssues = computed(() =>
+  (moduleProgress.value?.issues ?? []).slice(0, MAX_PROGRESS_ISSUES),
+);
+// 气泡折叠的问题数量：问题总数减去已展示条数
+const restIssueCount = computed(() =>
+  Math.max(0, (moduleProgress.value?.issues.length ?? 0) - MAX_PROGRESS_ISSUES),
+);
+// 点击头部进度：定位到该模块第一处问题所在记录，复用既有检查定位能力
+function handleProgressJump() {
+  const firstIssue = moduleProgress.value?.issues[0];
+  if (firstIssue) jumpToCheckTarget(firstIssue.target);
+}
+
 // 从编辑模块定位到预览区对应模块
 function handlePreviewJump() {
   jumpPreview(currentForm.value.key);
@@ -149,6 +171,41 @@ function handleAdd() {
           </div>
         </div>
         <div class="ml-3 flex shrink-0 items-center">
+          <!-- 头部进度：必填项未填完时展示百分比，悬停查看待完善项，点击定位第一处问题 -->
+          <SfTooltip v-if="incomplete" placement="bottom-end">
+            <button
+              type="button"
+              class="mr-1.5 flex h-6 cursor-pointer items-center gap-1 rounded-xl bg-sf-warning-2 px-1.5 text-[10px] font-medium tabular-nums text-sf-warning transition-opacity hover:opacity-80"
+              :aria-label="$t('moduleProgressAction')"
+              @click.stop="handleProgressJump"
+            >
+              <span class="relative h-1 w-6 overflow-hidden rounded-full bg-sf-bg-2">
+                <span
+                  class="absolute inset-y-0 left-0 rounded-full bg-sf-warning"
+                  :style="{ width: `${moduleProgress.progress}%` }"
+                />
+              </span>
+              <span>{{ moduleProgress.progress }}%</span>
+            </button>
+            <template #content>
+              <div class="flex max-w-60 flex-col gap-1">
+                <span class="text-xs font-medium">
+                  {{ $t("progressPendingIssues", { count: moduleProgress.issues.length }) }}
+                </span>
+                <span
+                  v-for="(issue, index) in previewIssues"
+                  :key="index"
+                  class="text-xs leading-4 opacity-90"
+                >
+                  {{ formatResumeCheckIssue(issue) }}
+                </span>
+                <!-- 超出展示上限时只提示剩余数量，不把整份清单塞进气泡 -->
+                <span v-if="restIssueCount" class="text-xs opacity-70">
+                  {{ $t("moduleProgressMore", { count: restIssueCount }) }}
+                </span>
+              </div>
+            </template>
+          </SfTooltip>
           <SfTooltip :content="$t('locatePreview')" v-if="!hidden">
             <Icon @click.stop="handlePreviewJump" icon="mdi:map-search-outline" />
           </SfTooltip>

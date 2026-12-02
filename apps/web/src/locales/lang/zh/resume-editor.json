@@ -971,6 +971,8 @@
   "progressAllPassed": "全部检查通过",
   "progressRequiredChip": "必填 {done}/{total}",
   "progressModulePassed": "该模块检查通过",
+  "moduleProgressMore": "还有 {count} 项",
+  "moduleProgressAction": "点击定位到待完善内容",
   "formatIssues": "格式问题",
   "invalidFormat": "格式不正确",
   "atsChecks": "ATS 检查提醒",
