@@ -11,7 +11,6 @@ import {
 } from "@/stores/modules/resume/config/defaultConfig";
 import {
   activeModuleKey,
-  editorProgress,
   jumpToModuleNav,
   moduleList,
 } from "../../../hooks/useModuleNav";
@@ -101,16 +100,6 @@ const moduleItems = computed(() =>
   })),
 );
 
-// 各模块必填项是否全部填写：与完成度详情同一口径，图标角标与状态文案按此区分
-const moduleDoneMap = computed(() => {
-  // Map 的键为模块标识，值为该模块必填项是否全部完成
-  const map = new Map();
-  editorProgress.value.list.forEach((item) => {
-    map.set(item.key, item.progress >= 100);
-  });
-  return map;
-});
-
 // 模块卡片状态样式：选中与悬停只做边框反馈，隐藏模块整体降灰
 const rowClass = (item) => {
   if (item.key === activeModuleKey.value) return "border-sf-theme font-medium text-sf-text";
@@ -123,20 +112,6 @@ const iconBoxClass = (item) => {
   if (item.hidden) return "bg-sf-bg text-sf-text-3";
   if (item.key === activeModuleKey.value) return "bg-sf-theme text-sf-theme-text";
   return "bg-sf-bg text-sf-text-2";
-};
-
-// 右下角状态角标：隐藏显示灰底，必填完成显示成功色，未完成显示警示色
-const badgeClass = (item) => {
-  if (item.hidden) return "bg-sf-bg-2 text-sf-text-3";
-  return moduleDoneMap.value.get(item.key)
-    ? "bg-sf-success text-sf-theme-text"
-    : "bg-sf-warning text-sf-theme-text";
-};
-
-// 角标图标：隐藏为闭眼，完成为对勾，未完成为警示提示
-const badgeIcon = (item) => {
-  if (item.hidden) return "lucide:eye-off";
-  return moduleDoneMap.value.get(item.key) ? "lucide:check" : "lucide:circle-alert";
 };
 
 // 删除模块：与模块折叠面板共用确认文案与删除流程
@@ -232,7 +207,7 @@ onUnmounted(() => {
             <div class="px-1 pb-1.5 text-xs text-sf-text-3">{{ $t("resumeModuleTitle") }}</div>
             <!-- 模块列表：卡片式模块行，名称超长截断，保证窄栏宽度稳定 -->
             <div ref="listRef" class="flex shrink-0 flex-col gap-3 pb-1.5">
-              <!-- 模块卡片：最左侧拖拽把手，其次为带状态角标的模块图标，右侧为名称与状态文案 -->
+              <!-- 模块卡片：最左侧拖拽把手，其次为模块图标，右侧为名称与操作 -->
               <div
                 v-for="item in draggableItems"
                 :key="item.key"
@@ -241,21 +216,12 @@ onUnmounted(() => {
                 :class="rowClass(item)"
                 @click="handleModuleJump(item.key)"
               >
-                <!-- 模块图标与右下角状态角标：角标外圈用卡片底色，与图标底板分隔 -->
+                <!-- 模块图标：仅用底板区分选中与隐藏，不再叠加完成度角标 -->
                 <span
-                  class="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-2xl transition-colors"
+                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-2xl transition-colors"
                   :class="iconBoxClass(item)"
                 >
                   <SfIcon :icon="item.icon" size="4" />
-                  <!-- 状态角标直接用图标盒子承载外圈，避免额外包裹层 -->
-                  <SfIcon
-                    :icon="badgeIcon(item)"
-                    size="3"
-                    box-size="2.5"
-                    class="absolute! -right-0.5 -bottom-0.5 rounded-full ring-1 ring-sf-primary"
-                    :class="badgeClass(item)"
-                    aria-hidden="true"
-                  />
                 </span>
                 <!-- 名称单行展示：完成度与记录数量由上方完成度卡片统一提供 -->
                 <span class="min-w-0 flex-1 truncate text-[13px] leading-4">{{ item.name }}</span>
