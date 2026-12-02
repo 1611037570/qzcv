@@ -11,6 +11,7 @@ import { $t } from "@/locales";
 import eventBus from "@/utils/modules/eventBus";
 import OneKeyIntro from "../../../../components/oneKeyIntro.vue";
 import { useOneKeyActions } from "../../../../hooks/useOneKeyActions";
+import ModuleDetail from "./moduleDetail.vue";
 
 const resumeStore = useResumeStore();
 const { currentData, currentUI, isGenerating } = storeToRefs(resumeStore);
@@ -136,13 +137,6 @@ const RING_LENGTH = 2 * Math.PI * 15.5;
 // 已完成的弧长：跟随动画后的百分比，保证圆环与数字同步
 const ringDash = computed(() => (displayProgress.value / 100) * RING_LENGTH);
 
-// 问题行图标：只按类型区分图标，颜色统一使用警示色
-const issueIcon = (issue) => {
-  if (issue.kind === "timeline") return "mdi:briefcase-clock";
-  if (issue.kind === "missing") return "ph:file-plus-duotone";
-  return "lucide:scan-text";
-};
-
 </script>
 
 <template>
@@ -254,39 +248,14 @@ const issueIcon = (issue) => {
       <p class="text-xs leading-5 text-sf-text-3">{{ $t("atsScoreDisclaimer") }}</p>
       <!-- 模块明细：每个模块一张卡片，卡片内先看进度再看问题行 -->
       <SfScrollbar max-height="56vh" flush view-class="flex flex-col gap-1.5" class="h-auto! flex-none!">
-        <section
+        <!-- 模块明细复用弹窗与头部悬浮共用的组件 -->
+        <ModuleDetail
           v-for="item in progressData.list"
           :key="item.key"
-          class="flex shrink-0 flex-col rounded-2xl border border-sf-b p-3"
-        >
-          <header class="flex items-center gap-3 pb-1.5">
-            <h3 class="min-w-0 flex-1 truncate text-sm font-medium text-sf-text">{{ item.name }}</h3>
-            <span class="shrink-0 text-xs text-sf-text-3">{{ $t("writingWords", { count: resumeStats[item.key]?.total ?? 0 }) }}</span>
-            <span class="shrink-0 text-xs tabular-nums text-sf-text-2">{{ item.progress }}%</span>
-          </header>
-          <!-- 问题行紧贴排列，仅靠内边距区分；图标颜色统一，避免同一列表出现多种状态色 -->
-          <button
-            v-for="(issue, index) in item.issues"
-            :key="index"
-            type="button"
-            class="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-transparent p-1.5 text-left transition-colors hover:border-sf-b focus-visible:border-sf-theme focus-visible:outline-none"
-            @click="goFill(issue)"
-          >
-            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-sf-warning-2 text-sf-warning">
-              <SfIcon :icon="issueIcon(issue)" size="4" />
-            </span>
-            <span class="min-w-0 flex-1 break-words text-xs leading-5 text-sf-text-2">{{ formatResumeCheckIssue(issue) }}</span>
-            <span class="flex shrink-0 items-center gap-1 text-xs text-sf-theme">
-              {{ $t("modify") }}
-              <SfIcon icon="lucide:chevron-right" size="3" />
-            </span>
-          </button>
-          <!-- 模块无问题时的通过状态 -->
-          <p v-if="!item.issues.length" class="flex items-center gap-1.5 px-1 text-xs text-sf-success">
-            <SfIcon icon="ph:check-circle-duotone" size="3.5" />
-            <span>{{ $t("progressModulePassed") }}</span>
-          </p>
-        </section>
+          :item="item"
+          :words="resumeStats[item.key]?.total ?? 0"
+          @select="goFill"
+        />
       </SfScrollbar>
     </div>
   </SfModal>

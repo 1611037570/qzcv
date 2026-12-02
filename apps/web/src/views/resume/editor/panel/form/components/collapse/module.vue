@@ -1,9 +1,11 @@
 <script setup>
+import { storeToRefs } from "pinia";
 import { useResumeStore } from "@/stores";
 import { useFormContext } from "@/components/business/dynamicForm/api";
 import { editorProgress, jumpPreview, jumpToCheckTarget } from "../../../../hooks/useModuleNav";
-import { formatResumeCheckIssue } from "../../../../hooks/resumeChecks";
+import { useResumeStats } from "../../../../hooks/useResumeStats";
 import { useScrollEditorTo } from "../../../../hooks/useScrollEditorTo";
+import ModuleDetail from "../../moduleSidebar/progress/moduleDetail.vue";
 import eventBus from "@/utils/modules/eventBus";
 import {
   CUSTOM_MODULE_ICON,
@@ -43,6 +45,9 @@ const title = defineModel("title", {
 });
 const { currentForm, addItem } = useFormContext();
 const resumeStore = useResumeStore();
+const { currentData, currentUI } = storeToRefs(resumeStore);
+// 模块写作字数与完成度弹窗共用同一套统计口径
+const resumeStats = useResumeStats(computed(() => currentData.value || {}), currentUI);
 // 帮助弹窗独立于模块折叠状态，仅在用户打开时挂载。
 const helpVisible = ref(false);
 // 仅在配置指定的布局下显示列表新增入口，正文布局保持原有编辑区。
@@ -91,21 +96,27 @@ function toggleHidden() {
 const moduleProgress = computed(() =>
   editorProgress.value.list.find((item) => item.key === currentForm.value?.key),
 );
-// 必填项未填完时才展示头部进度，已完成模块不占位
-const incomplete = computed(() => (moduleProgress.value?.progress ?? 100) < 100);
-// 气泡内最多展示的问题行数，避免长清单把浮层撑出屏幕
-const MAX_PROGRESS_ISSUES = 5;
-const previewIssues = computed(() =>
-  (moduleProgress.value?.issues ?? []).slice(0, MAX_PROGRESS_ISSUES),
+// 必填项未填完或存在检查问题时使用警示色，全部通过时使用成功色
+const needsAttention = computed(
+  () =>
+    (moduleProgress.value?.progress ?? 100) < 100 ||
+    (moduleProgress.value?.issues.length ?? 0) > 0,
 );
-// 气泡折叠的问题数量：问题总数减去已展示条数
-const restIssueCount = computed(() =>
-  Math.max(0, (moduleProgress.value?.issues.length ?? 0) - MAX_PROGRESS_ISSUES),
-);
-// 点击头部进度：定位到该模块第一处问题所在记录，复用既有检查定位能力
+// 悬浮明细行点击：定位到对应问题，与完成度弹窗复用同一套跳转
+function handleIssueSelect(issue) {
+  if (!moduleProgress.value?.issues.includes(issue)) return;
+  jumpToCheckTarget(issue.target);
+}
+// 点击头部进度：定位到该模块第一处问题所在记录，无问题时仅闪烁模块边框
 function handleProgressJump() {
+  const key = currentForm.value?.key;
+  if (!key) return;
   const firstIssue = moduleProgress.value?.issues[0];
-  if (firstIssue) jumpToCheckTarget(firstIssue.target);
+  if (!firstIssue) {
+    eventBus.emit("df-select-module", { key });
+    return;
+  }
+  jumpToCheckTarget(firstIssue.target);
 }
 
 // 从编辑模块定位到预览区对应模块
@@ -171,39 +182,34 @@ function handleAdd() {
           </div>
         </div>
         <div class="ml-3 flex shrink-0 items-center">
-          <!-- 头部进度：必填项未填完时展示百分比，悬停查看待完善项，点击定位第一处问题 -->
-          <SfTooltip v-if="incomplete" placement="bottom-end">
+          <!-- 头部进度：始终展示模块完成度，悬停查看待完善项，点击定位并闪烁目标边框 -->
+          <SfTooltip v-if="moduleProgress" placement="bottom-end">
             <button
               type="button"
-              class="mr-1.5 flex h-6 cursor-pointer items-center gap-1 rounded-xl bg-sf-warning-2 px-1.5 text-[10px] font-medium tabular-nums text-sf-warning transition-opacity hover:opacity-80"
-              :aria-label="$t('moduleProgressAction')"
+              class="mr-1.5 flex h-6 cursor-pointer items-center gap-1 rounded-xl px-1.5 text-[10px] font-medium tabular-nums transition-opacity hover:opacity-80"
+              :class="needsAttention ? 'bg-sf-warning-2 text-sf-warning' : 'bg-sf-success-2 text-sf-success'"
+              :aria-label="needsAttention ? $t('moduleProgressAction') : $t('progressModulePassed')"
               @click.stop="handleProgressJump"
             >
               <span class="relative h-1 w-6 overflow-hidden rounded-full bg-sf-bg-2">
                 <span
-                  class="absolute inset-y-0 left-0 rounded-full bg-sf-warning"
+                  class="absolute inset-y-0 left-0 rounded-full"
+                  :class="needsAttention ? 'bg-sf-warning' : 'bg-sf-success'"
                   :style="{ width: `${moduleProgress.progress}%` }"
                 />
               </span>
               <span>{{ moduleProgress.progress }}%</span>
             </button>
             <template #content>
-              <div class="flex max-w-60 flex-col gap-1">
-                <span class="text-xs font-medium">
-                  {{ $t("progressPendingIssues", { count: moduleProgress.issues.length }) }}
-                </span>
-                <span
-                  v-for="(issue, index) in previewIssues"
-                  :key="index"
-                  class="text-xs leading-4 opacity-90"
-                >
-                  {{ formatResumeCheckIssue(issue) }}
-                </span>
-                <!-- 超出展示上限时只提示剩余数量，不把整份清单塞进气泡 -->
-                <span v-if="restIssueCount" class="text-xs opacity-70">
-                  {{ $t("moduleProgressMore", { count: restIssueCount }) }}
-                </span>
-              </div>
+              <!-- 复用完成度弹窗的模块明细；浮层内去掉自身卡片外框，避免双层边框嵌套 -->
+              <SfScrollbar class="w-80" max-height="320px" flush>
+                <ModuleDetail
+                  plain
+                  :item="moduleProgress"
+                  :words="resumeStats[moduleProgress.key]?.total ?? 0"
+                  @select="handleIssueSelect"
+                />
+              </SfScrollbar>
             </template>
           </SfTooltip>
           <SfTooltip :content="$t('locatePreview')" v-if="!hidden">

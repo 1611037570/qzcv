@@ -315,6 +315,11 @@ function analyzeModule(moduleConfig: any, rootData: any, ui?: any) {
           // 数组子项字段基于当前记录上下文解析为完整数据路径
           const path = resolveDataPath(src, { basePath: listPath, index: idx });
           const value = getValueByPath(rootData, path);
+          // 字段级定位信息：记录字段标识，跳转时复用字段卡片外框的选中闪烁
+          const fieldTarget: ResumeCheckTarget = {
+            ...recordTarget, // 所属模块与记录容器信息
+            fieldKey: def.target?.key || def.field?.key || getFieldMeta(def.target).prop, // 目标字段标识
+          };
 
           const rules = [
             ...(def.field.rules ?? []),
@@ -325,7 +330,7 @@ function analyzeModule(moduleConfig: any, rootData: any, ui?: any) {
               rules,
               value,
               `${itemLabel} · ${$t("recordIndex", { index: idx + 1 })}`,
-              recordTarget,
+              fieldTarget,
             ),
           );
           if (!def.required) continue;
@@ -338,7 +343,7 @@ function analyzeModule(moduleConfig: any, rootData: any, ui?: any) {
           if (filled) {
             done += 1;
           } else {
-            addMissing(`${itemLabel} · ${$t("recordIndex", { index: idx + 1 })}`, recordTarget);
+            addMissing(`${itemLabel} · ${$t("recordIndex", { index: idx + 1 })}`, fieldTarget);
           }
         }
       });
@@ -353,6 +358,11 @@ function analyzeModule(moduleConfig: any, rootData: any, ui?: any) {
     if (isInternalField(target)) continue;
 
     const resolvedPath = resolveDataPath(src, moduleContext);
+    // 字段级定位信息：记录字段标识，跳转时复用字段卡片外框的选中闪烁
+    const fieldTarget: ResumeCheckTarget = {
+      ...moduleTarget, // 所属模块信息
+      fieldKey: target.key || field.key || prop, // 目标字段标识
+    };
     const required = isRequiredField(target) || isRequiredField(field);
     // 必填的可添加字段未添加时也要提示；可选的可添加字段未添加时直接忽略
     if ((field.addable || target.addable) && !hasDataPath(rootData, resolvedPath) && !required) {
@@ -368,7 +378,7 @@ function analyzeModule(moduleConfig: any, rootData: any, ui?: any) {
     const isContentField = ["wangEditor", "resumeContentEditor"].includes(target.component);
     const fieldLabel = getFieldLabel(field) || inheritedLabel || "";
     if (!fieldLabel && !isContentField) continue;
-    issues.push(...getRuleIssues(rules, value, fieldLabel || $t("content"), moduleTarget));
+    issues.push(...getRuleIssues(rules, value, fieldLabel || $t("content"), fieldTarget));
 
     // 修改：使用 src 最后一个元素判断是否为 content
     const filled = src[src.length - 1] === "content" ? !isContentEmpty(value) : !isEmpty(value);
@@ -380,7 +390,7 @@ function analyzeModule(moduleConfig: any, rootData: any, ui?: any) {
       done += 1;
     } else {
       const label = isContentField ? $t("content") : fieldLabel;
-      addMissing(label);
+      addMissing(label, fieldTarget);
     }
   }
 

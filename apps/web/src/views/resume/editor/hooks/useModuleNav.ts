@@ -385,6 +385,15 @@ export const jumpToCheckTarget = (target: ResumeCheckTarget): boolean => {
     resumeStore.setModuleHidden(key, false);
   }
   activateModule(key);
+  // 选中反馈：有字段标识时闪烁字段卡片外框，否则闪烁模块或记录边框
+  if (target.fieldKey) {
+    eventBus.emit("df-select-module", target.fieldKey);
+  } else {
+    eventBus.emit("df-select-module", {
+      key, // 目标模块编号
+      index: target.record ? getRecordIndex() : null, // 记录问题取记录下标
+    });
+  }
   if (target.record) {
     const record = target.record as { ui?: { collapsed?: string[] /* 记录折叠状态 */ } /* 记录展示状态 */ };
     record.ui ??= {};
@@ -395,9 +404,16 @@ export const jumpToCheckTarget = (target: ResumeCheckTarget): boolean => {
     const itemIndex = getRecordIndex();
     if (target.record && itemIndex < 0) return true;
     // 记录锚点尚未挂载时继续等待，不提前回退模块并结束定位。
-    if (target.record && !findEditorRecordAnchor(key, itemIndex)) return false;
-    const hit = target.record ? { itemIndex /* 记录当前下标 */ } : undefined;
-    if (!scrollEditorTarget(key, hit)) return false;
+    const recordAnchor = target.record ? findEditorRecordAnchor(key, itemIndex) : null;
+    if (target.record && !recordAnchor) return false;
+    // 字段级定位：先在目标记录内查找字段卡片，未渲染时回退记录或模块
+    const fieldAnchor = target.fieldKey
+      ? (recordAnchor?.querySelector<HTMLElement>(`[data-module-key="${target.fieldKey}"]`) ??
+        findEditorModuleAnchor(key, target.fieldKey))
+      : null;
+    const scrollTarget = fieldAnchor ?? recordAnchor ?? findEditorModuleAnchor(key);
+    if (!scrollTarget) return false;
+    useScrollEditorTo(scrollTarget);
     return true;
   };
   nextTick(() => retryEditorLocation(EDITOR_LOCATE_RETRY_FRAMES));

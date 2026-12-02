@@ -3,6 +3,7 @@ export interface ResumeCheckTarget {
   moduleKey: string; // 问题所属模块编号
   listPath?: (string | number)[]; // 记录所在数组的数据路径
   record?: object; // 检查时的记录引用，定位时重新解析当前下标
+  fieldKey?: string; // 具体字段标识，复用字段卡片外框的选中闪烁
 }
 
 /** 完成度、格式和时间线检查共用的问题结构。 */
