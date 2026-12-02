@@ -1,5 +1,5 @@
 <script setup>
-// ATS 检测入口：挂在完成度下方，展示最近一次得分并打开检测面板
+// ATS 检测入口：挂在工具分组下，展示最近一次得分并打开检测面板
 import { computed, ref, watch } from "vue";
 import { storeToRefs } from "pinia";
 import { useResumeStore } from "@/stores";

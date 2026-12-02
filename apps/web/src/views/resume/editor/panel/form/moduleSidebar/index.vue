@@ -12,7 +12,6 @@ import {
 import {
   activeModuleKey,
   editorProgress,
-  jumpToCheckTarget,
   jumpToModuleNav,
   moduleList,
 } from "../../../hooks/useModuleNav";
@@ -86,24 +85,20 @@ function handleNavigate() {
 }
 
 // 左侧模块树列表：模块标识、名称与显隐沿用导航共用的 moduleList，
-// 这里只补充模块树自身的图标、固定标记与记录数量，避免两处各写一份名称与显隐判断
+// 这里只补充模块树自身的图标与固定标记，避免两处各写一份名称与显隐判断；
+// 完成度与记录数量统一由上方完成度卡片提供，模块行只保留名称单行展示
 const moduleItems = computed(() =>
-  moduleList.value.map(({ key, name, hidden, field }) => {
-    const records = resumeStore.currentData?.[key]?.list;
-    return {
-      key,
-      name,
-      // 图标随模块登记表展示，自定义模块沿用拼图图标
-      icon:
-        MODULE_ICON_MAP.get(key) ||
-        (key.startsWith("custom") ? CUSTOM_MODULE_ICON : "mdi:puzzle-outline"),
-      // 固定模块不可拖拽排序、不可删除
-      fixed: field?.fixed,
-      hidden,
-      // 记录数量：对象模块没有记录，返回 null 时不展示
-      count: Array.isArray(records) ? records.length : null,
-    };
-  }),
+  moduleList.value.map(({ key, name, hidden, field }) => ({
+    key,
+    name,
+    // 图标随模块登记表展示，自定义模块沿用拼图图标
+    icon:
+      MODULE_ICON_MAP.get(key) ||
+      (key.startsWith("custom") ? CUSTOM_MODULE_ICON : "mdi:puzzle-outline"),
+    // 固定模块不可拖拽排序、不可删除
+    fixed: field?.fixed,
+    hidden,
+  })),
 );
 
 // 各模块必填项是否全部填写：与完成度详情同一口径，图标角标与状态文案按此区分
@@ -143,32 +138,6 @@ const badgeIcon = (item) => {
   if (item.hidden) return "lucide:eye-off";
   return moduleDoneMap.value.get(item.key) ? "lucide:check" : "lucide:circle-alert";
 };
-
-// 待补充文案样式：随模块行一起降灰
-const pendingClass = (item) => (item.hidden ? "text-sf-text-3" : "text-sf-warning");
-
-// 待补充提示与定位目标：悬停解释还差几处必填项，点击直接跳到第一个缺失字段
-const pendingModuleMap = computed(() => {
-  const map = new Map();
-  editorProgress.value.list.forEach((item) => {
-    // 只统计缺失类问题，格式与时间线问题在完成度详情中查看
-    const missing = item.issues.filter((issue) => issue.kind === "missing");
-    if (!missing.length) return;
-    map.set(item.key, {
-      tip: $t("moduleProgressTip", { progress: item.progress, count: missing.length }),
-      target: missing[0].target, // 第一个缺失必填项的编辑位置
-    });
-  });
-  return map;
-});
-
-// 待补充点击：直接定位到第一个缺失的必填项，省去打开详情弹窗再跳转的一步
-function goFillMissing(key) {
-  const target = pendingModuleMap.value.get(key)?.target;
-  if (!target || !jumpToCheckTarget(target)) return;
-  // 抽屉形态下定位成功后收起并切回编辑面板
-  handleNavigate();
-}
 
 // 删除模块：与模块折叠面板共用确认文案与删除流程
 function delModule(item) {
@@ -254,147 +223,125 @@ onUnmounted(() => {
         :class="floating ? 'shadow-xl' : ''"
         data-tour="editor-module-nav"
       >
-        <!-- 检查与优化分类：随简历内容实时更新，固定在最上方 -->
-        <div class="px-1 pb-1.5 text-xs text-sf-text-3">{{ $t("completionRate") }}</div>
-        <ModuleProgress @navigate="handleNavigate" />
-        <!-- ATS 检测：真实导出 PDF 后解析文本层并评分 -->
-        <AtsCheck />
-        <!-- AI 面试入口：跳转独立面试训练页面 -->
-        <button
-          type="button"
-          class="mb-1.5 flex h-8 w-full shrink-0 cursor-pointer items-center gap-1.5 rounded-3xl border border-sf-b bg-sf-primary px-3 text-xs text-sf-text transition-colors select-none hover:border-sf-theme hover:text-sf-theme"
-          @click="goInterview"
-        >
-          <SfIcon icon="ph:microphone-duotone" size="4" />
-          <span class="min-w-0 flex-1 truncate text-left">{{ $t("aiInterview") }}</span>
-          <!-- 跳转独立面试页，外链图标提示会离开当前编辑页 -->
-          <SfIcon icon="ph:arrow-square-out-duotone" size="3" class="shrink-0 text-sf-text-3" />
-        </button>
-        <!-- 设计分类：模板与样式入口 -->
-        <div class="px-1 pb-1.5 text-xs text-sf-text-3">{{ $t("designSection") }}</div>
-        <div class="mb-1.5 flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            class="flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-3xl border border-sf-b bg-sf-primary text-xs text-sf-text transition-colors select-none hover:border-sf-theme hover:text-sf-theme"
-            @click="openDrawer('template')"
-          >
-            <SfIcon icon="lucide:layout-template" size="4" />
-            <span class="truncate">{{ $t("changeTemplate") }}</span>
-          </button>
-          <button
-            type="button"
-            class="flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-3xl border border-sf-b bg-sf-primary text-xs text-sf-text transition-colors select-none hover:border-sf-theme hover:text-sf-theme"
-            @click="openDrawer('style')"
-          >
-            <SfIcon icon="lucide:palette" size="4" />
-            <span class="truncate">{{ $t("styleSettings") }}</span>
-          </button>
-        </div>
-        <!-- 内容分类：模块列表 -->
-        <div class="px-1 pb-1.5 text-xs text-sf-text-3">{{ $t("resumeModuleTitle") }}</div>
-        <!-- 负右边距抵消外层内边距，让滚动条贴住面板右边缘 -->
-        <SfScrollbar class="module-list-scroll -mr-1.5 min-h-0 min-w-0 flex-1">
-          <!-- 模块列表：卡片式模块行，名称超长截断，保证窄栏宽度稳定 -->
-          <div ref="listRef" class="flex min-h-full shrink-0 flex-col gap-3 pr-1.5 pb-3">
-            <!-- 模块卡片：最左侧拖拽把手，其次为带状态角标的模块图标，右侧为名称与状态文案 -->
-            <div
-              v-for="item in draggableItems"
-              :key="item.key"
-              :data-fixed="item.fixed ? 'true' : undefined"
-              class="rail-row group/rail flex min-w-0 cursor-pointer items-center gap-1.5 rounded-2xl border bg-sf-primary p-2 transition-colors select-none"
-              :class="rowClass(item)"
-              @click="handleModuleJump(item.key)"
-            >
-              <!-- 模块图标与右下角状态角标：角标外圈用卡片底色，与图标底板分隔 -->
-              <span
-                class="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl transition-colors"
-                :class="iconBoxClass(item)"
+        <!-- 滚动区：除固定底部操作外整体滑动；负右边距抵消外层内边距，让滚动条贴住面板右边缘 -->
+        <SfScrollbar class="module-tree-scroll -mr-1.5 min-h-0 min-w-0 flex-1">
+          <div class="flex min-h-full shrink-0 flex-col pr-1.5">
+            <!-- 完成度卡片：随简历内容实时更新，固定在滚动区最上方 -->
+            <ModuleProgress @navigate="handleNavigate" />
+            <!-- 内容分类：模块列表 -->
+            <div class="px-1 pb-1.5 text-xs text-sf-text-3">{{ $t("resumeModuleTitle") }}</div>
+            <!-- 模块列表：卡片式模块行，名称超长截断，保证窄栏宽度稳定 -->
+            <div ref="listRef" class="flex shrink-0 flex-col gap-3 pb-1.5">
+              <!-- 模块卡片：最左侧拖拽把手，其次为带状态角标的模块图标，右侧为名称与状态文案 -->
+              <div
+                v-for="item in draggableItems"
+                :key="item.key"
+                :data-fixed="item.fixed ? 'true' : undefined"
+                class="rail-row group/rail flex min-w-0 cursor-pointer items-center gap-1.5 rounded-2xl border bg-sf-primary p-2 transition-colors select-none"
+                :class="rowClass(item)"
+                @click="handleModuleJump(item.key)"
               >
-                <SfIcon :icon="item.icon" size="5" />
-                <!-- 状态角标直接用图标盒子承载外圈，避免额外包裹层 -->
-                <SfIcon
-                  :icon="badgeIcon(item)"
-                  size="3.5"
-                  box-size="3"
-                  class="absolute! -right-0.5 -bottom-0.5 rounded-full ring-1 ring-sf-primary"
-                  :class="badgeClass(item)"
-                  aria-hidden="true"
-                />
-              </span>
-              <!-- 名称与状态文案：未完成显示待补充，完成后显示记录数量，两者互斥 -->
-              <span class="flex min-w-0 flex-1 flex-col justify-center">
-                <span class="truncate text-[13px] leading-4">{{ item.name }}</span>
-                <!-- 待补充仅未完成时渲染（SfTooltip 默认插槽为空会兜底出问号图标，故完成态不包 tooltip）；
-                     悬停可看到还差几处必填项，点击直接定位到第一个缺失字段 -->
-                <SfTooltip
-                  v-if="!moduleDoneMap.get(item.key)"
-                  :content="pendingModuleMap.get(item.key)?.tip"
-                  placement="top"
-                  class="mt-1 flex min-w-0 items-center"
-                >
-                  <button
-                    type="button"
-                    class="flex cursor-pointer items-center text-[11px] leading-3 transition-colors hover:underline"
-                    :class="pendingClass(item)"
-                    @click.stop="goFillMissing(item.key)"
-                  >
-                    {{ $t("toBeFilled") }}
-                  </button>
-                </SfTooltip>
-                <!-- 完成后的记录数量，跟随名称下方展示 -->
+                <!-- 模块图标与右下角状态角标：角标外圈用卡片底色，与图标底板分隔 -->
                 <span
-                  v-else-if="item.count !== null"
-                  class="mt-1 truncate text-[11px] leading-3 text-sf-text-2"
-                  >{{ $t("moduleRecordCount", { count: item.count }) }}</span
+                  class="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-2xl transition-colors"
+                  :class="iconBoxClass(item)"
                 >
-              </span>
-              <!-- 行尾操作：拖拽把手排在最前，后接隐藏/显示与删除 -->
-              <span class="ml-1.5 flex shrink-0 items-center gap-1">
-                <!-- 拖拽把手：位于右侧操作区的第一个位置，图标样式与显隐、删除保持一致 -->
-                <span
-                  v-if="!item.fixed"
-                  class="module-sidebar-drag flex cursor-grab! items-center active:cursor-grabbing!"
-                  @click.stop
-                >
-                  <!-- 图标组件自身带 cursor-pointer，抓手光标必须加感叹号才生效 -->
+                  <SfIcon :icon="item.icon" size="4" />
+                  <!-- 状态角标直接用图标盒子承载外圈，避免额外包裹层 -->
                   <SfIcon
-                    icon="icon-park-outline:drag"
-                    size="4"
-                    class="cursor-grab! text-sf-text-3 transition-colors hover:text-sf-text active:cursor-grabbing!"
+                    :icon="badgeIcon(item)"
+                    size="3"
+                    box-size="2.5"
+                    class="absolute! -right-0.5 -bottom-0.5 rounded-full ring-1 ring-sf-primary"
+                    :class="badgeClass(item)"
+                    aria-hidden="true"
                   />
                 </span>
-                <SfTooltip :content="item.hidden ? $t('show') : $t('hide')" placement="top">
-                  <button
-                    type="button"
-                    class="flex cursor-pointer items-center"
-                    @click.stop="resumeStore.setModuleHidden(item.key, !item.hidden)"
+                <!-- 名称单行展示：完成度与记录数量由上方完成度卡片统一提供 -->
+                <span class="min-w-0 flex-1 truncate text-[13px] leading-4">{{ item.name }}</span>
+                <!-- 行尾操作：拖拽把手排在最前，后接隐藏/显示与删除 -->
+                <span class="ml-1.5 flex shrink-0 items-center gap-1">
+                  <!-- 拖拽把手：位于右侧操作区的第一个位置，图标样式与显隐、删除保持一致 -->
+                  <span
+                    v-if="!item.fixed"
+                    class="module-sidebar-drag flex cursor-grab! items-center active:cursor-grabbing!"
+                    @click.stop
                   >
+                    <!-- 图标组件自身带 cursor-pointer，抓手光标必须加感叹号才生效 -->
                     <SfIcon
-                      :icon="item.hidden ? 'lucide:eye' : 'lucide:eye-off'"
+                      icon="icon-park-outline:drag"
                       size="4"
-                      class="text-sf-text-3 transition-colors hover:text-sf-text"
+                      class="cursor-grab! text-sf-text-3 transition-colors hover:text-sf-text active:cursor-grabbing!"
                     />
-                  </button>
-                </SfTooltip>
-                <!-- 删除模块：固定模块不可删，确认流程与模块折叠面板一致 -->
-                <SfTooltip v-if="!item.fixed" :content="$t('delete')" placement="top">
-                  <button
-                    type="button"
-                    class="flex cursor-pointer items-center"
-                    @click.stop="delModule(item)"
-                  >
-                    <SfIcon
-                      icon="ic:round-delete"
-                      size="4"
-                      class="text-sf-text-3 transition-colors hover:text-sf-text"
-                    />
-                  </button>
-                </SfTooltip>
-              </span>
+                  </span>
+                  <SfTooltip :content="item.hidden ? $t('show') : $t('hide')" placement="top">
+                    <button
+                      type="button"
+                      class="flex cursor-pointer items-center"
+                      @click.stop="resumeStore.setModuleHidden(item.key, !item.hidden)"
+                    >
+                      <SfIcon
+                        :icon="item.hidden ? 'lucide:eye' : 'lucide:eye-off'"
+                        size="4"
+                        class="text-sf-text-3 transition-colors hover:text-sf-text"
+                      />
+                    </button>
+                  </SfTooltip>
+                  <!-- 删除模块：固定模块不可删，确认流程与模块折叠面板一致 -->
+                  <SfTooltip v-if="!item.fixed" :content="$t('delete')" placement="top">
+                    <button
+                      type="button"
+                      class="flex cursor-pointer items-center"
+                      @click.stop="delModule(item)"
+                    >
+                      <SfIcon
+                        icon="ic:round-delete"
+                        size="4"
+                        class="text-sf-text-3 transition-colors hover:text-sf-text"
+                      />
+                    </button>
+                  </SfTooltip>
+                </span>
+              </div>
             </div>
+            <!-- 设计分类：模块列表之后，模板与样式入口 -->
+            <div class="px-1 pb-1.5 pt-1.5 text-xs text-sf-text-3">{{ $t("designSection") }}</div>
+            <div class="mb-1.5 flex items-center gap-1.5">
+              <button
+                type="button"
+                class="flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-3xl border border-sf-b bg-sf-primary text-xs text-sf-text transition-colors select-none hover:border-sf-theme hover:text-sf-theme"
+                @click="openDrawer('template')"
+              >
+                <SfIcon icon="lucide:layout-template" size="4" />
+                <span class="truncate">{{ $t("changeTemplate") }}</span>
+              </button>
+              <button
+                type="button"
+                class="flex h-8 flex-1 cursor-pointer items-center justify-center gap-1 rounded-3xl border border-sf-b bg-sf-primary text-xs text-sf-text transition-colors select-none hover:border-sf-theme hover:text-sf-theme"
+                @click="openDrawer('style')"
+              >
+                <SfIcon icon="lucide:palette" size="4" />
+                <span class="truncate">{{ $t("styleSettings") }}</span>
+              </button>
+            </div>
+            <!-- 工具分类：固定在最后，ATS 检测与 AI 面试入口 -->
+            <div class="px-1 pb-1.5 text-xs text-sf-text-3">{{ $t("toolsSection") }}</div>
+            <!-- ATS 检测：真实导出 PDF 后解析文本层并评分 -->
+            <AtsCheck />
+            <!-- AI 面试入口：跳转独立面试训练页面 -->
+            <button
+              type="button"
+              class="mb-1.5 flex h-8 w-full cursor-pointer items-center gap-1.5 rounded-3xl border border-sf-b bg-sf-primary px-3 text-xs text-sf-text transition-colors select-none hover:border-sf-theme hover:text-sf-theme"
+              @click="goInterview"
+            >
+              <SfIcon icon="ph:microphone-duotone" size="4" />
+              <span class="min-w-0 flex-1 truncate text-left">{{ $t("aiInterview") }}</span>
+              <!-- 跳转独立面试页，外链图标提示会离开当前编辑页 -->
+              <SfIcon icon="ph:arrow-square-out-duotone" size="3" class="shrink-0 text-sf-text-3" />
+            </button>
           </div>
         </SfScrollbar>
-        <!-- 底部操作与上方模块列表用分割线隔开，操作区自成一块 -->
+        <!-- 底部操作与上方滚动区用分割线隔开，操作区固定在底部自成一块 -->
         <div class="flex shrink-0 flex-col gap-1.5 border-t border-sf-b py-1.5">
           <!-- 添加模块与导入简历是高频入口，固定在操作区顶部 -->
           <AddModule />
@@ -480,7 +427,7 @@ onUnmounted(() => {
   width: var(--module-tree-width);
 }
 
-.module-list-scroll {
+.module-tree-scroll {
   :deep(.el-scrollbar__view) {
     /* 模块树左右留白与上下间距保持一致 */
     padding: 0 !important;

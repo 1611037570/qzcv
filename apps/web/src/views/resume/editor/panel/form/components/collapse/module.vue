@@ -73,7 +73,10 @@ const hidden = defineModel("hidden", {
 
 function del() {
   // 求职意向删除后回迁资料，在确认中明确保留内容。
-  const message = currentForm.value.key === "jobIntent" ? $t("deleteJobIntentConfirm") : $t("deleteModuleConfirm", { name: title.value });
+  const message =
+    currentForm.value.key === "jobIntent"
+      ? $t("deleteJobIntentConfirm")
+      : $t("deleteModuleConfirm", { name: title.value });
   proxy.$confirm(message, $t("deleteConfirm")).then(() => {
     resumeStore.removeModule(currentForm.value.key);
   });
@@ -113,7 +116,7 @@ function handleAdd() {
 <template>
   <!-- 单模块模式固定展开，不再使用折叠组件 -->
   <div class="resume-module-box bg-sf-primary">
-    <header class="flex w-full flex-col gap-3 border-b border-sf-b px-3 py-3">
+    <header class="flex w-full flex-col gap-1 border-b border-sf-b px-3 py-3">
       <!-- 标题行：图标色块、标题与操作图标 -->
       <div class="group flex w-full items-center justify-between">
         <div class="flex min-w-0 flex-1 items-center">
@@ -156,7 +159,6 @@ function handleAdd() {
             v-if="currentForm.key !== 'user'"
             @click.stop="del"
             icon="ic:round-delete"
-            size="4"
           />
         </div>
       </div>
