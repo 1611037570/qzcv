@@ -138,7 +138,7 @@ const clearField = () => {
     <div v-if="label" class="flex shrink-0 items-center" @click.stop="">
       <!-- 字段图标底板：有图标绑定时点击图标可切换，状态在标题前统一展示 -->
       <span
-        class="field-icon-tile relative flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-sf-theme-3 text-sf-theme"
+        class="field-icon-tile relative flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl bg-sf-bg-2 text-sf-theme"
       >
         <SfIconPicker
           v-if="icon !== undefined"
