@@ -96,10 +96,10 @@ export function ensureRuntimeFieldIds(fields: any[], parentPath: string[] = []) 
   return fields;
 }
 
-// 头像与校徽固定并排置顶，避免恢复字段顺序后被其他字段隔开。
+// 头像固定置顶，避免恢复字段顺序后被其他字段隔开；校徽已移入更多区。
 function placeUserMedia(field: any) {
   if (field?.key !== "user" || !Array.isArray(field.fields)) return;
-  const keys = ["avatar", "logo"];
+  const keys = ["avatar"];
   const mediaFields = keys.map((key) => field.fields.find((item: any) => item.key === key)).filter(Boolean);
   field.fields = [...mediaFields, ...field.fields.filter((item: any) => !keys.includes(item.key))];
 }

@@ -119,7 +119,11 @@ function handleCreateCustomField() {
         <template #dropdown>
           <div class="w-60 rounded-2xl border border-sf-b bg-sf-primary shadow-lg">
             <SfScrollbar max-height="240px">
-              <div class="flex flex-col gap-3 py-3">
+              <!-- 可选项全部添加完后给出提示，避免下拉打开是一片空白 -->
+              <div v-if="!moreGroups.length" class="py-3 text-xs text-sf-text-3">
+                {{ $t("moreOptionalEmpty") }}
+              </div>
+              <div v-else class="flex flex-col gap-3 py-3">
                 <div v-for="group in moreGroups" :key="group.category" class="flex flex-col gap-3">
                   <span class="text-xs text-sf-text-3">{{ translateResumeEditorText(group.category) }}</span>
                   <div class="flex flex-wrap gap-3">

@@ -328,32 +328,6 @@ export const DEFAULT_USER_FORM = [
         ],
       },
 
-      // 校徽与头像同属个人信息，统一卡片与标题操作。
-      {
-        type: "object", // 使用独立图片字段。
-        key: "logo", // 校徽字段标识。
-        label: "校徽", // 校徽入口标题。
-        tip: "校徽在简历中的位置随头像位置调整，可在「样式修改 → 布局 → 头像位置」中修改。", // 提示校徽在简历中的调整入口。
-        component: "schoolLogo", // 独立校徽编辑组件。
-        span: 24, // 与头像一致占整行。
-        colClass: DEFAULT_COL_CLASS + " py-1 px-3!", // 与头像卡片保持相同样式。
-        required: false, // 校徽为可选内容。
-        ui: { // 校徽字段界面配置。
-          labelActions: "schoolLogoSettings", // 校徽标题旁提供大小调节入口。
-          removable: true, // 标题右侧提供统一删除入口。
-          hidden: { // 控制校徽在个人信息区的显示状态。
-            source: ["ui", "logo", "hidden"], // 保存校徽隐藏状态。
-            prop: "hidden", // 使用统一隐藏开关绑定。
-            defaultValue: false, // 默认显示已上传的校徽。
-          },
-        },
-        model: { // 校徽图片绑定。
-          source: ["data", "logo"], // 保存个人信息区的校徽图片。
-          prop: "modelValue", // 双向绑定校徽图片。
-          defaultValue: "", // 默认不显示校徽。
-        },
-      },
-
       // 姓名
       createUserField("name", "姓名", {
         type: "object",
@@ -410,6 +384,40 @@ export const DEFAULT_USER_FORM = [
         // 更多字段内部卡片保留纵向间距，避免边框紧贴。
         rowClass: "gap-y-3",
         fields: [
+          // 校徽：保留独立图片字段形态与大小设置入口，改由更多区选择添加。
+          {
+            type: "group", // 单层分组只为更多区提供按钮文案与分类。
+            key: "logo", // 与内层字段共用标识，保证添加后的定位与选中一致。
+            span: 24, // 占满整行，避免默认半宽导致内容不满。
+            addable: true, // 数据路径不存在时出现在添加入口。
+            props: { label: "校徽", category: "基本信息" }, // 添加按钮文案与分类。
+            fields: [
+              {
+                type: "object", // 使用独立图片字段。
+                key: "logo", // 校徽字段标识。
+                label: "校徽", // 校徽入口标题。
+                tip: "校徽在简历中的位置随头像位置调整，可在「样式修改 → 布局 → 头像位置」中修改。", // 提示校徽在简历中的调整入口。
+                component: "schoolLogo", // 独立校徽编辑组件。
+                span: 24, // 与头像一致占整行。
+                // 卡片边框与留白由更多区的 itemClass 统一提供，内层不再叠加。
+                required: false, // 校徽为可选内容。
+                ui: { // 校徽字段界面配置。
+                  labelActions: "schoolLogoSettings", // 校徽标题旁提供大小调节入口。
+                  removable: true, // 标题右侧提供统一删除入口。
+                  hidden: { // 控制校徽在个人信息区的显示状态。
+                    source: ["ui", "logo", "hidden"], // 保存校徽隐藏状态。
+                    prop: "hidden", // 使用统一隐藏开关绑定。
+                    defaultValue: false, // 默认显示已上传的校徽。
+                  },
+                },
+                model: { // 校徽图片绑定。
+                  source: ["data", "logo"], // 保存个人信息区的校徽图片。
+                  prop: "modelValue", // 双向绑定校徽图片。
+                  defaultValue: "", // 默认不显示校徽。
+                },
+              },
+            ],
+          },
           // 求职岗位归入常用，并作为默认首个可添加信息字段。
           createMoreField({
             key: "position",

@@ -1,10 +1,11 @@
 <template>
   <!-- 分组无包裹组件：纯栅格渲染子字段 -->
+  <!-- 该行直接落在父表单项的内容区（flex 容器）内，必须显式撑满，否则按内容收缩 -->
   <FormRenderer
     v-if="!currentForm.component"
     v-model:items="currentForm"
     :pathContext="pathContext"
-    :class="currentForm.rowClass || DEFAULT_ROW_CLASS"
+    :class="[currentForm.rowClass || DEFAULT_ROW_CLASS, 'w-full']"
   />
   <!-- 分组有包裹组件：渲染组件并在槽内递归渲染子字段 -->
   <component

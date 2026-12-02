@@ -829,6 +829,7 @@
   "sortByTimeNoChange": "Experience order is already up to date",
   "sortByTimePartial": "Some experiences could not be sorted",
   "moreOptional": "More Options",
+  "moreOptionalEmpty": "All options have been added",
   "dropdownInputHint": "Can't find a match? Type to add your own",
   "moduleNavigation": "Sections",
   "previousModule": "Previous section",
