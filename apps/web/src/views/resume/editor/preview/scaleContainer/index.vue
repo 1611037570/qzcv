@@ -391,7 +391,7 @@ onUnmounted(() => eventBus.off("resume-standard-a4", setStandardA4));
     var(--preview-grid-color) 1px,
     transparent 1px
   );
-  background-size: 24px 24px;
+  background-size: 16px 16px; /* 点阵间距，数值越小点越密集 */
 }
 
 :global(.dark) .preview-canvas {
