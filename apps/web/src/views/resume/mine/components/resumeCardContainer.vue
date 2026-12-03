@@ -1,6 +1,6 @@
 <script setup>
 import ThumbPreview from "@/views/resume/editor/preview/modes/thumb.vue";
-import { resolvePaperSize } from "@/domain/resume/theme/paperSize";
+import { PAPER_SIZES } from "@/domain/resume/theme/paperSize";
 
 const props = defineProps({
   // 简历数据，传入后自动渲染缩略预览，内容由调用方通过默认插槽传入；不传则仅显示默认插槽（如新建简历卡片）
@@ -26,11 +26,11 @@ const boxSize = computed(() => {
   }
   return "";
 });
-// 卡片外框与简历纸张保持相同宽高比，A4 与 Letter 各自不变形
+// 列表卡片统一按 A4 比例占位，避免不同纸张尺寸导致卡片高度参差；
+// 缩略图在容器内等比缩放并居中，Letter 简历仍保持自身比例不变形
 const boxStyle = computed(() => {
   if (!props.size) return undefined;
-  const paper = resolvePaperSize(props.item?.ui?.page?.paperSize);
-  return { aspectRatio: `${paper.widthPx} / ${paper.heightPx}` };
+  return { aspectRatio: `${PAPER_SIZES.a4.widthPx} / ${PAPER_SIZES.a4.heightPx}` };
 });
 </script>
 
