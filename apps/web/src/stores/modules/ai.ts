@@ -279,10 +279,12 @@ export const useAiStore = defineStore(
       }
       const chat = await get<ResumeAssistantChatRecord>(resumeAssistantChatKey(summary.id));
       if (loadId !== resumeAssistantChatLoadId) return null;
-      if (!chat || chat.id !== summary.id || chat.resumeId !== resumeId) {
+      if (!chat || chat.id !== summary.id) {
         resumeAssistantChat.value = null;
         return null;
       }
+      // 旧版会话可能没有简历归属，摘要已按当前简历筛出，命中编号即归属当前简历，读取时补齐归属。
+      if (chat.resumeId !== resumeId) chat.resumeId = resumeId;
       ensureMessageIds(chat);
       resumeAssistantChat.value = chat;
       return chat;
