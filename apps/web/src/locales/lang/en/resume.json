@@ -975,6 +975,8 @@
   "resumeCreateRandomCard": "Random",
   "resumeCreateBlankTitle": "Start from scratch",
   "resumeCreateBlankCard": "New",
+  "resumeCreateAiTitle": "Let AI write",
+  "resumeCreateAiCard": "AI Generate",
   "resumeCreateMaxLimit": "You have reached the limit of {max} resumes. Delete one before creating a new one.",
   "resumeAiGenerateTitle": "AI Resume Generator",
   "resumeGeneratePageTitle": "AI Resume Generator",

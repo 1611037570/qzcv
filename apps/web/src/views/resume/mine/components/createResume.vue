@@ -48,6 +48,12 @@ const goAllTemplates = () => {
   router.push("/resume/template");
 };
 
+// AI 生成：关闭弹窗后进入独立生成页，由生成页完成内容生成与简历创建
+const goAiGenerate = () => {
+  visible.value = false;
+  router.push("/resume/generate");
+};
+
 // 画廊卡片：只放「推荐」档的主题，名称与说明取自语言文案，内容沿用通用范本。
 // 推荐档固定顺序：与模板页推荐排序一致（template/index.vue 的 recommendedTemplateIds）。
 const RECOMMENDED_ORDER = ["blueAngleHeader", "blueProfileBand", "default", "minimal"];
@@ -189,6 +195,22 @@ const buildBlank = (card) => {
       <SfScrollbar v-else class="min-h-0 flex-1" flush>
         <div class="flex min-h-full shrink-0 flex-col">
           <div class="grid grid-cols-2 gap-3 pb-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+            <!-- AI 生成：进入独立生成页，由生成页创建简历 -->
+            <div
+              class="flex aspect-[794/1123] w-full cursor-pointer flex-col overflow-hidden rounded-[4px] border-2 border-dashed border-sf-b bg-sf-primary transition-colors hover:border-sf-theme"
+              @click="goAiGenerate"
+            >
+              <div class="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 text-sf-text-2">
+                <span class="flex h-15 w-15 items-center justify-center rounded-full bg-sf-bg-2 text-sf-text-2">
+                  <SfIcon icon="lucide:wand-sparkles" size="7" />
+                </span>
+                <span class="text-base font-black">{{ $t("resumeCreateAiTitle") }}</span>
+              </div>
+              <div class="relative border-t border-sf-b bg-sf-primary p-1">
+                <div class="truncate text-center text-base font-black text-sf-text">{{ $t("resumeCreateAiCard") }}</div>
+              </div>
+            </div>
+
             <!-- 新建：与随机卡同一套卡片样式，主题固定为蓝色折角，内容从零开始 -->
             <div
               class="flex aspect-[794/1123] w-full cursor-pointer flex-col overflow-hidden rounded-[4px] border-2 border-dashed border-sf-b bg-sf-primary transition-colors hover:border-sf-theme"
