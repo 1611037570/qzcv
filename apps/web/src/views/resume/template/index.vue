@@ -228,10 +228,13 @@ const createStyleResumeItem = (card) => {
   };
 };
 // 使用模板与 AI 生成共用同一份模板数据，避免两个入口套用不同样式。
-const resolveTemplateResumeItem = (card) => applyCurrentResumeLanguage(
+const resolveTemplateResumeItem = (card) => {
   // 样式卡片按主题重新展开，其余卡片直接复用范本内容
-  card.type === "style" ? createStyleResumeItem(card) : deepClone(card.item),
-);
+  const item = card.type === "style" ? createStyleResumeItem(card) : deepClone(card.item);
+  // 多语言范本自带正文语言，套用时保持该国语言，不再跟随界面语言
+  if (card.language?.length) return item;
+  return applyCurrentResumeLanguage(item);
+};
 // 列表按钮与全屏预览按钮共用一次新建和埋点流程。
 const useTemplateCard = (card) => {
   const item = resolveTemplateResumeItem(card);

@@ -91,8 +91,12 @@ export const loadResumeExamples = async (
   position: string,
 ): Promise<ResumeExampleResult> => {
   // 只用模板实际使用的岗位标记及其显示名称进行岗位匹配。
+  // 多语言范本正文为外语，不进入写作范例池，避免把外语段落插入当前简历。
   const usedPositionKeys = new Set(
-    resumeTemplateList.flatMap((template) => template.position).filter((key) => key !== "all"),
+    resumeTemplateList
+      .filter((template) => !template.language?.length)
+      .flatMap((template) => template.position)
+      .filter((key) => key !== "all"),
   );
   const positionNames = resumeTemplatePositionOptions.filter(
     (option) => option.key !== "all" && usedPositionKeys.has(option.key),
@@ -103,7 +107,7 @@ export const loadResumeExamples = async (
       .filter(([, length]) => length > 0),
   );
 
-  const templates = await loadResumeTemplates();
+  const templates = (await loadResumeTemplates()).filter((template) => !template.language?.length);
   const matchedTemplates = templates
     .map((template, index) => ({
       template,

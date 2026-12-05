@@ -27,6 +27,8 @@ export type ResumeTemplate = {
   position: string[];
   workExperience: string[];
   tags: string[];
+  /** 正文语言代码（zh/en/ja/ko/fr/de/es/ru）；有值代表多语言范本，套用时保持该语言 */
+  language?: string[];
 };
 
 export const resumeTemplateSceneOptions: ResumeTemplateOption[] = [
@@ -35,7 +37,19 @@ export const resumeTemplateSceneOptions: ResumeTemplateOption[] = [
   { key: "internship", value: "实习" },
   { key: "further-education", value: "国内升学" },
   { key: "study-abroad", value: "留学申请" },
-  { key: "english-resume", value: "英文模板" },
+  { key: "overseas", value: "海外求职" },
+];
+
+// 多语言范本按正文语言筛选：选项值使用该语言自身写法，各国用户可直接辨认
+export const resumeTemplateLanguageOptions: ResumeTemplateOption[] = [
+  { key: "zh", value: "中文" },
+  { key: "en", value: "English" },
+  { key: "ja", value: "日本語" },
+  { key: "ko", value: "한국어" },
+  { key: "fr", value: "Français" },
+  { key: "de", value: "Deutsch" },
+  { key: "es", value: "Español" },
+  { key: "ru", value: "Русский" },
 ];
 
 export const resumeTemplateIndustryOptions: ResumeTemplateOption[] = [
@@ -157,6 +171,7 @@ export const resumeTemplateTopCategories: ResumeTemplateTopCategory[] = [
     key: "example",
     icon: "lucide:file-text",
     categories: [
+      { key: "language" /* 多语言范本语言筛选 */, options: resumeTemplateLanguageOptions },
       { key: "scene", options: resumeTemplateSceneOptions },
       { key: "industry", options: resumeTemplateIndustryOptions },
       { key: "position", options: resumeTemplatePositionOptions },
@@ -287,15 +302,94 @@ export const resumeTemplateList: ResumeTemplate[] = [
     workExperience: ["student"],
     tags: ["留学申请", "语言能力"],
   },
+  // 多语言范本：每个语言一份，按当地招聘习惯定制正文与字段，卡片文案直接用该国语言书写
   {
-    fileName: "fe__0-1__01.ts",
-    name: "English Resume",
-    description: "An English resume focused on skills, experience and project results.",
-    scene: ["english-resume"],
+    fileName: "locale-zh__3-5__01.ts",
+    name: "中文简历（中国大陆）",
+    description: "面向中国大陆企业社招投递，保留证件照、出生日期等本地常见信息。",
+    scene: ["social-recruitment"],
+    industry: ["internet"],
+    position: ["web-frontend"],
+    workExperience: ["3-5"],
+    tags: ["中文", "中国大陆"],
+    language: ["zh"],
+  },
+  {
+    fileName: "locale-en__0-1__01.ts",
+    name: "English Resume (United States)",
+    description: "One-page US resume without photo or personal details, focused on measurable impact.",
+    scene: ["overseas"],
     industry: ["internet"],
     position: ["web-frontend"],
     workExperience: ["0-1"],
-    tags: ["English", "Project Results"],
+    tags: ["English", "United States"],
+    language: ["en"],
+  },
+  {
+    fileName: "locale-ja__3-5__01.ts",
+    name: "日本語の履歴書（日本）",
+    description: "日本企業向けの履歴書。写真・生年月日・学歴・職歴・資格を簡潔にまとめています。",
+    scene: ["overseas"],
+    industry: ["internet"],
+    position: ["web-frontend"],
+    workExperience: ["3-5"],
+    tags: ["日本語", "日本企業"],
+    language: ["ja"],
+  },
+  {
+    fileName: "locale-ko__3-5__01.ts",
+    name: "한국어 이력서(대한민국)",
+    description: "국내 기업 지원용 이력서로 사진·생년월일·학력·경력·자격증을 간결하게 정리했습니다.",
+    scene: ["overseas"],
+    industry: ["internet"],
+    position: ["web-frontend"],
+    workExperience: ["3-5"],
+    tags: ["한국어", "국내 기업"],
+    language: ["ko"],
+  },
+  {
+    fileName: "locale-fr__3-5__01.ts",
+    name: "CV en français (France)",
+    description: "CV au format français, sans photo ni âge, avec expériences chiffrées, formation et langues.",
+    scene: ["overseas"],
+    industry: ["internet"],
+    position: ["web-frontend"],
+    workExperience: ["3-5"],
+    tags: ["Français", "France"],
+    language: ["fr"],
+  },
+  {
+    fileName: "locale-de__3-5__01.ts",
+    name: "Lebenslauf auf Deutsch (Deutschland)",
+    description: "Tabellarischer Lebenslauf nach deutschem Standard: Berufserfahrung, Ausbildung, Kenntnisse und Sprachen.",
+    scene: ["overseas"],
+    industry: ["internet"],
+    position: ["web-frontend"],
+    workExperience: ["3-5"],
+    tags: ["Deutsch", "Deutschland"],
+    language: ["de"],
+  },
+  {
+    fileName: "locale-es__3-5__01.ts",
+    name: "CV en español (España)",
+    description: "CV con formato español: perfil, experiencia, formación, competencias e idiomas, con foto pero sin edad.",
+    scene: ["overseas"],
+    industry: ["internet"],
+    position: ["web-frontend"],
+    workExperience: ["3-5"],
+    tags: ["Español", "España"],
+    language: ["es"],
+  },
+  {
+    fileName: "locale-ru__3-5__01.ts",
+    name: "Резюме на русском (Россия)",
+    description: "Резюме по российскому стандарту: опыт работы, образование, навыки, языки и личные качества.",
+    scene: ["overseas"],
+    industry: ["internet"],
+    position: ["web-frontend"],
+    workExperience: ["3-5"],
+    tags: ["Русский", "Россия"],
+    language: ["ru"],
   },
   {
     fileName: "ecommerce-seo-sem__3-5__01.ts",
