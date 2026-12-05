@@ -3,7 +3,7 @@ import type { ThemeTemplateConfig } from "@/domain/resume/theme/styles/createThe
 export default {
   name: "蓝纹履历", // 主题显示名称
   id: "blueStripeResume" as const, // 主题编号
-  design: ["single-column", "polished"], // 单栏与精致分类
+  design: ["single-column", "polished", "recommended"], // 单栏与精致分类，同时加入推荐
   description: "英文页眉、浅蓝斜纹标题与细线条目组成清爽的单栏简历。", // 主题说明
   decisions: { // 主题固定版式与组件
     layoutType: "topUserSingleColumn", // 个人信息通栏置顶，正文单栏

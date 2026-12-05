@@ -3,6 +3,14 @@ import airyEditorial from "@/domain/resume/theme/styles/airyEditorial";
 import architectMargin from "@/domain/resume/theme/styles/architectMargin";
 import quietColumns from "@/domain/resume/theme/styles/quietColumns";
 import sunlitDots from "@/domain/resume/theme/styles/sunlitDots";
+// 各国本地风格主题：均复用现有版式与标题样式，排在模板列表最前，便于优先预览
+import usMinimal from "@/domain/resume/theme/styles/usMinimal";
+import jpRirekisho from "@/domain/resume/theme/styles/jpRirekisho";
+import krBlockLine from "@/domain/resume/theme/styles/krBlockLine";
+import frEditorial from "@/domain/resume/theme/styles/frEditorial";
+import deTabular from "@/domain/resume/theme/styles/deTabular";
+import esRail from "@/domain/resume/theme/styles/esRail";
+import ruClassic from "@/domain/resume/theme/styles/ruClassic";
 import { cloneDeep } from "lodash-es";
 // 简约档新增主题：集中放在列表最前，方便在模板库首屏认样
 import numberWatermark from "@/domain/resume/theme/styles/numberWatermark";
@@ -93,7 +101,7 @@ import {
 
 // 主题定义集中成数组，并由此生成唯一注册表。
 export const themeTemplateList = createThemeTemplates([
-  // 数组顺序即模板库卡片顺序：新增主题优先展示，岁序与墨玉右栏是最新两套，简约档紧随其后。
+  // 数组顺序即模板库卡片顺序：各国本地风格主题放在常用主题之后，靠前段展示。
   architectMargin,
   sunlitDots,
   quietColumns,
@@ -144,6 +152,14 @@ export const themeTemplateList = createThemeTemplates([
   lavenderCards,
   mintCards,
   forestChalk,
+  // 各国本地风格主题：接在常用主题之后，首页页眉独立绘制
+  usMinimal,
+  jpRirekisho,
+  krBlockLine,
+  frEditorial,
+  deTabular,
+  esRail,
+  ruClassic,
   pastelSketch,
   outline,
   topUserTwoColumn,

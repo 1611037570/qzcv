@@ -29,6 +29,8 @@ const PREVIEW_BASE_FILE = "xiaoZhou.ts";
 const recommendedTemplateIds = ["blueAngleHeader", "blueProfileBand", "default", "minimal"];
 // 未选布局与类型时的默认顺序：蓝色系常用主题按业务确认的次序排在最前。
 const defaultTemplateIds = ["blueDoubleBar", "blueBilingual", "blueAngleHeader", "blueGoldRibbon", "blueSquareLine"];
+// 后加进推荐的主题排在推荐列表末尾；已带推荐标签的主题不重复追加。
+const tailRecommendedIds = ["blueStripeResume", "business"];
 
 const resumeStore = useResumeStore();
 const aiGenerator = ref(null);
@@ -130,6 +132,9 @@ const filteredStyleTemplates = computed(() => {
   }
   if (templateFilters.value.tier !== "recommended") return filtered;
   const rank = (id) => {
+    // 后补的推荐主题排在所有已推荐主题之后
+    const tail = tailRecommendedIds.indexOf(id);
+    if (tail !== -1) return Number.MAX_SAFE_INTEGER + 1 + tail;
     const index = recommendedTemplateIds.indexOf(id);
     return index === -1 ? Number.MAX_SAFE_INTEGER : index;
   };
