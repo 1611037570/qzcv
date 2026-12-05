@@ -826,6 +826,7 @@
   "backToTop": "Back to Top",
   "switchResumeLanguage": "Switch Resume Language",
   "smartOnePage": "Smart One-Page Fit",
+  "smartOnePageTip": "Tightens type and spacing automatically to fit the resume onto one page",
   "smartSortByTime": "Sort Experiences by Time (Newest First)",
   "smartSort": "Smart Sort",
   "sortByTimeSuccess": "Experiences sorted from newest to oldest",

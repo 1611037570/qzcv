@@ -8,6 +8,7 @@ import { useResumeStore } from "@/stores";
 import { resolvePaperSize } from "@/domain/resume/theme/paperSize";
 import SettingPill from "./toolbar/settingPill.vue";
 import PrintMode from "./toolbar/printMode.vue";
+import SmartOnePage from "./toolbar/smartOnePage.vue";
 
 defineOptions({ name: "ScaleContainer" });
 
@@ -233,7 +234,7 @@ onUnmounted(() => eventBus.off("resume-standard-a4", setStandardA4));
 
 <template>
   <div class="group relative flex h-full flex-col self-stretch overflow-hidden">
-    <!-- 设置项已迁至左侧样式抽屉，这里只保留预览相关的缩放、批注与视图操作，统一为一行 -->
+    <!-- 设置项已迁至左侧样式抽屉，这里只保留预览相关的缩放、批注、智能一页与视图操作，统一为一行 -->
     <div
       class="toolbar-row flex h-10 shrink-0 items-center justify-end gap-3 overflow-x-auto border-b border-sf-b bg-sf-primary px-3 select-none"
       v-show="showToolbar"
@@ -286,6 +287,8 @@ onUnmounted(() => eventBus.off("resume-standard-a4", setStandardA4));
             <span class="whitespace-nowrap">{{ $t("fullscreen") }}</span>
           </button>
         </SfTooltip>
+        <!-- 智能一页从样式抽屉上移到预览工具栏，紧邻页数展示排版结果 -->
+        <SmartOnePage />
         <SfTooltip v-if="selectedModule.length" :content="$t('clearSelection')">
           <SfIcon
             icon="lucide:circle-slash"

@@ -1,9 +1,8 @@
 <script setup>
-// 页面分组：智能一页与页边距、间距调整
+// 页面分组：纸张尺寸与页边距、间距调整
 import { computed } from "vue";
 import { storeToRefs } from "pinia";
 import i18n, { $t } from "@/locales";
-import eventBus from "@/utils/modules/eventBus";
 import { useResumeStore } from "@/stores";
 import {
   defaultLineHeight,
@@ -19,7 +18,7 @@ import SettingCard from "./settingCard.vue";
 import SettingNumberField from "./settingNumberField.vue";
 
 const resumeStore = useResumeStore();
-const { currentUI, isFittingOnePage } = storeToRefs(resumeStore);
+const { currentUI } = storeToRefs(resumeStore);
 
 // 间距参数：页边距与模块、段落、行间距分别写入独立字段
 const spacingFieldList = [
@@ -130,11 +129,6 @@ const spacingFields = computed(() => {
   }));
 });
 
-// 智能一页：通知编辑器预览实例执行压缩
-const onFitOnePage = () => {
-  if (isFittingOnePage.value) return;
-  eventBus.emit("resume-smart-one-page");
-};
 </script>
 
 <template>
@@ -168,21 +162,6 @@ const onFitOnePage = () => {
         >
       </div>
     </div>
-    <!-- 智能一页与间距调整同属页面排版，按钮与其他操作保持同一套悬停反馈 -->
-    <SfButton
-      class="w-full shrink-0 gap-1.5 font-medium"
-      size="small"
-      type="bg"
-      :disabled="isFittingOnePage"
-      :aria-busy="isFittingOnePage"
-      @click="onFitOnePage"
-    >
-      <SfIcon
-        :icon="isFittingOnePage ? 'line-md:loading-twotone-loop' : 'mdi:file-document-outline'"
-        size="4"
-      />
-      <span>{{ isFittingOnePage ? $t("compressingOnePage") : $t("smartOnePage") }}</span>
-    </SfButton>
     <SettingNumberField
       v-for="item in spacingFields"
       :key="`${item.container}.${item.field}`"

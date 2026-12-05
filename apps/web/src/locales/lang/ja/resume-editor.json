@@ -826,6 +826,7 @@
   "backToTop": "トップへ戻る",
   "switchResumeLanguage": "履歴書の言語を切り替え",
   "smartOnePage": "スマート1ページ",
+  "smartOnePageTip": "文字サイズと余白を自動で調整し、できるだけ1ページに収めます",
   "smartSortByTime": "日付で並べ替え（新しい順）",
   "smartSort": "スマート並べ替え",
   "sortByTimeSuccess": "新しい順に並べ替えました",

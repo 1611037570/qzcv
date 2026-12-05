@@ -826,6 +826,7 @@
   "backToTop": "回到顶部",
   "switchResumeLanguage": "切换简历语言",
   "smartOnePage": "智能一页",
+  "smartOnePageTip": "自动压缩字号与间距，尽量把内容收进一页",
   "smartSortByTime": "按时间智能排序（最新优先）",
   "smartSort": "智能排序",
   "sortByTimeSuccess": "已按时间从近到远排序",
