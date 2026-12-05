@@ -205,7 +205,7 @@ export const skillOverviews: SkillOverviewEntry[] = [
   {
     skill: "resume-copilot",
     id: "overview_resume_copilot",
-    name: "简历助手",
+    name: "轻舟简历助手",
     load: async () => (await import("./bodies/overview_resume_copilot")).default,
   },
 ];
