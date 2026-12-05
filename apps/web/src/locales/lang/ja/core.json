@@ -1,0 +1,37 @@
+{
+  "core": {
+    "router": {
+    "resume": "Skiff 履歴書",
+    "resumeDesc": "登録不要・無料のオンライン履歴書作成ツール",
+    "resumeEditor": "Cloud Sail エディタ",
+    "resumeEditorDesc": "風に乗り、大海を渡る",
+    "resumeAI": "Skiff AI",
+    "resumeAIDesc": "履歴書作成を支えるAIアシスタント",
+    "resumeStatistics": "応募状況の統計"
+    },
+    "load": "時を戻すただ一つの方法は、今を大切にすること",
+    "theme": {
+    "system": "システムに従う",
+    "dark": "ダークモード",
+    "light": "ライトモード",
+    "eyeCare": "アイケアモード"
+    },
+    "donation": {
+    "supportProject": "Skiff 履歴書を支援する",
+    "otherWays": "その他の支援方法",
+    "githubStars": "スターを付ける",
+    "recommendProject": "友人に紹介する",
+    "suggestion": "ご意見を送る",
+    "thanks": "ご支援ありがとうございます！",
+    "donationImpact": "お役に立てたなら、コーヒー一杯で作者を応援してください。Skiff 履歴書の開発を続けられます。",
+    "donationScanTip": "QRコードを読み取って寄付（金額は自由）",
+    "alipay": "Alipay",
+    "wechatPay": "WeChat Pay"
+    },
+    "copyright": "著作権",
+    "allRightsReserved": "All Rights Reserved",
+    "selectPlaceholder": "選択してください",
+    "timePlaceholder": "日時を選択",
+    "defaultTitle": "タイトル"
+  }
+}

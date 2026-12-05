@@ -1,0 +1,5 @@
+{
+  "loadFailed": "読み込みに失敗しました。しばらくしてから再試行してください",
+  "autoRedirect": "{count}秒後に自動的に移動します！",
+  "redirectNow": "今すぐ移動"
+}
