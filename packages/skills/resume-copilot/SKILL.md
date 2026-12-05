@@ -13,7 +13,7 @@ examples_en:
   - "Write me a backend engineer resume from scratch"
   - "Find the problems and rewrite it"
   - "Rewrite my backend resume for this JD"
-version: 2.0.1
+version: 2.1.0
 author: "Snowflake"
 ---
 
@@ -160,9 +160,10 @@ author: "Snowflake"
 
 ## 九、交付前自检
 
-自检按 `@references/rules.md` 第八节的清单走（事实 / 表述 / 量化 / 敏感 / 承诺 / 边界 / 起草七类）。本技能额外核对：
+自检按 `@references/rules.md` 第八节的清单走（事实 / 表述 / 技能栏 / 量化 / 敏感 / 承诺 / 边界 / 起草八类）。本技能额外核对：
 
 - 起草：有没有把该写的内容留成 XX 空骨架（C01、C06）。
 - 对岗：目标岗位的核心要求能在正文里找到对应证据，而不是只在技能栏出现关键词。
+- 技能栏：每条都是「分类：程度 + 技术点」的句式，没有纯名词清单、没有业绩数字、没有「词条（精通）」括号式（W07）。
 - 可读：重点在前，条目长度均匀，没有整段空话，没有重复句。
 - 一致：时间线、职级、公司名、岗位名在不同段落里一致，没有前后矛盾的数字。
