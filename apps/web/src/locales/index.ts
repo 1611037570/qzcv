@@ -5,14 +5,26 @@ import { createI18n } from "vue-i18n"; // 从 vue-i18n 导入创建实例的方�
 import coreEn from "./lang/en/core.json";
 import coreJa from "./lang/ja/core.json"; // 日语核心语言包
 import coreKo from "./lang/ko/core.json"; // 韩语核心语言包
+import coreDe from "./lang/de/core.json"; // 德语核心语言包
+import coreEs from "./lang/es/core.json"; // 西班牙语核心语言包
+import coreFr from "./lang/fr/core.json"; // 法语核心语言包
+import coreRu from "./lang/ru/core.json"; // 俄语核心语言包
 import coreZh from "./lang/zh/core.json";
 import resumeEn from "./lang/en/resume.json";
 import resumeJa from "./lang/ja/resume.json"; // 日语简历语言包
 import resumeKo from "./lang/ko/resume.json"; // 韩语简历语言包
+import resumeDe from "./lang/de/resume.json"; // 德语简历语言包
+import resumeEs from "./lang/es/resume.json"; // 西班牙语简历语言包
+import resumeFr from "./lang/fr/resume.json"; // 法语简历语言包
+import resumeRu from "./lang/ru/resume.json"; // 俄语简历语言包
 import resumeZh from "./lang/zh/resume.json";
 import resumeEditorEn from "./lang/en/resume-editor.json";
 import resumeEditorJa from "./lang/ja/resume-editor.json"; // 日语简历编辑语言包
 import resumeEditorKo from "./lang/ko/resume-editor.json"; // 韩语简历编辑语言包
+import resumeEditorDe from "./lang/de/resume-editor.json"; // 德语简历编辑语言包
+import resumeEditorEs from "./lang/es/resume-editor.json"; // 西班牙语简历编辑语言包
+import resumeEditorFr from "./lang/fr/resume-editor.json"; // 法语简历编辑语言包
+import resumeEditorRu from "./lang/ru/resume-editor.json"; // 俄语简历编辑语言包
 import resumeEditorZh from "./lang/zh/resume-editor.json";
 import type { LangItem, Translation } from "./types";
 
@@ -20,12 +32,20 @@ export const LANG_LIST: LangItem[] = [
   { key: "zh", name: "简体中文", value: "zh" },
   { key: "en", name: "English", value: "en" },
   { key: "ja", name: "日本語", value: "ja" }, // 日语
+  { key: "fr", name: "Français", value: "fr" }, // 法语
+  { key: "de", name: "Deutsch", value: "de" }, // 德语
+  { key: "es", name: "Español", value: "es" }, // 西班牙语
+  { key: "ru", name: "Русский", value: "ru" }, // 俄语
   { key: "ko", name: "한국어", value: "ko" }, // 韩语
   // 别名标识项：不带 name（仅用于映射到同一核心语言）
   { key: "zh", value: "zh-CN" },
   { key: "zh", value: "zh-TW" },
   { key: "en", value: "en-US" },
   { key: "ja", value: "ja-JP" }, // 日语地区标识
+  { key: "fr", value: "fr-FR" }, // 法语地区标识
+  { key: "de", value: "de-DE" }, // 德语地区标识
+  { key: "es", value: "es-ES" }, // 西班牙语地区标识
+  { key: "ru", value: "ru-RU" }, // 俄语地区标识
   { key: "ko", value: "ko-KR" }, // 韩语地区标识
 ];
 function getLangKey(lang: string): string {
@@ -60,6 +80,10 @@ const BUNDLED_LANG: Record<string, Record<string, LocaleMessage>> = {
   zh: { core: coreZh.core, resume: resumeZh, "resume-editor": resumeEditorZh },
   en: { core: coreEn.core, resume: resumeEn, "resume-editor": resumeEditorEn },
   ja: { core: coreJa.core, resume: resumeJa, "resume-editor": resumeEditorJa }, // 日语内置语言包
+  fr: { core: coreFr.core, resume: resumeFr, "resume-editor": resumeEditorFr }, // 法语内置语言包
+  de: { core: coreDe.core, resume: resumeDe, "resume-editor": resumeEditorDe }, // 德语内置语言包
+  es: { core: coreEs.core, resume: resumeEs, "resume-editor": resumeEditorEs }, // 西班牙语内置语言包
+  ru: { core: coreRu.core, resume: resumeRu, "resume-editor": resumeEditorRu }, // 俄语内置语言包
   ko: { core: coreKo.core, resume: resumeKo, "resume-editor": resumeEditorKo }, // 韩语内置语言包
 };
 // 构建语言包映射：core 保持嵌套命名空间，其余语言包按扁平键合并后随实例内置
