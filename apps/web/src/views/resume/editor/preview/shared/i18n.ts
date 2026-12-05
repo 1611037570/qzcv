@@ -1,16 +1,16 @@
 // 预览区语言包：只服务预览文案，不依赖 vue-i18n
 export type PreviewLang = "zh" | "en" | "ja" | "ko" | "fr" | "de" | "es" | "ru";
 
-// 语言选项：切换入口直接使用本表，新增语言只需扩展这里与下方字典
+// 语言选项：顺序与界面语言下拉保持一致，新增语言只需扩展这里与下方字典
 export const previewLangList = [
   { name: "简体中文", value: "zh" },
   { name: "English", value: "en" },
   { name: "日本語", value: "ja" },
-  { name: "한국어", value: "ko" },
   { name: "Français", value: "fr" },
   { name: "Deutsch", value: "de" },
   { name: "Español", value: "es" },
   { name: "Русский", value: "ru" },
+  { name: "한국어", value: "ko" },
 ];
 
 // 按语言组织的模块标题字典
