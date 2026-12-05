@@ -1,0 +1,37 @@
+{
+  "core": {
+    "router": {
+      "resume": "Skiff Resume",
+      "resumeDesc": "Бесплатный онлайн-конструктор резюме без регистрации",
+      "resumeEditor": "Редактор Cloud Sail",
+      "resumeEditorDesc": "Ловите попутный ветер и выходите в открытое море",
+      "resumeAI": "Skiff AI",
+      "resumeAIDesc": "AI-помощник для вашего резюме",
+      "resumeStatistics": "Статистика откликов"
+    },
+    "load": "Единственный способ повернуть время вспять — использовать настоящее",
+    "theme": {
+      "system": "Как в системе",
+      "dark": "Тёмная тема",
+      "light": "Светлая тема",
+      "eyeCare": "Режим защиты зрения"
+    },
+    "donation": {
+      "supportProject": "Поддержать Skiff Resume",
+      "otherWays": "Другие способы поддержки",
+      "githubStars": "Поставить звезду на GitHub",
+      "recommendProject": "Рассказать друзьям",
+      "suggestion": "Предложить идею",
+      "thanks": "Спасибо за вашу поддержку!",
+      "donationImpact": "Если проект вам помог, вы можете купить автору кофе, чтобы Skiff Resume развивался дальше.",
+      "donationScanTip": "Отсканируйте QR-код, сумма — на ваше усмотрение",
+      "alipay": "Alipay",
+      "wechatPay": "WeChat"
+    },
+    "copyright": "Авторские права",
+    "allRightsReserved": "Все права защищены",
+    "selectPlaceholder": "Выберите",
+    "timePlaceholder": "Выберите дату",
+    "defaultTitle": "Заголовок"
+  }
+}
