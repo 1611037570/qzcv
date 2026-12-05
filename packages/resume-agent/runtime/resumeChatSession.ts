@@ -1,7 +1,7 @@
 import { createAgent, type ReactConfig } from "@snowflake/agent";
 import { getResumeAiModel } from "../request/client";
 import { getResumeAiMessage } from "../request/messages";
-import { ASSISTANT_WRITING_RULES_TEXT, DRAFT_REQUEST_RULE, OPTIONAL_FIELD_RULE } from "../writingRules";
+import { ASSISTANT_WRITING_RULES_TEXT, DRAFT_REQUEST_RULE, OPTIONAL_FIELD_RULE } from "@snowflake/skills/writing";
 import { createReadResumeDataTool } from "../tools/tool_read_resume_data";
 import { createSkillReferenceTool } from "../tools/skillLoader";
 import { resumeSkillRegistry } from "../skills/registry";

@@ -1,6 +1,6 @@
 import type { AgentFinalCheck, AgentIssue, ReactTool } from "@snowflake/agent";
 import { loadSkillResource } from "../types";
-import { DRAFT_REQUEST_RULE, OPTIONAL_FIELD_RULE } from "../writingRules";
+import { DRAFT_REQUEST_RULE, OPTIONAL_FIELD_RULE } from "@snowflake/skills/writing";
 import type {
   ResumeAgentCompletionPolicy,
   ResumeAgentRequiredEffect,

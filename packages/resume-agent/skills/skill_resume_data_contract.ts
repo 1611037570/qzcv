@@ -8,7 +8,8 @@ import type {
 import { RESUME_SCHEMA } from "@snowflake/resume-core/schema/resumeSchemaRegistry";
 import { resolveResumeSchemaForModules } from "@snowflake/resume-core";
 
-const DESCRIPTION =
+// 数据规范摘要由注册表与正文共用，避免两处描述不一致。
+export const RESUME_DATA_CONTRACT_DESCRIPTION =
   "本技能提供由当前简历表单结构自动生成的数据契约。当 AI 需要了解模块、字段、可添加字段、枚举值与时间或富文本格式时必须加载；不得臆造未声明字段。";
 
 const KIND_LABELS: Record<ResumeModuleKind, string> = {
@@ -174,6 +175,6 @@ export const resumeDataContract = (options?: ResumeDataContractOptions) => ({
   id: "resume_data_contract",
   role: "reference" as const, // 执行过程中按需读取的参考知识。
   name: "简历数据规范",
-  description: DESCRIPTION,
+  description: RESUME_DATA_CONTRACT_DESCRIPTION,
   instructions: buildInstructions(options),
 });

@@ -2,6 +2,8 @@
 import { computed, nextTick, onMounted, ref } from "vue";
 import { $t } from "@/locales";
 import AiNotice from "../aiNotice.vue";
+import ResumeSkillDownloadModal from "@/views/resume/components/skillDownloadModal.vue";
+import SkillPlatformLogos from "@/views/resume/components/skillPlatformLogos.vue";
 import DesensitizeMode from "./desensitizeMode.vue";
 import ModuleSelect from "./moduleSelect.vue";
 import ModelSelect from "./modelSelect.vue";
@@ -91,8 +93,20 @@ onMounted(() => {
 <template>
   <footer class="relative flex w-full flex-col items-center px-3 pt-3">
     <div class="relative z-10 w-full max-w-4xl">
-      <!-- 编辑器输入区只保留简历读取范围与脱敏设置。 -->
+      <!-- 输入区上方：左侧为技能包入口，右侧保留简历读取范围与脱敏设置。 -->
       <div class="mb-1 flex flex-wrap items-center justify-end gap-1">
+        <ResumeSkillDownloadModal class="mr-auto shrink-0">
+          <template #trigger="{ open }">
+            <button
+              type="button"
+              class="inline-flex h-6 cursor-pointer items-center gap-3 rounded-full border border-sf-b bg-sf-primary px-3 text-[11px] font-medium text-sf-text-2 transition-colors hover:border-sf-theme hover:text-sf-text"
+              @click="open"
+            >
+              <SkillPlatformLogos :size="3" />
+              {{ $t("resumeSkillKitEntry") }}
+            </button>
+          </template>
+        </ResumeSkillDownloadModal>
         <ModuleSelect />
         <DesensitizeMode />
       </div>

@@ -9,5 +9,3 @@ export * from "./privacy";
 export * from "./jobIntent";
 export { createResumeSnapshot } from "./snapshot";
 export type { ResumeSnapshot, ResumeSnapshotModule, ResumeSnapshotOptions, ResumeSnapshotSource } from "./snapshot";
-export { resumeIndustryKnowledge } from "./knowledge";
-export type { ResumeKnowledge, ResumeKnowledgeRegistration } from "./knowledge/types";

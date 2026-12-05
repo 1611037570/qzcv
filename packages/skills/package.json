@@ -1,0 +1,16 @@
+{
+  "name": "@snowflake/skills",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/buildSkillContent.mjs",
+    "check": "node scripts/checkSkillContent.mjs",
+    "package": "node scripts/packageSkill.mjs",
+    "sync:web": "node scripts/syncWebSkill.mjs"
+  },
+  "exports": {
+    ".": "./index.ts",
+    "./writing": "./src/writing/index.ts"
+  }
+}

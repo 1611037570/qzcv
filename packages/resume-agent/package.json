@@ -14,7 +14,8 @@
   "dependencies": {
     "@snowflake/ai": "workspace:*",
     "@snowflake/agent": "workspace:*",
-    "@snowflake/resume-core": "workspace:*"
+    "@snowflake/resume-core": "workspace:*",
+    "@snowflake/skills": "workspace:*"
   },
   "devDependencies": {
     "vitest": "^4.0.14"

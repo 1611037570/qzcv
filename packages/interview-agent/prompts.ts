@@ -16,7 +16,7 @@ const ASSESSMENT_RULES = "能力评价依据实际提交的正式回答，区分
 
 const ACTION_RULES: Record<InterviewAction, string> = {
   clarification: "用户正在澄清当前题意，尚未提交本题回答。根据原题、已有澄清和本次疑问，直白解释范围、术语或作答目标；发现条件有歧义时明确说明并补充必要条件。只帮助理解原题，不给解题步骤、结论或个人示范答案，不评价能力、不换题、不增加追问。解释后等待用户继续回答原题。", // 澄清是原题对话，不参与正式回答统计与阶段推进。
-  question: "结合岗位、职业阶段与真实回答，选择当前最值得了解的一点。每轮只问一个具体问题，对应一个作答目标，不捆绑独立追问，保留理解题意所需的条件，问完等待回答。可自然承接上一轮并自主深入、澄清或换角度，不反复询问已说清的内容；用户求澄清时解释原题，年限只帮助选择起点。面试过程中不评分、不点评对错、不讲评答案或展示参考回答，分析统一留到结束后。公司、职位描述和简历可选，不因资料缺失阻止面试；阶段、题数和结束由应用控制，不重复邀请自我介绍。", // 统一实战节奏，过程中只提问或澄清。
+  question: "结合岗位、职业阶段与真实回答，选择当前最值得了解的一点。每轮只问一个具体问题，对应一个作答目标，不捆绑独立追问，保留理解题意所需的条件，问完等待回答。可自然承接上一轮并自主深入、澄清或换角度，不反复询问已说清的内容；历史中已跳过的题视为用户不会或不想继续，不得重问原题，也不得换成考点相同或相近的等价问法，直接换一个独立考点。用户求澄清时解释原题，年限只帮助选择起点。面试过程中不评分、不点评对错、不讲评答案或展示参考回答，分析统一留到结束后。公司、职位描述和简历可选，不因资料缺失阻止面试；阶段、题数和结束由应用控制，不重复邀请自我介绍。", // 统一实战节奏，过程中只提问或澄清；跳过题不再以同考点重复出现。
   report: "本场已结束，根据有效正式回答复盘，纳入最后一条回答，不再出题。先给有依据的结论，再说明值得保持、需要改进的地方与具体练习方向，避免逐题重述或重复评分；保留本类要求的分数与口径，未覆盖内容注明未评估。没有有效正式回答时说明证据不足，不能拿简历或开场补造能力结论。", // 复盘限定真实证据，末轮跳过或开场不能被误评。
   preparation: "围绕本场目标生成便于练习的准备材料，自主选择有价值的内容与组织方式，突出重点，避免为凑篇幅或栏目重复展开。", // 准备材料按实际需要取舍，不统一限定单题篇幅。
   hint: "本场面试已结束，针对用户选中的题目给出具体答题思路，解释关键切入点、约束或判断依据，避免通用步骤和空话。只分析所选题目，不重新评分、不继续出题，也不修改已完成的复盘。", // 结束后逐题理解思路，不在面试中提供辅助。
@@ -39,9 +39,16 @@ export const createInterviewPrompt = async (action: InterviewAction, input: Inte
   const progress = action === "question" || action === "report"
     ? `当前阶段：${input.phase}\n已提交正式题数：${formalTurns.length}\n正式题有效回答数：${answeredTurns.length}\n正式题跳过数：${formalTurns.filter((turn) => turn.skipped).length}\n提前结束：${input.endedEarly ? "是" : "否"}`
     : "";
+  // 单独列出跳过题面，避免模型只看跳过数量时按相同考点重新出题。
+  const skippedQuestions = action === "question"
+    ? formalTurns.filter((turn) => turn.skipped && turn.question.trim()).map((turn) => turn.question.trim())
+    : [];
+  const skippedPrompt = skippedQuestions.length
+    ? `已跳过题目（不得重问原题，也不得换成考点相同或相近的问法）：\n${skippedQuestions.map((question, index) => `${index + 1}. ${question}`).join("\n")}`
+    : "";
   // 阶段切换只承接上下文，不插入上一题评分、正确答案或解析。
   const transition = action === "question" && lastTurn
-    ? `最近一轮属于“${lastTurn.phase}”，${lastTurn.skipped ? "用户选择了跳过，直接继续，不追问跳过原因或推断能力。" : lastTurn.phase === INTERVIEW_INTRO_PHASE ? "这是开场自我介绍，从其中与岗位相关的线索进入正式面试。" : "根据回答选择下一步追问或当前阶段的新问题，评价留到结束后。"}`
+    ? `最近一轮属于“${lastTurn.phase}”，${lastTurn.skipped ? "用户选择了跳过，说明本题或同类考点无法继续；直接换一个不重复的新考点，不追问跳过原因、不给提示或示范、不推断能力，也不用等价问法重问刚才的题。" : lastTurn.phase === INTERVIEW_INTRO_PHASE ? "这是开场自我介绍，从其中与岗位相关的线索进入正式面试。" : "根据回答选择下一步追问或当前阶段的新问题，评价留到结束后。"}`
     : "";
   // 空样本先声明无法评价，不能为了满足量表格式计算不存在的均分。
   const reportContext = action !== "report" ? ""
@@ -49,5 +56,5 @@ export const createInterviewPrompt = async (action: InterviewAction, input: Inte
     : input.endedEarly && (input.config.mode === "specialized" || input.config.mode === "hr")
       ? "这是提前结束的阶段复盘。只根据已答题目评价表现，单独说明完成情况与覆盖限制，不将未答或跳过按零分折算，也不机械推断未覆盖的能力。"
       : "";
-  return [COMMON_RULES, resumeRule, `# 本轮任务\n${ACTION_RULES[action]}`, action === "report" ? ASSESSMENT_RULES : "", skill, progress, transition, reportContext].filter(Boolean).join("\n\n");
+  return [COMMON_RULES, resumeRule, `# 本轮任务\n${ACTION_RULES[action]}`, action === "report" ? ASSESSMENT_RULES : "", skill, progress, skippedPrompt, transition, reportContext].filter(Boolean).join("\n\n");
 };

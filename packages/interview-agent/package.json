@@ -4,5 +4,5 @@
   "private": true,
   "type": "module",
   "exports": { ".": "./index.ts", "./host": "./host.ts" },
-  "dependencies": { "@snowflake/agent": "workspace:*", "@snowflake/ai": "workspace:*", "@snowflake/resume-core": "workspace:*" }
+  "dependencies": { "@snowflake/agent": "workspace:*", "@snowflake/ai": "workspace:*", "@snowflake/resume-core": "workspace:*", "@snowflake/skills": "workspace:*" }
 }

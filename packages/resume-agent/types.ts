@@ -57,5 +57,5 @@ export const loadSkillResource = async (resource: SkillResource): Promise<Skill>
   return skill;
 };
 
-// 共用正文能力支持生成、续写、专业改写、凝练与扩写。
-export type ContentAiAction = "generate" | "continue" | "polish" | "simplify" | "expand";
+// 共用正文能力支持生成、续写、专业改写、凝练与扩写；取值与写作规则同源。
+export type { ContentAiAction } from "@snowflake/skills/writing";

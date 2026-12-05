@@ -68,6 +68,7 @@
 | `packages/resume-core` | 公共简历字段、格式、媒体、脱敏与快照处理 |
 | `packages/resume-agent` | 简历生成、导入、优化、评分、翻译与写入工具 |
 | `packages/interview-agent` | 面试准备、模拟、评价与复盘能力 |
+| `packages/skills` | 简历与求职技能库，Markdown 技能包即上传产物，项目侧生成后引用 |
 | `packages/agent` | 通用智能体组装与运行能力 |
 | `packages/ai` | 模型请求、流式响应解析与服务商适配 |
 | `deploy` | 部署配置 |

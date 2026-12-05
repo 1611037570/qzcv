@@ -14,12 +14,14 @@ export const ICON_LIST: Record<string, IconItem> = {
   "ph:microphone-stage-duotone": { icon: "ph:microphone-stage-duotone" /* 专项模拟图标标识。 */, name: "专项面试" /* 图标中文用途。 */ },
   "ph:crosshair-duotone": { icon: "ph:crosshair-duotone" /* 岗位押题图标标识。 */, name: "岗位押题" /* 图标中文用途。 */ },
   "ph:exam-duotone": { icon: "ph:exam-duotone" /* 行测图标标识。 */, name: "行测面试" /* 图标中文用途。 */ },
+  "local:workbuddy": { icon: "local:workbuddy" /* 本地加载的 WorkBuddy 品牌标识。 */, name: "WorkBuddy" /* 图标中文用途。 */ },
   "simple-icons:openai": { icon: "simple-icons:openai", name: "OpenAI" }, // 随明暗主题适配的模型服务商品牌图标。
   "logos:deepseek-icon": { icon: "logos:deepseek-icon", name: "DeepSeek" }, // 模型服务商品牌图标。
   "logos:google-gemini-icon": { icon: "logos:google-gemini-icon", name: "Gemini" }, // Gemini 品牌图标。
   "logos:claude-icon": { icon: "logos:claude-icon", name: "Claude" }, // Claude 品牌图标。
   "logos:qwen-icon": { icon: "logos:qwen-icon", name: "千问" }, // 千问品牌图标。
   "local:doubao": { icon: "local:doubao", name: "豆包" }, // 本地加载的豆包彩色品牌图标。
+  "local:codex": { icon: "local:codex", name: "Codex" }, // 本地加载的 Codex 彩色品牌图标。
   "local:volcengine": { icon: "local:volcengine", name: "火山引擎" }, // 本地加载的火山方舟服务商品牌图标。
   "qlementine-icons:light-bulb-on-16": {
     icon: "qlementine-icons:light-bulb-on-16", // 彩色预览状态图标。

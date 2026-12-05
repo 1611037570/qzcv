@@ -23,6 +23,7 @@
 | `editor/` | 表单编辑、预览、排版、导出与编辑器工具 |
 | `editor/components/header/learningCenter/` | 学习中心入口、分类与教程展示 |
 | `assistant/` | AI 助手的入口、流程、会话与改动展示，详见 [助手说明](assistant/README.md) |
+| `components/skillDownloadModal.vue` | AI 技能包下载与简历 Markdown 导出弹窗，首页与编辑器 AI 内容区共用；技能包可导入 WorkBuddy、豆包与 Codex，触发入口由调用方通过 `trigger` 插槽自定义，压缩包随前端构建打包 |
 | `interview/` | 独立面试训练、准备、复盘与记录，详见 [面试说明](interview/README.md) |
 | `aiUsage/` | 个人模型和 Token 用量，详见 [使用情况说明](aiUsage/README.md)；首页服务次数为固定展示值，后端独立累计实际次数 |
 | `template/data/` | 模板列表、范本数据与对应文案 |

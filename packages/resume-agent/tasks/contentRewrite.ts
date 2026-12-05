@@ -1,5 +1,5 @@
 import type { ResumeAiMessage, ResumeAiTask } from "../request/types";
-import { CANDIDATE_COMPLETION_RULE, RESUME_WRITING_DISCIPLINE, getWritingRule } from "../writingRules";
+import { CANDIDATE_COMPLETION_RULE, RESUME_WRITING_DISCIPLINE, getWritingRule } from "@snowflake/skills/writing";
 import { findResumeModuleSchema } from "@snowflake/resume-core/schema/resumeSchemaRegistry";
 import type { ContentAiAction } from "../types";
 

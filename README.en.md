@@ -68,6 +68,7 @@ The project was initially built in the [old repository old-qzcv](https://github.
 | `packages/resume-core` | Shared resume fields, formats, media, redaction, and snapshot handling |
 | `packages/resume-agent` | Resume generation, import, optimization, scoring, translation, and editing tools |
 | `packages/interview-agent` | Interview preparation, simulation, evaluation, and review |
+| `packages/skills` | Resume and job-search skill library; the Markdown skill package is the uploadable artifact and the project builds from it |
 | `packages/agent` | Shared agent assembly and runtime capabilities |
 | `packages/ai` | Model requests, streaming response parsing, and provider adapters |
 | `deploy` | Deployment configuration |

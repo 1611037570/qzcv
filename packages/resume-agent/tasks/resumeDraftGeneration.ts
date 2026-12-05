@@ -3,8 +3,8 @@ import { getCompletedAgentAnswer } from "@snowflake/agent";
 import { getResumeAiMessage } from "../request/messages";
 import { createResumeAgentSession } from "../runtime/resumeAgentSession";
 import type { ResumeAgentTool } from "../runtime/types";
+import { loadResumeSkill } from "../skills/registry";
 import { resumeDataContract } from "../skills/skill_resume_data_contract";
-import { resumeWriting } from "../skills/skill_resume_writing";
 import { createSkillReferenceTool } from "../tools/skillLoader";
 import { isResumeMediaField } from "@snowflake/resume-core/schema/resumeMedia";
 import { getResumeModuleSchema, resolveResumeModuleSchema } from "@snowflake/resume-core/schema/resumeSchema";
@@ -220,7 +220,8 @@ export const runResumeDraftGeneration = async (
 ): Promise<Record<string, unknown>> => {
   // 通用草稿仅要求明确本轮需求与目标模块，具体采集项由入口决定。
   if (!input.brief.trim() || !input.facts.trim() || !input.requiredModules.length) throw new Error("请提供草稿要求、资料和目标模块");
-  const writingSkill = resumeWriting();
+  // 草稿生成固定使用简历编写能力，正文来自通用技能库。
+  const writingSkill = await loadResumeSkill("resume_writing");
   let submittedResume: Record<string, unknown> | null = null;
   const businessTools: ReactTool[] = [
     createSkillReferenceTool([resumeDataContract()]),

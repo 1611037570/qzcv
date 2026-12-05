@@ -1,6 +1,6 @@
 import { createAgent, createReferenceTool, getCompletedAgentAnswer } from "@snowflake/agent";
 import type { ReactTool } from "@snowflake/agent";
-import { resumeIndustryKnowledge } from "@snowflake/resume-core";
+import { resumeIndustryKnowledge } from "@snowflake/skills";
 import { getInterviewModel } from "./model";
 import { getInterviewLocalReply } from "./flow";
 import { createInterviewPrompt } from "./prompts";
