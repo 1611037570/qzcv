@@ -6,17 +6,13 @@ description: 端到端的简历与求职材料处理：撰写与改写简历、�
 description_zh: 覆盖简历编写、诊断优化、岗位匹配、六维评估、翻译、求职信、打招呼语、职业规划与经历梳理，规则抽离为单一出处，内置 10 个垂直行业知识库与通用兜底，输出结构化结论和可直接使用的简历正文。
 description_en: "End-to-end resume and job-application support: write and rewrite resumes, match a job description with ATS keywords, score across six dimensions, translate, draft cover letters and outreach messages, plan careers, and summarize experience, with 10 industry playbooks plus a general fallback and structured outputs."
 examples_zh:
-  - "按这份 JD 改写我的后端简历，突出高并发和稳定性项目"
-  - "给这份简历做六维体检，指出最该先改的三处并给出改写示例"
-  - "把简历翻译成英文，保持结构、日期和专有名词不变"
-  - "我在银行做对公客户经理五年，帮我看下一步职业方向"
-  - "给这个岗位写一封中文求职信，附在简历前面"
+  - "帮我从零写一份后端开发简历"
+  - "帮我找出问题并改一版"
+  - "按这份 JD 改写我的后端简历"
 examples_en:
-  - "Rewrite my backend resume for this JD and highlight high-concurrency and reliability work"
-  - "Run a six-dimension review and show the three fixes I should make first"
-  - "Translate my resume into English and keep structure, dates, and proper nouns"
-  - "I have five years as a corporate relationship manager at a bank - what should my next move be"
-  - "Write a cover letter for this role to go with my resume"
+  - "Write me a backend engineer resume from scratch"
+  - "Find the problems and rewrite it"
+  - "Rewrite my backend resume for this JD"
 version: 2.0.1
 author: "Snowflake"
 ---
@@ -75,19 +71,19 @@ author: "Snowflake"
 
 | 行业 | 参考文件 | 覆盖岗位 |
 | --- | --- | --- |
-| 电商/零售/快消 | @references/industries/ecommerce.md | 电商运营、品牌市场、门店、快消、供应链 |
-| 教育/培训 | @references/industries/education.md | 教师、教研、课程设计、留学顾问、教务 |
-| 金融/财会 | @references/industries/finance.md | 银行、证券、基金、保险、财会审计 |
-| 通用兜底 | @references/industries/general.md | 行业未匹配时先读这份 |
-| 公务员/国企/事业单位 | @references/industries/government.md | 行政、文秘、党群、综合管理、政策研究 |
-| 医疗/大健康 | @references/industries/healthcare.md | 临床、医药研发、器械、医院管理、健康管理 |
-| 互联网/科技 | @references/industries/internet.md | 研发、算法、数据、产品、测试、运维 |
-| 法律/法务 | @references/industries/legal.md | 律师、公司法务、合规、知识产权、仲裁 |
-| 制造/工业/供应链 | @references/industries/manufacturing.md | 生产、质量、供应链、采购、硬件、新能源 |
-| 媒体/广告/公关/文娱 | @references/industries/media.md | 投放、内容创意、公关、媒介、短视频、影视游戏 |
-| 地产/建筑/工程 | @references/industries/realestate.md | 开发、设计、施工、造价、工程咨询 |
+| 电商/零售/快消 | @references/industry-ecommerce.md | 电商运营、品牌市场、门店、快消、供应链 |
+| 教育/培训 | @references/industry-education.md | 教师、教研、课程设计、留学顾问、教务 |
+| 金融/财会 | @references/industry-finance.md | 银行、证券、基金、保险、财会审计 |
+| 通用兜底 | @references/industry-general.md | 行业未匹配时先读这份 |
+| 公务员/国企/事业单位 | @references/industry-government.md | 行政、文秘、党群、综合管理、政策研究 |
+| 医疗/大健康 | @references/industry-healthcare.md | 临床、医药研发、器械、医院管理、健康管理 |
+| 互联网/科技 | @references/industry-internet.md | 研发、算法、数据、产品、测试、运维 |
+| 法律/法务 | @references/industry-legal.md | 律师、公司法务、合规、知识产权、仲裁 |
+| 制造/工业/供应链 | @references/industry-manufacturing.md | 生产、质量、供应链、采购、硬件、新能源 |
+| 媒体/广告/公关/文娱 | @references/industry-media.md | 投放、内容创意、公关、媒介、短视频、影视游戏 |
+| 地产/建筑/工程 | @references/industry-realestate.md | 开发、设计、施工、造价、工程咨询 |
 
-行业判断不了时读 general.md：它给出通用岗位族框架、关键词识别法与量化维度，不会误导成某个具体行业的规则。
+行业判断不了时读 industry-general.md：它给出通用岗位族框架、关键词识别法与量化维度，不会误导成某个具体行业的规则。
 
 ## 三、工作流程
 
