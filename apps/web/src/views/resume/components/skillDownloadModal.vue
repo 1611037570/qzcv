@@ -29,38 +29,6 @@ const handleExportResume = () => {
   exportMarkdown();
 };
 
-// 通用导入方式：下载后按目标工具的项目或技能导入流程添加。
-const steps = [
-  {
-    label: "resumeSkillKitStepUpload", // 第一步文案键。
-    icon: "material-symbols:download", // 下载步骤图标标识。
-  },
-  {
-    label: "resumeSkillKitStepInstall", // 第二步文案键。
-    icon: "fa6-solid:file-import", // 导入步骤图标标识。
-  },
-  {
-    label: "resumeSkillKitStepUse", // 第三步文案键。
-    icon: "ph:chat-teardrop-dots-duotone", // 使用步骤图标标识。
-  },
-];
-
-// 技能包支持的工具，图标与名称一一对应。
-const platforms = [
-  {
-    icon: "local:workbuddy", // WorkBuddy 平台图标标识。
-    label: "resumeSkillKitPlatformWorkbuddy", // WorkBuddy 平台名称文案键。
-  },
-  {
-    icon: "local:doubao", // 豆包平台图标标识。
-    label: "resumeSkillKitPlatformDoubao", // 豆包平台名称文案键。
-  },
-  {
-    icon: "local:codex", // Codex 平台图标标识。
-    label: "resumeSkillKitPlatformCodex", // Codex 平台名称文案键。
-  },
-];
-
 // 能力与行业只做概览，详细方法在技能包内按需读取。
 const capabilities = [
   "resumeSkillKitCapWriting",
@@ -110,74 +78,42 @@ const capabilities = [
             </div>
           </section>
 
-          <!-- 概览区：平台 logo 与说明同放一张卡，先看清能用在哪些工具 -->
+          <!-- 平台介绍：先单独说明 WorkBuddy 安装路径，再介绍豆包与 Codex -->
           <section class="flex flex-col gap-3 rounded-3xl border border-sf-b bg-sf-theme-3 p-3">
             <div class="flex items-start gap-3">
-              <SkillPlatformLogos :size="5" />
-              <p class="min-w-0 flex-1 text-sm leading-6 text-sf-text-2">{{ $t("resumeSkillKitIntro") }}</p>
+              <SfIcon icon="local:workbuddy" size="6" class="shrink-0" />
+              <div class="flex min-w-0 flex-1 flex-col gap-1">
+                <h3 class="text-sm font-semibold text-sf-text">{{ $t("resumeSkillKitPlatformWorkbuddy") }}</h3>
+                <p class="text-xs leading-5 text-sf-text-2">{{ $t("resumeSkillKitIntro") }}</p>
+              </div>
             </div>
             <div class="flex flex-wrap items-center gap-3 border-t border-sf-b pt-3">
-              <h3 class="text-sm font-semibold text-sf-text">{{ $t("resumeSkillKitPlatformsTitle") }}</h3>
-              <span
-                v-for="platform in platforms"
-                :key="platform.icon"
-                class="inline-flex h-6 items-center gap-3 rounded-full border border-sf-b bg-sf-primary px-3 text-[11px] text-sf-text-2"
+              <div class="flex items-center gap-3">
+                <SfIcon icon="local:doubao" size="4" class="shrink-0" />
+                <SfIcon icon="local:codex" size="4" class="shrink-0" />
+              </div>
+              <div class="flex min-w-0 flex-1 flex-col gap-1">
+                <h3 class="text-sm font-semibold text-sf-text">{{ $t("resumeSkillKitPlatformsTitle") }}</h3>
+                <p class="text-xs leading-5 text-sf-text-2">{{ $t("resumeSkillKitOtherPlatformsIntro") }}</p>
+              </div>
+              <a
+                :href="skillZipUrl"
+                download="resume-copilot.zip"
+                class="inline-flex h-6 shrink-0 cursor-pointer items-center gap-3 rounded-full border border-sf-b bg-sf-primary px-3 text-[11px] font-medium text-sf-theme transition-colors hover:bg-sf-theme-3"
               >
-                <SfIcon :icon="platform.icon" size="3" class="shrink-0" />
-                {{ $t(platform.label) }}
-              </span>
+                <SfIcon icon="material-symbols:download" size="3" class="shrink-0" />
+                {{ $t("resumeSkillKitDownloadSkill") }}
+              </a>
             </div>
           </section>
 
-          <!-- 使用步骤：三列并列，编号与图标分列两端，减少阅读负担 -->
-          <section class="flex flex-col gap-3">
-            <div class="flex items-center gap-3">
-              <span class="h-3 w-3 rounded-full bg-sf-theme"></span>
-              <h3 class="text-sm font-semibold text-sf-text">{{ $t("resumeSkillKitStepsTitle") }}</h3>
-            </div>
-            <ol class="grid gap-3 sm:grid-cols-3">
-              <li
-                v-for="(step, index) in steps"
-                :key="step.label"
-                class="flex flex-col gap-3 rounded-2xl border border-sf-b bg-sf-primary p-3"
-              >
-                <div class="flex items-center justify-between">
-                  <span
-                    class="flex h-6 w-6 items-center justify-center rounded-full bg-sf-theme-3 text-[11px] font-semibold text-sf-theme"
-                  >
-                    {{ index + 1 }}
-                  </span>
-                  <SfIcon :icon="step.icon" size="4" class="text-sf-theme" />
-                </div>
-                <p class="text-xs leading-5 text-sf-text-2">{{ $t(step.label) }}</p>
-              </li>
-            </ol>
-          </section>
-
-          <!-- 底部操作：主次入口都带图标与说明，保持在同一视觉层级 -->
+          <!-- 开始使用：导出入口与使用提示采用同款卡片 -->
           <section class="flex flex-col gap-3">
             <div class="flex items-center gap-3">
               <span class="h-3 w-3 rounded-full bg-sf-theme"></span>
               <h3 class="text-sm font-semibold text-sf-text">{{ $t("resumeSkillKitActionTitle") }}</h3>
             </div>
             <div class="flex flex-col gap-3">
-              <!-- 技能包：随前端构建打包的 zip，下载后按目标工具导入 -->
-              <a
-                :href="skillZipUrl"
-                download="resume-copilot.zip"
-                class="group flex items-center gap-3 rounded-3xl border border-sf-theme bg-sf-primary px-3 py-3 text-sf-text transition-colors duration-300 hover:bg-sf-theme-3"
-              >
-                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sf-theme text-sf-theme-text">
-                  <SfIcon icon="ph:brain-duotone" size="6" />
-                </span>
-                <span class="flex min-w-0 flex-1 flex-col gap-1">
-                  <span class="text-sm font-semibold">{{ $t("resumeSkillKitDownloadSkill") }}</span>
-                  <span class="text-[11px] leading-4 text-sf-text-2">{{ $t("resumeSkillKitDownloadSkillDesc") }}</span>
-                </span>
-                <span class="rounded-full bg-sf-theme-3 px-3 py-3 text-[11px] font-semibold text-sf-theme">ZIP</span>
-                <SfIcon icon="material-symbols:download" size="4" class="shrink-0 text-sf-theme" />
-              </a>
-
               <!-- 简历 Markdown：把当前简历转成 Markdown，方便直接交给 AI 继续改 -->
               <button
                 type="button"
@@ -207,6 +143,14 @@ const capabilities = [
                   :class="hasResume ? 'text-sf-theme' : 'text-sf-text-disabled'"
                 />
               </button>
+
+              <!-- 使用提示：与导出入口同款卡片样式 -->
+              <div class="flex items-center gap-3 rounded-3xl border border-sf-b bg-sf-primary px-3 py-3">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sf-theme-3 text-sf-theme">
+                  <SfIcon icon="ph:chat-teardrop-dots-duotone" size="6" />
+                </span>
+                <p class="min-w-0 flex-1 text-xs leading-5 text-sf-text-2">{{ $t("resumeSkillKitStepUse") }}</p>
+              </div>
             </div>
           </section>
         </div>
