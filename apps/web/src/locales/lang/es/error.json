@@ -1,0 +1,5 @@
+{
+  "loadFailed": "Error al cargar. Inténtalo de nuevo más tarde",
+  "autoRedirect": "Redirección automática en {count} s",
+  "redirectNow": "Redirigir ahora"
+}
