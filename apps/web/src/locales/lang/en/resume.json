@@ -1383,7 +1383,6 @@
   "resumeSkillKitPlatformWorkbuddy": "WorkBuddy",
   "resumeSkillKitPlatformDoubao": "Doubao",
   "resumeSkillKitPlatformCodex": "Codex",
-  "resumeSkillKitEditorHint": "The in-app AI runs the same skill; import it into WorkBuddy, Doubao, or Codex for any chat",
   "resumeSkillKitDownloadSkill": "Download skill package",
   "resumeSkillKitDownloadSkillDesc": "ZIP archive to import into your preferred tool. Includes the skill definition, 20 method references, and 9 templates.",
   "resumeSkillKitExportResume": "Export resume as Markdown",

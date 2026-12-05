@@ -1,9 +1,12 @@
 <script setup>
+import { $t } from "@/locales";
 import Title from "./title.vue";
 import FeedbackAction from "./feedbackAction.vue";
 import CloudSync from "./cloudSync/index.vue";
 import ExportResume from "./exportResume/index.vue";
 import ProjectTitle from "../../../components/projectTitle.vue";
+import ResumeSkillDownloadModal from "../../../components/skillDownloadModal.vue";
+import SkillPlatformLogos from "../../../components/skillPlatformLogos.vue";
 </script>
 
 <template>
@@ -19,6 +22,20 @@ import ProjectTitle from "../../../components/projectTitle.vue";
     </div>
 
     <div class="flex shrink-0 items-center gap-3">
+      <!-- 技能包入口从编辑器 AI 区移到顶部导航，与其他顶栏工具保持同款胶囊 -->
+      <ResumeSkillDownloadModal>
+        <template #trigger="{ open }">
+          <button
+            type="button"
+            class="flex h-9 cursor-pointer items-center gap-1 rounded-3xl border border-sf-b bg-sf-page p-1 px-2 text-sm transition-colors hover:bg-sf-theme hover:text-white"
+            :aria-label="$t('resumeSkillKitEntry')"
+            @click="open"
+          >
+            <SkillPlatformLogos :size="3" />
+            <span class="hidden lg:inline">{{ $t("resumeSkillKitEntry") }}</span>
+          </button>
+        </template>
+      </ResumeSkillDownloadModal>
       <FeedbackAction />
       <CloudSync />
       <ExportResume />

@@ -1382,7 +1382,6 @@
   "resumeSkillKitPlatformWorkbuddy": "WorkBuddy",
   "resumeSkillKitPlatformDoubao": "豆包",
   "resumeSkillKitPlatformCodex": "Codex",
-  "resumeSkillKitEditorHint": "站内 AI 用的是同一套技能，也能导入 WorkBuddy、豆包和 Codex 使用",
   "resumeSkillKitDownloadSkill": "下载技能包",
   "resumeSkillKitDownloadSkillDesc": "ZIP 压缩包，按目标工具导入；包含技能定义、20 份方法参考与 9 份模板。",
   "resumeSkillKitExportResume": "导出简历 Markdown",

@@ -11,8 +11,6 @@ import { loadResumeExamples } from "@/views/resume/template/data/resumeExamples"
 import { useFormContext } from "@/components/business/dynamicForm/api";
 import { useResumeContentAi } from "./useResumeContentAi";
 import { CONTENT_AI_GROUPS, CONTENT_AI_LABELS } from "./contentAiActions";
-import ResumeSkillDownloadModal from "@/views/resume/components/skillDownloadModal.vue";
-import SkillPlatformLogos from "@/views/resume/components/skillPlatformLogos.vue";
 import { $t } from "@/locales";
 
 defineOptions({ name: "ResumeContentEditor" });
@@ -192,26 +190,6 @@ const appendExample = (example) => {
               <SfIcon :icon="item.icon" size="3" class="text-sf-theme" />
               {{ $t(CONTENT_AI_LABELS[item.action]) }}
             </button>
-          </div>
-
-          <!-- 站内 AI 与技能包同源：在 AI 区域底部说明可导入多个 AI 工具，入口复用下载弹窗 -->
-          <div
-            class="flex flex-wrap items-center gap-3 border-t border-sf-b px-3 py-3 text-[11px] text-sf-text-3"
-          >
-            <SkillPlatformLogos :size="3" />
-            <span class="min-w-0 flex-1">{{ $t("resumeSkillKitEditorHint") }}</span>
-            <ResumeSkillDownloadModal class="shrink-0">
-              <template #trigger="{ open }">
-                <button
-                  type="button"
-                  class="inline-flex cursor-pointer items-center gap-3 font-medium text-sf-theme hover:underline"
-                  @click="open"
-                >
-                  {{ $t("resumeSkillKitDownloadSkill") }}
-                  <SfIcon icon="mingcute:arrow-right-line" size="3" />
-                </button>
-              </template>
-            </ResumeSkillDownloadModal>
           </div>
 
           <!-- 结果直接展开在工具区底部，由面板自身承担分隔线 -->

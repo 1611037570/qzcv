@@ -124,6 +124,8 @@ watch(
     activeTab.value = resumes.value.length ? "publish" : "fetch";
     resetState();
   },
+  // 弹窗由 v-if 创建，挂载时 modelValue 已经是 true，必须立即初始化体积
+  { immediate: true },
 );
 
 // 换目标时旧码对应的已是另一份简历，直接清掉
