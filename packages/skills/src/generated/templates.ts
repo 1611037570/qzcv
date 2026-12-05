@@ -12,6 +12,14 @@ export const skillTemplates: SkillTemplate[] = [
     load: async () => (await import("./templateBodies/job_match_report")).default,
   },
   {
+    id: "diagnostic_report",
+    skill: "resume-copilot",
+    name: "简历诊断报告",
+    description: "只找问题、不打分时套用。含结论、P0/P1/P2 问题清单、改写示范与下一步，附示例填法，按影响排序而不是逐句润色。",
+    file: "templates/diagnostic-report.md",
+    load: async () => (await import("./templateBodies/diagnostic_report")).default,
+  },
+  {
     id: "evaluation_report",
     skill: "resume-copilot",
     name: "简历评估报告",

@@ -99,7 +99,7 @@ export const resumeSkillCatalog: SkillCatalogEntry[] = [
     skill: "resume-copilot",
     name: "电商/零售/快消行业知识库",
     description: "电商、零售与快消行业简历知识库：岗位族、JD 关键词、量化维度与表达要点。处理电商运营、品牌市场、零售门店、快消营销、供应链等岗位的简历优化、编写或 JD 匹配时读取。",
-    file: "references/industries/ecommerce.md",
+    file: "references/industry-ecommerce.md",
     load: async () => (await import("./bodies/industry_ecommerce")).default,
   },
   {
@@ -108,7 +108,7 @@ export const resumeSkillCatalog: SkillCatalogEntry[] = [
     skill: "resume-copilot",
     name: "教育/培训行业知识库",
     description: "教育与培训行业简历知识库：岗位族、JD 关键词、量化维度与表达要点。处理教师、教研、课程设计、留学顾问、职业培训、教务管理等岗位的简历优化、编写或 JD 匹配时读取。",
-    file: "references/industries/education.md",
+    file: "references/industry-education.md",
     load: async () => (await import("./bodies/industry_education")).default,
   },
   {
@@ -117,7 +117,7 @@ export const resumeSkillCatalog: SkillCatalogEntry[] = [
     skill: "resume-copilot",
     name: "金融/财会行业知识库",
     description: "金融与财会行业简历知识库：岗位族、JD 关键词、量化维度与表达要点。处理银行、证券、基金、保险、财会审计等金融财会岗位的简历优化、编写或 JD 匹配时读取。",
-    file: "references/industries/finance.md",
+    file: "references/industry-finance.md",
     load: async () => (await import("./bodies/industry_finance")).default,
   },
   {
@@ -126,7 +126,7 @@ export const resumeSkillCatalog: SkillCatalogEntry[] = [
     skill: "resume-copilot",
     name: "通用行业知识库",
     description: "通用简历知识库：跨行业岗位族框架、通用量化维度与 JD 关键词识别法。当目标行业未匹配到专门行业知识库时读取，作为兜底。",
-    file: "references/industries/general.md",
+    file: "references/industry-general.md",
     load: async () => (await import("./bodies/industry_general")).default,
   },
   {
@@ -135,7 +135,7 @@ export const resumeSkillCatalog: SkillCatalogEntry[] = [
     skill: "resume-copilot",
     name: "公务员/国企/事业单位行业知识库",
     description: "公务员、国企与事业单位简历知识库：岗位族、JD 关键词、量化维度与表达要点。处理行政、文秘、党群、综合管理、政策研究等机关与事业单位岗位的简历优化、编写或 JD 匹配时读取。",
-    file: "references/industries/government.md",
+    file: "references/industry-government.md",
     load: async () => (await import("./bodies/industry_government")).default,
   },
   {
@@ -144,7 +144,7 @@ export const resumeSkillCatalog: SkillCatalogEntry[] = [
     skill: "resume-copilot",
     name: "医疗/大健康行业知识库",
     description: "医疗与大健康行业简历知识库：岗位族、JD 关键词、量化维度与表达要点。处理临床医疗、医药研发、医疗器械、医院管理、健康管理等岗位的简历优化、编写或 JD 匹配时读取。",
-    file: "references/industries/healthcare.md",
+    file: "references/industry-healthcare.md",
     load: async () => (await import("./bodies/industry_healthcare")).default,
   },
   {
@@ -153,7 +153,7 @@ export const resumeSkillCatalog: SkillCatalogEntry[] = [
     skill: "resume-copilot",
     name: "互联网/科技行业知识库",
     description: "互联网与科技行业简历知识库：岗位族、JD 关键词、量化维度与表达要点。处理研发、算法、数据、产品、测试、运维等互联网科技岗位的简历优化、编写或 JD 匹配时读取。",
-    file: "references/industries/internet.md",
+    file: "references/industry-internet.md",
     load: async () => (await import("./bodies/industry_internet")).default,
   },
   {
@@ -162,7 +162,7 @@ export const resumeSkillCatalog: SkillCatalogEntry[] = [
     skill: "resume-copilot",
     name: "法律/法务行业知识库",
     description: "法律与法务行业简历知识库：岗位族、JD 关键词、量化维度与表达要点。处理律师、公司法务、合规、知识产权、仲裁等岗位的简历优化、编写或 JD 匹配时读取。",
-    file: "references/industries/legal.md",
+    file: "references/industry-legal.md",
     load: async () => (await import("./bodies/industry_legal")).default,
   },
   {
@@ -171,7 +171,7 @@ export const resumeSkillCatalog: SkillCatalogEntry[] = [
     skill: "resume-copilot",
     name: "制造/工业/供应链行业知识库",
     description: "制造、工业与供应链行业简历知识库：岗位族、JD 关键词、量化维度与表达要点。处理生产制造、质量管理、供应链、采购、硬件研发、新能源等岗位的简历优化、编写或 JD 匹配时读取。",
-    file: "references/industries/manufacturing.md",
+    file: "references/industry-manufacturing.md",
     load: async () => (await import("./bodies/industry_manufacturing")).default,
   },
   {
@@ -180,7 +180,7 @@ export const resumeSkillCatalog: SkillCatalogEntry[] = [
     skill: "resume-copilot",
     name: "媒体/广告/公关/文娱行业知识库",
     description: "媒体、广告、公关与文娱行业简历知识库：岗位族、JD 关键词、量化维度与表达要点。处理广告投放、内容创意、公关传播、媒介、短视频、影视游戏等岗位的简历优化、编写或 JD 匹配时读取。",
-    file: "references/industries/media.md",
+    file: "references/industry-media.md",
     load: async () => (await import("./bodies/industry_media")).default,
   },
   {
@@ -188,8 +188,8 @@ export const resumeSkillCatalog: SkillCatalogEntry[] = [
     kind: "reference",
     skill: "resume-copilot",
     name: "地产/建筑/工程行业知识库",
-    description: "地产、建筑与工程行业简历知识库：岗位族、JD 关键词、量化维度与表达要点。处理地产开发、建筑设计、施工管理、工程造价、监理咨询等岗位的简历优化、编写或 JD 匹配时读取。",
-    file: "references/industries/realestate.md",
+    description: "地产、建筑与工程行业简历知识库：岗位族、JD 关键词、量化维度与表达要点。处理地产开发、建筑设计、施工管理、工程造价、工程咨询等岗位的简历优化、编写或 JD 匹配时读取。",
+    file: "references/industry-realestate.md",
     load: async () => (await import("./bodies/industry_realestate")).default,
   },
 ];
