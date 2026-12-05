@@ -21,7 +21,7 @@ packages/skills/
 │   │   ├── cover-letter.md
 │   │   ├── career-planning.md
 │   │   ├── life-summary.md
-│   │   └── industries/          # 10 份垂直行业知识 + 1 份通用兜底
+│   │   └── industry-*.md        # 10 份垂直行业知识 + 1 份通用兜底，统一前缀平铺
 │   └── templates/               # 可复用输出模板
 │       ├── resume-outline.md
 │       ├── evaluation-report.md
@@ -50,6 +50,7 @@ packages/skills/
 ## 内容约定
 
 - 技能内容只写在技能包的 Markdown 里，改正文改这里，项目与上传包同时生效。
+- 技能包最多两级目录（`references/`、`templates/`），不得再嵌套子目录；同类多文件用统一文件名前缀分组，行业库统一为 `industry-<行业>.md`，与文件夹归组等效，上传时不会触发目录层级校验。
 - `SKILL.md` frontmatter 字段：`name`、`display_name`、`display_name_en`、`description`、`description_zh`、`description_en`、`examples_zh`、`examples_en`、`version`、`author`，可选 `allowed-tools`。
 - `SKILL.md` 的参考文件索引顺序就是项目里的提示词注入顺序；新增参考文件必须写进索引，否则生成会直接报错。
 - 每份参考文件 frontmatter 声明 `id`（项目稳定标识）、`kind`（`task` 参与任务规划，`reference` 只作参考资料）、`name`、`description`，正文写具体方法。
@@ -64,9 +65,11 @@ packages/skills/
 | 校验项 | 规则 | 触发报错 |
 | --- | --- | --- |
 | SKILL.md frontmatter | 必须有 `name`、`description`、`version` | `缺少 <字段>：<技能> / SKILL.md` |
+| 示例条数 | `examples_zh`、`examples_en` 各最多 3 条，超出平台解析失败 | `examples_zh 最多 3 条示例，当前 5 条` |
 | 技能名与目录名 | `name` 必须等于所在目录名 | `SKILL.md 的 name 与目录名不一致` |
 | frontmatter 写法 | 单行 `键: 值`，允许 `#` 注释与 SKILL.md 的 `- ` 列表项；值可带单双引号，解析时剥离 | `frontmatter 存在无法解析的行` |
 | 换行符 | CRLF 与 LF 都接受，统一按 LF 解析 | — |
+| 目录层级 | 只允许「技能包目录/子目录/文件」两级，`references/`、`templates/` 下出现子目录直接报错 | `技能包只允许两级目录` |
 | 索引完整性 | `references/`、`templates/` 下每个 `.md` 都必须在 SKILL.md 用 `@references/...`、`@templates/...` 登记（历史写法 `@/references/...` 仍兼容） | `SKILL.md 索引缺少参考文件 / 模板` |
 | 索引有效性 | 索引里的文件必须存在，且路径不得越出目标目录 | `索引中的参考文件不存在`、`索引路径越界` |
 | 索引重复 | 同一文件被引用多次时按首次出现顺序去重 | — |

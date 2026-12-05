@@ -44,6 +44,9 @@ await access(skillDir).catch(() => {
 });
 const files = (await listFiles(skillDir)).sort();
 if (!files.includes("SKILL.md")) throw new Error(`技能包缺少 SKILL.md：${skillName}`);
+// 平台只接受「技能包目录/子目录/文件」两级结构，打到包里的路径更深会直接上传失败。
+const tooDeep = files.find((file) => file.split("/").length > 2);
+if (tooDeep) throw new Error(`技能包目录层级超限，只允许两级：${tooDeep}`);
 
 const locals = [];
 const centrals = [];

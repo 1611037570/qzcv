@@ -90,14 +90,14 @@ if (ruleDoc === null) {
 // 参考文件都应有自检段（行业库只提供分析角度，规则文件本身就是规则，二者除外）。
 const SELF_CHECK = /^##[^\n]*自检/m;
 for (const relative of await listMarkdown(skillDir)) {
-  if (!relative.startsWith("references/") || relative.startsWith("references/industries/") || relative === RULE_DOC) continue;
+  if (!relative.startsWith("references/") || relative.startsWith("references/industry-") || relative === RULE_DOC) continue;
   const body = readMarkdownBody(await readFile(path.join(skillDir, relative), "utf8")) ?? "";
   if (!SELF_CHECK.test(body)) stale.push(`${relative}：缺少自检段`);
 }
 
 // 参考文件的自检段与模板的填写要求都要指向 rules.md，避免规则抽离后又各写一份。
 for (const relative of await listMarkdown(skillDir)) {
-  if (relative === RULE_DOC || relative.startsWith("references/industries/")) continue;
+  if (relative === RULE_DOC || relative.startsWith("references/industry-")) continue;
   const body = readMarkdownBody(await readFile(path.join(skillDir, relative), "utf8")) ?? "";
   if (!body.includes("rules.md")) stale.push(`${relative}：未引用 rules.md`);
 }
@@ -132,7 +132,7 @@ for (const relative of await listMarkdown(skillDir)) {
 
 // 参考文件都应给至少一处完整示例（改后、示例段或表格样例），只写抽象要求等于让模型自由发挥。
 for (const relative of await listMarkdown(skillDir)) {
-  if (!relative.startsWith("references/") || relative.startsWith("references/industries/") || relative === RULE_DOC) continue;
+  if (!relative.startsWith("references/") || relative.startsWith("references/industry-") || relative === RULE_DOC) continue;
   const body = readMarkdownBody(await readFile(path.join(skillDir, relative), "utf8")) ?? "";
   const hasExample = /##[^\n]*示例/.test(body) || body.includes("改后") || /\|\s*例/.test(body);
   if (!hasExample) stale.push(`${relative}：缺少具体示例，容易产出空泛内容`);

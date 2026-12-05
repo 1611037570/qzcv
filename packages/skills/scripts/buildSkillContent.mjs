@@ -65,22 +65,32 @@ const parseFrontmatter = (source, label, { allowList = false } = {}) => {
   return { fields, body: normalized.slice(match[0].length).trim() };
 };
 
-// 模板目录可能不存在，缺失时返回空列表。
-const listTemplateFiles = async (dir) => {
-  const items = await readdir(dir, { withFileTypes: true }).catch(() => []);
-  return items.filter((entry) => !entry.isDirectory() && entry.name.endsWith(".md")).map((entry) => entry.name);
+// 平台对 SKILL.md 的示例条数有上限，超出会导致上传解析失败，这里在生成阶段先拦下。
+const EXAMPLE_LIMIT = 3;
+const assertExampleLimit = (source, label) => {
+  const frontmatter = source.replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---\n?/)?.[1] ?? "";
+  for (const key of ["examples_zh", "examples_en"]) {
+    const block = frontmatter.match(new RegExp(`^${key}:\\n((?:[ \\t]*-[ \\t].*\\n?)*)`, "m"))?.[1] ?? "";
+    const count = (block.match(/^[ \t]*-[ \t]/gm) ?? []).length;
+    if (count > EXAMPLE_LIMIT) throw new Error(`${key} 最多 ${EXAMPLE_LIMIT} 条示例，当前 ${count} 条：${label}`);
+  }
 };
 
-// 递归列出参考文件，统一使用相对 references 目录的路径；目录不存在时返回空列表。
-const listReferenceFiles = async (dir, prefix = "") => {
+// 模板目录可能不存在，缺失时返回空列表；子目录会让上传校验报层级超限，这里直接拦下。
+const listTemplateFiles = async (dir) => {
   const items = await readdir(dir, { withFileTypes: true }).catch(() => []);
-  const result = [];
-  for (const entry of items) {
-    const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) result.push(...(await listReferenceFiles(path.join(dir, entry.name), relative)));
-    else if (entry.name.endsWith(".md")) result.push(relative);
-  }
-  return result;
+  const subDir = items.find((entry) => entry.isDirectory());
+  if (subDir) throw new Error(`技能包只允许两级目录，templates 下不能嵌套子目录：${subDir.name}`);
+  return items.filter((entry) => entry.name.endsWith(".md")).map((entry) => entry.name);
+};
+
+// 列出参考文件，统一使用相对 references 目录的路径；目录不存在时返回空列表。
+// 平台只支持「技能包目录/子目录/文件」两级结构，同类多文件用统一文件名前缀分组，不得再嵌套。
+const listReferenceFiles = async (dir) => {
+  const items = await readdir(dir, { withFileTypes: true }).catch(() => []);
+  const subDir = items.find((entry) => entry.isDirectory());
+  if (subDir) throw new Error(`技能包只允许两级目录，references 下不能嵌套子目录：${subDir.name}`);
+  return items.filter((entry) => entry.name.endsWith(".md")).map((entry) => entry.name);
 };
 
 // 索引里的路径必须落在目标目录内，拒绝 ../ 越界与绝对路径。
@@ -136,6 +146,7 @@ for (const skillName of skillNames) {
   const skillDocument = await readFile(path.join(skillDir, "SKILL.md"), "utf8");
   const { fields: skillFields, body: skillBody } = parseFrontmatter(skillDocument, skillLabel, { allowList: true });
   assertFields(skillFields, SKILL_REQUIRED_FIELDS, skillLabel);
+  assertExampleLimit(skillDocument, skillLabel);
   // 技能名与目录名保持一致，否则上传后包名与目录对不上。
   if (skillFields.name !== skillName) {
     throw new Error(`SKILL.md 的 name 与目录名不一致：${skillLabel} / ${skillFields.name}`);
