@@ -1,0 +1,5 @@
+{
+  "loadFailed": "Laden fehlgeschlagen, bitte versuchen Sie es später erneut",
+  "autoRedirect": "Automatische Weiterleitung in {count} s",
+  "redirectNow": "Jetzt weiterleiten"
+}

@@ -1,0 +1,37 @@
+{
+  "core": {
+    "router": {
+      "resume": "Skiff Resume",
+      "resumeDesc": "Kostenloser Online-Lebenslauf-Generator, ohne Registrierung",
+      "resumeEditor": "Cloud-Sail-Editor",
+      "resumeEditorDesc": "Den Wind nutzen und aufs offene Meer hinaussegeln",
+      "resumeAI": "Skiff AI",
+      "resumeAIDesc": "AI-Assistent für Ihren Lebenslauf",
+      "resumeStatistics": "Bewerbungsstatistik"
+    },
+    "load": "Die einzige Art, die Zeit zurückzudrehen, ist, das Jetzt zu nutzen",
+    "theme": {
+      "system": "Systemeinstellung folgen",
+      "dark": "Dunkelmodus",
+      "light": "Hellmodus",
+      "eyeCare": "Augenschonmodus"
+    },
+    "donation": {
+      "supportProject": "Skiff Resume unterstützen",
+      "otherWays": "Weitere Wege der Unterstützung",
+      "githubStars": "Stern auf GitHub vergeben",
+      "recommendProject": "Freunden empfehlen",
+      "suggestion": "Verbesserungsvorschlag senden",
+      "thanks": "Vielen Dank für Ihre Unterstützung!",
+      "donationImpact": "Wenn es Ihnen geholfen hat, können Sie dem Autor einen Kaffee spendieren, damit Skiff Resume weiterbesteht.",
+      "donationScanTip": "Zum Spenden scannen, Betrag frei wählbar",
+      "alipay": "Alipay",
+      "wechatPay": "WeChat"
+    },
+    "copyright": "Urheberrecht",
+    "allRightsReserved": "Alle Rechte vorbehalten",
+    "selectPlaceholder": "Bitte wählen",
+    "timePlaceholder": "Datum wählen",
+    "defaultTitle": "Titel"
+  }
+}
