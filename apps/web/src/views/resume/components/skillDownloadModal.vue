@@ -4,9 +4,14 @@ import { storeToRefs } from "pinia";
 import { $t } from "@/locales";
 import { useResumeStore } from "@/stores";
 import { exportMarkdown } from "@/views/resume/editor/preview/resumePages/export/useMarkdownExport";
-// 技能包随前端构建打包，下载地址带构建指纹，随版本更新。
-import skillZipUrl from "@/assets/skills/resume-copilot.zip?url";
 import SkillPlatformLogos from "./skillPlatformLogos.vue";
+
+// 技能包下载地址：产物由 skills 包打包脚本生成，Vite 作为静态资源处理并附带构建指纹
+const skillZipUrl = new URL("../../../../../../packages/skills/dist/resume-copilot.zip", import.meta.url).href;
+// 构建期注入的技能包版本号，用户可确认拿到的是最新包
+const skillVersion = __RESUME_SKILL_VERSION__;
+// 下载文件名带版本号，便于用户留存与排查版本
+const skillFileName = `resume-copilot-v${skillVersion}.zip`;
 
 // 技能下载弹窗：触发入口由调用方通过 trigger 插槽自定义，弹窗内容由本组件统一维护。
 defineOptions({ name: "ResumeSkillDownloadModal" });
@@ -98,11 +103,11 @@ const capabilities = [
               </div>
               <a
                 :href="skillZipUrl"
-                download="resume-copilot.zip"
+                :download="skillFileName"
                 class="inline-flex h-6 shrink-0 cursor-pointer items-center gap-3 rounded-full border border-sf-b bg-sf-primary px-3 text-[11px] font-medium text-sf-theme transition-colors hover:bg-sf-theme-3"
               >
                 <SfIcon icon="material-symbols:download" size="3" class="shrink-0" />
-                {{ $t("resumeSkillKitDownloadSkill") }}
+                {{ $t("resumeSkillKitDownloadSkill") }} · v{{ skillVersion }}
               </a>
             </div>
           </section>

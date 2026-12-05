@@ -20,6 +20,16 @@
     // 格式化任务：不缓存，每次重新格式化代码
     "format": {
       "cache": false
+    },
+    // 技能包打包任务：产物写入包内 dist，不入仓库，供站点下载与其他端分发复用
+    "package": {
+      "outputs": ["./dist/**"],
+      "cache": false
+    },
+    // 站点构建前先打包技能包，避免下载的 zip 与技能源内容漂移
+    "@snowflake/web#build": {
+      "dependsOn": ["@snowflake/skills#package", "^build"],
+      "outputs": ["./dist/**"]
     }
   }
 }

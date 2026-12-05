@@ -1,5 +1,6 @@
 // 把技能包目录打成 zip，供 WorkBuddy 技能库上传与站点下载使用。
 // 不依赖外部打包工具：用 Node 内置能力按官方目录结构打包，根目录为技能包文件夹名。
+import { createHash } from "node:crypto";
 import { access, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -47,6 +48,25 @@ if (!files.includes("SKILL.md")) throw new Error(`技能包缺少 SKILL.md：${s
 // 平台只接受「技能包目录/子目录/文件」两级结构，打到包里的路径更深会直接上传失败。
 const tooDeep = files.find((file) => file.split("/").length > 2);
 if (tooDeep) throw new Error(`技能包目录层级超限，只允许两级：${tooDeep}`);
+
+// 解析 SKILL.md 头部 front matter，取技能标识、展示名与版本，供产物元数据与前端展示使用。
+const skillMd = await readFile(path.join(skillDir, "SKILL.md"), "utf8");
+const frontMatter = skillMd.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+if (!frontMatter) throw new Error("SKILL.md 缺少 front matter");
+const frontMatterFields = {};
+for (const line of frontMatter[1].split(/\r?\n/)) {
+  const matched = line.match(/^(name|display_name|version):\s*(.+)$/);
+  if (matched) frontMatterFields[matched[1]] = matched[2].replace(/^["']|["']$/g, "").trim();
+}
+if (!frontMatterFields.version) throw new Error("SKILL.md front matter 缺少 version");
+if (!/^\d+\.\d+\.\d+/.test(frontMatterFields.version)) {
+  throw new Error(`SKILL.md version 不是语义化版本：${frontMatterFields.version}`);
+}
+
+// 校验 SKILL.md 引用的 references / templates 文件都真实存在，避免用户拿到缺文件的包。
+const referencedFiles = [...skillMd.matchAll(/\b(?:references|templates)\/[A-Za-z0-9_./-]+\.md/g)].map((item) => item[0]);
+const missingFiles = referencedFiles.filter((file) => !files.includes(file));
+if (missingFiles.length) throw new Error(`SKILL.md 引用了不存在的文件：${missingFiles.join("、")}`);
 
 const locals = [];
 const centrals = [];
@@ -106,5 +126,25 @@ end.writeUInt32LE(offset, 16); // 中央目录偏移。
 end.writeUInt16LE(0, 20); // 无注释。
 
 await mkdir(distDir, { recursive: true });
-await writeFile(outputFile, Buffer.concat([...locals, ...centrals, end]));
-console.log(`已打包 ${files.length} 个文件：dist/${skillName}.zip`);
+const zipBuffer = Buffer.concat([...locals, ...centrals, end]);
+await writeFile(outputFile, zipBuffer);
+
+// 记录产物元数据，前端据此展示版本号、核对跨端同一版本。
+const metaFile = path.join(distDir, "skill-meta.json");
+await writeFile(
+  metaFile,
+  `${JSON.stringify(
+    {
+      name: frontMatterFields.name ?? skillName, // 技能标识，与 front matter 一致
+      displayName: frontMatterFields.display_name ?? "", // 展示名，供界面展示
+      version: frontMatterFields.version, // 语义化版本，供界面展示与下载文件名
+      fileCount: files.length, // 包内文件数，发布核对用
+      bytes: zipBuffer.length, // zip 字节数
+      sha256: createHash("sha256").update(zipBuffer).digest("hex"), // 产物摘要，跨端核对同一版本
+      builtAt: new Date().toISOString(), // 打包时间
+    },
+    null,
+    2,
+  )}\n`,
+);
+console.log(`已打包 ${files.length} 个文件：dist/${skillName}.zip（v${frontMatterFields.version}）`);

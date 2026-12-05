@@ -144,10 +144,10 @@ const overview = await loadSkillOverview("resume-copilot");
 
 - `pnpm --filter @snowflake/skills build`：从 Markdown 生成 `src/generated/catalog.ts`、`bodies/*.ts`、`templateBodies/*.ts` 与 `templates.ts`；改过 `references/`、`templates/` 或 SKILL.md 后必须执行，否则项目侧与上传包内容不一致。
 - `pnpm --filter @snowflake/skills check`：跑一次生成并逐份比对产物与 Markdown，不一致直接失败，可用于提交前检查。
-- `pnpm --filter @snowflake/skills package`：打包 `dist/resume-copilot.zip`，根目录为 `resume-copilot`，时间戳固定，内容不变时重复打包字节一致。
-- `pnpm --filter @snowflake/skills sync:web`：把 zip 同步到 `apps/web/src/assets/skills/`，由 Vite 作为静态资源打进前端构建；需先完成打包。
+- `pnpm --filter @snowflake/skills package`：打包 `dist/resume-copilot.zip`，根目录为 `resume-copilot`，时间戳固定，内容不变时重复打包字节一致；同时写 `dist/skill-meta.json`（版本、文件数、字节数、sha256），并校验 front matter 版本与 SKILL.md 引用的 references / templates 是否都存在。
+- `pnpm --filter @snowflake/skills sync:web`：手动把 zip 拷到 `apps/web/src/assets/skills/`，仅用于临时排查；站点已改为直接引用 `dist/`，正常流程不需要执行。
 - 上传：把 `resume-copilot` 目录压缩为 zip（或直接选目录）上传到 WorkBuddy 技能库，无需构建。
-- 内容改动后按 `build → check → package → sync:web` 顺序执行，否则站点下载的是旧版本。
+- 站点下载包由 web 构建自动触发：`apps/web` 的 dev / build 脚本会先执行 `package`，页面把 `packages/skills/dist/resume-copilot.zip` 当作静态资源引用（地址带构建指纹），版本号由 `vite.config.ts` 读取 `dist/skill-meta.json` 后注入，下载弹窗直接展示。内容改动后执行 `build → check` 再提交即可，`dist/` 不入库。
 
 ## 新增技能
 

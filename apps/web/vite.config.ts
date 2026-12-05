@@ -2,7 +2,7 @@ import { readEnvironment } from "./src/configs/env";
 // 路径处理模块
 import { fileURLToPath, URL } from "node:url";
 // Node文件系统模块
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 // Tailwind CSS插件
 import tailwindcss from "@tailwindcss/vite";
@@ -46,6 +46,14 @@ import { resolvePageSeo } from "./src/views/resume/seo/page";
 function versionPlugin() {
   // 时间戳版本号，打包间隔不会重复
   const version = String(Date.now());
+  // 技能包元信息由 skills 包打包脚本生成，web 的构建脚本已前置打包，缺失即视为构建链路断裂
+  const skillMetaPath = fileURLToPath(new URL("../../packages/skills/dist/skill-meta.json", import.meta.url));
+  let skillVersion = "";
+  try {
+    skillVersion = JSON.parse(readFileSync(skillMetaPath, "utf8")).version;
+  } catch {
+    throw new Error(`缺少技能包元数据：${skillMetaPath}，请先执行 pnpm --filter @snowflake/skills package`);
+  }
   return {
     name: "version-inject",
     config() {
@@ -53,6 +61,8 @@ function versionPlugin() {
         // 注入全局常量，供 src/configs/modules/version.ts 使用
         define: {
           __APP_VERSION__: JSON.stringify(version),
+          // 注入技能包版本号，下载弹窗据此展示
+          __RESUME_SKILL_VERSION__: JSON.stringify(skillVersion),
           // 注入 TINY_MODE 环境变量，用于判断平台
           "process.env": { TINY_MODE: "mobile" },
         },
