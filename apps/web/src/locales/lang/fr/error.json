@@ -1,0 +1,5 @@
+{
+  "loadFailed": "Échec du chargement, veuillez réessayer plus tard",
+  "autoRedirect": "Redirection automatique dans {count} s",
+  "redirectNow": "Rediriger maintenant"
+}

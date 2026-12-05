@@ -1,0 +1,37 @@
+{
+  "core": {
+    "router": {
+      "resume": "Skiff Resume",
+      "resumeDesc": "Créateur de CV en ligne gratuit, sans inscription",
+      "resumeEditor": "Éditeur Cloud Sail",
+      "resumeEditorDesc": "Prenez le vent et gagnez le large",
+      "resumeAI": "Skiff AI",
+      "resumeAIDesc": "Assistant AI pour votre CV",
+      "resumeStatistics": "Statistiques de candidatures"
+    },
+    "load": "Le seul moyen de remonter le temps, c'est de profiter du présent",
+    "theme": {
+      "system": "Suivre le système",
+      "dark": "Mode sombre",
+      "light": "Mode clair",
+      "eyeCare": "Mode confort visuel"
+    },
+    "donation": {
+      "supportProject": "Soutenir Skiff Resume",
+      "otherWays": "Autres façons de soutenir le projet",
+      "githubStars": "Ajouter une étoile sur GitHub",
+      "recommendProject": "Recommander à des amis",
+      "suggestion": "Proposer une idée",
+      "thanks": "Merci pour votre soutien !",
+      "donationImpact": "Si l'outil vous a été utile, vous pouvez offrir un café à l'auteur pour que Skiff Resume continue d'exister.",
+      "donationScanTip": "Scannez le code pour faire un don, montant libre",
+      "alipay": "Alipay",
+      "wechatPay": "WeChat"
+    },
+    "copyright": "Droits d'auteur",
+    "allRightsReserved": "Tous droits réservés",
+    "selectPlaceholder": "Sélectionner",
+    "timePlaceholder": "Sélectionner une date",
+    "defaultTitle": "Titre"
+  }
+}
