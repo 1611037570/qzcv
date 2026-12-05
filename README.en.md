@@ -1,16 +1,29 @@
-# Skiff Resume
+<h1 align="center">Skiff Resume</h1>
 
-A free, open-source resume builder: from template to application, all in one place.
+<p align="center">A free, open-source resume builder: from template to application, all in one place.</p>
+
+<p align="center">
+  <a href="README.md">简体中文</a> ·
+  <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License" /></a>
+  <img src="https://img.shields.io/badge/Vue-3.5-42b883" alt="Vue" />
+  <img src="https://img.shields.io/badge/Vite-7.1-646CFF" alt="Vite" />
+  <img src="https://img.shields.io/badge/NestJS-11-E0234E" alt="NestJS" />
+  <img src="https://img.shields.io/badge/pnpm-workspace-F69220" alt="pnpm" />
+</p>
+
+<p align="center">
+  <a href="https://qzcv.net">Use online</a> ·
+  <a href="apps/web/README.md">Frontend docs</a> ·
+  <a href="apps/server/README.md">Backend docs</a>
+</p>
 
 Skiff Resume is a complete online resume workspace where writing, layout, export, AI refinement, and interview preparation all happen on one page. No sign-up is required, data stays local by default, and the whole project is open source and self-hostable.
 
 The project was initially built in the [old repository old-qzcv](https://github.com/1611037570/old-qzcv), accumulating nearly 4,000 commits, before development moved to this repository.
-
-[简体中文](README.md) | [English](README.en.md)
-
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) ![Vue](https://img.shields.io/badge/Vue-3.5-42b883) ![Vite](https://img.shields.io/badge/Vite-7.1-646CFF) ![NestJS](https://img.shields.io/badge/NestJS-11-E0234E) ![pnpm](https://img.shields.io/badge/pnpm-workspace-F69220)
-
-[Use online](https://qzcv.net) · [Frontend docs](apps/web/README.md) · [Backend docs](apps/server/README.md)
 
 ## Product Preview
 

@@ -1,16 +1,29 @@
-# 轻舟简历
+<h1 align="center">轻舟简历</h1>
 
-免费、开源的在线简历工具：从范本到投递，一处完成。
+<p align="center">免费、开源的在线简历工具：从范本到投递，一处完成。</p>
+
+<p align="center">
+  <a href="README.md">简体中文</a> ·
+  <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License" /></a>
+  <img src="https://img.shields.io/badge/Vue-3.5-42b883" alt="Vue" />
+  <img src="https://img.shields.io/badge/Vite-7.1-646CFF" alt="Vite" />
+  <img src="https://img.shields.io/badge/NestJS-11-E0234E" alt="NestJS" />
+  <img src="https://img.shields.io/badge/pnpm-workspace-F69220" alt="pnpm" />
+</p>
+
+<p align="center">
+  <a href="https://qzcv.net">在线使用</a> ·
+  <a href="apps/web/README.md">网页端说明</a> ·
+  <a href="apps/server/README.md">服务端说明</a>
+</p>
 
 轻舟简历是一套完整的在线简历工作台，写作、排版、导出以及 AI 润色、面试准备都在同一个页面里完成。无需注册即可开始，数据默认保存在本地，项目完整开源，也可以自行部署。
 
 项目最初在[旧仓库 old-qzcv](https://github.com/1611037570/old-qzcv)开发，累计近 4000 次提交，当前开发已迁移到本仓库。
-
-[简体中文](README.md) | [English](README.en.md)
-
-[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) ![Vue](https://img.shields.io/badge/Vue-3.5-42b883) ![Vite](https://img.shields.io/badge/Vite-7.1-646CFF) ![NestJS](https://img.shields.io/badge/NestJS-11-E0234E) ![pnpm](https://img.shields.io/badge/pnpm-workspace-F69220)
-
-[在线使用](https://qzcv.net) · [网页端说明](apps/web/README.md) · [服务端说明](apps/server/README.md)
 
 ## 产品预览
 
