@@ -27,6 +27,8 @@ const STYLE_BATCH_SIZE = 20;
 const PREVIEW_BASE_FILE = "xiaoZhou.ts";
 // 推荐分类前四张卡片的固定顺序，其余推荐模板沿用主题清单顺序。
 const recommendedTemplateIds = ["blueAngleHeader", "blueProfileBand", "default", "minimal"];
+// 未选布局与类型时的默认顺序：蓝色系常用主题按业务确认的次序排在最前。
+const defaultTemplateIds = ["blueDoubleBar", "blueBilingual", "blueAngleHeader", "blueGoldRibbon", "blueSquareLine"];
 
 const resumeStore = useResumeStore();
 const aiGenerator = ref(null);
@@ -118,6 +120,14 @@ const filteredResumeIndexes = computed(() =>
 // 简历模板按 design 字段筛选：与范本的场景、行业、职位筛选互不干扰
 const filteredStyleTemplates = computed(() => {
   const filtered = templates.value.filter((template) => matchesTemplateFilters(template, true));
+  // 未选择布局与类型时，默认顺序把常用主题提到最前，其余卡片保持原清单顺序
+  if (!templateFilters.value.layout && !templateFilters.value.tier) {
+    const rank = (id) => {
+      const index = defaultTemplateIds.indexOf(id);
+      return index === -1 ? Number.MAX_SAFE_INTEGER : index;
+    };
+    return filtered.sort((left, right) => rank(left.id) - rank(right.id));
+  }
   if (templateFilters.value.tier !== "recommended") return filtered;
   const rank = (id) => {
     const index = recommendedTemplateIds.indexOf(id);
