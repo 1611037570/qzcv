@@ -2,6 +2,8 @@ import { getResumeThemeTemplate, resumeThemeRegistry, themeTemplateList } from "
 import { resolveThemeDecisions } from "@/domain/resume/theme/themeDecisions";
 import { layoutUsesColumns, resolveLayoutColumns } from "@/domain/resume/theme/layouts";
 import type { ResumeUi } from "@/domain/resume/theme/uiTypes";
+import { resolveResumeDisplayLanguage } from "@/domain/resume/theme/resumeLanguage";
+import { language } from "@/utils";
 import { toRaw } from "vue";
 
 /** 模板卡片只对应真实主题；标题样式由各主题预设独立选择。 */
@@ -18,6 +20,24 @@ export const resumeStyleTemplateList: ResumeStyleTemplate[] = themeTemplateList.
   design: [...theme.design],
   ui: getResumeThemeTemplate(theme.id).item.ui,
 }));
+
+// 新建简历的展示语言跟随当前界面语言，新建后的预览标题不再固定为中文。
+export const getCurrentResumeLanguage = (): string => resolveResumeDisplayLanguage(language.value);
+
+// 新建前补齐简历展示语言：卡片已带界面配置时只改语言，缺配置时仅写入语言覆盖项。
+export const applyCurrentResumeLanguage = <T>(item: T): T => {
+  if (!item) return item;
+  // 新建入口的数据结构各异，这里只按界面配置的语言字段写入覆盖项。
+  const target = item as { ui?: { content?: Record<string, any> } };
+  target.ui = {
+    ...(target.ui || {}),
+    content: { // 内容模块的界面参数，此处只声明展示语言
+      ...(target.ui?.content || {}),
+      language: getCurrentResumeLanguage(), // 简历展示语言
+    },
+  };
+  return item;
+};
 
 // 编辑器切换与模板库新建共用主题预设展开，避免两处分别计算栏位。
 export const createResumeStyleUi = (preset: ResumeUi, moduleKeys: string[], language?: string, currentSkillTemplate?: string, currentHonorLayout?: ResumeUi["honor"]["layout"]): ResumeUi => {
