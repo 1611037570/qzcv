@@ -53,23 +53,35 @@ function getLangKey(lang: string): string {
   const matchItem = LANG_LIST.find((item) => item.value === lang);
   return matchItem?.key || "";
 }
+// 浏览器语言常见 en-GB、zh-Hant-TW 这类地区变体：精确匹配失败后按主标签兜底
+function matchLangKey(lang: string): string {
+  const normalized = String(lang || "").trim().replace(/_/g, "-");
+  if (!normalized) return "";
+  const exactKey = getLangKey(normalized) || getLangKey(normalized.toLowerCase());
+  if (exactKey) return exactKey;
+  return getLangKey(normalized.split("-")[0].toLowerCase());
+}
 // 获取默认语言
 const getDefaultLocale = () => {
-  // 优先读本地存储
-  const savedLangKey = getLangKey(localStorage.getItem("snowflakeLanguage") || "");
+  // 优先读本地存储：这里只保存用户显式选择过的语言
+  const savedLangKey = matchLangKey(localStorage.getItem("snowflakeLanguage") || "");
   if (savedLangKey) {
     return savedLangKey;
   }
 
-  // 读浏览器语言
-  const browserLangKey = getLangKey(navigator.language || "");
-  if (browserLangKey) {
-    return browserLangKey;
+  // 未选择过时按浏览器语言偏好顺序匹配，取第一个受支持的语言
+  const browserLanguages = navigator.languages?.length
+    ? navigator.languages
+    : [navigator.language || ""];
+  for (const browserLanguage of browserLanguages) {
+    const browserLangKey = matchLangKey(browserLanguage);
+    if (browserLangKey) {
+      return browserLangKey;
+    }
   }
 
   // 兜底返回默认语言
-  const defaultLang = config.app.defaultLanguage;
-  return getLangKey(defaultLang);
+  return matchLangKey(config.app.defaultLanguage) || "zh";
 };
 
 const DEFAULT_LANG_KEY = getDefaultLocale();
@@ -163,6 +175,8 @@ async function dynamicLoadPageLang(name: string, langKey: string): Promise<Local
 }
 
 export const loadPageLang = async (route: LocaleRoute, langKey?: string) => {
+  // 仅用户显式选择的语言写入本地存储，自动探测结果不固化，便于跟随浏览器语言变化
+  const selectedLangKey = langKey;
   langKey = (langKey || String((i18n.global.locale as any).value ?? i18n.global.locale)) as string;
   const bundledMessage = BUNDLED_LANG[langKey] || {};
   const pageFiles = getPageLocaleFiles(route);
@@ -183,7 +197,7 @@ export const loadPageLang = async (route: LocaleRoute, langKey?: string) => {
   });
   // 语言包准备完成后再切换语言，避免业务层先读取到未加载的页面文案
   (i18n.global.locale as any).value = langKey;
-  localStorage.setItem("snowflakeLanguage", langKey);
+  if (selectedLangKey) localStorage.setItem("snowflakeLanguage", langKey);
 };
 
 // 导出翻译函数
