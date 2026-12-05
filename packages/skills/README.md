@@ -66,7 +66,7 @@ packages/skills/
 | --- | --- | --- |
 | SKILL.md frontmatter | 必须有 `name`、`description`、`version` | `缺少 <字段>：<技能> / SKILL.md` |
 | 示例条数 | `examples_zh`、`examples_en` 各最多 3 条，超出平台解析失败 | `examples_zh 最多 3 条示例，当前 5 条` |
-| 技能名与目录名 | `name` 必须等于所在目录名 | `SKILL.md 的 name 与目录名不一致` |
+| 技能名称 | `name` 需合法（小写字母开头，只含小写字母、数字与连字符），并在同类型资产中保持唯一；可与仓库目录名不同，目录名只作项目内标识 | `SKILL.md 的 name 命名不合法` |
 | frontmatter 写法 | 单行 `键: 值`，允许 `#` 注释与 SKILL.md 的 `- ` 列表项；值可带单双引号，解析时剥离 | `frontmatter 存在无法解析的行` |
 | 换行符 | CRLF 与 LF 都接受，统一按 LF 解析 | — |
 | 目录层级 | 只允许「技能包目录/子目录/文件」两级，`references/`、`templates/` 下出现子目录直接报错 | `技能包只允许两级目录` |

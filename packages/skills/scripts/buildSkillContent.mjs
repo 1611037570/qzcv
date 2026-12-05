@@ -147,9 +147,9 @@ for (const skillName of skillNames) {
   const { fields: skillFields, body: skillBody } = parseFrontmatter(skillDocument, skillLabel, { allowList: true });
   assertFields(skillFields, SKILL_REQUIRED_FIELDS, skillLabel);
   assertExampleLimit(skillDocument, skillLabel);
-  // 技能名与目录名保持一致，否则上传后包名与目录对不上。
-  if (skillFields.name !== skillName) {
-    throw new Error(`SKILL.md 的 name 与目录名不一致：${skillLabel} / ${skillFields.name}`);
+  // 平台要求技能名称在同类资产中唯一，name 因此可以与仓库目录名不同；目录名只作为项目内标识使用。
+  if (!/^[a-z][a-z0-9-]*$/.test(skillFields.name)) {
+    throw new Error(`SKILL.md 的 name 命名不合法（小写字母开头，只含小写字母、数字与连字符）：${skillLabel} / ${skillFields.name}`);
   }
   // 总纲标识固定加 overview_ 前缀，避免与参考文件的标识撞名。
   overviews.push({ skill: skillName, name: skillFields.display_name || skillName, body: skillBody });
