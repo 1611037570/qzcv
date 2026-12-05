@@ -1,7 +1,7 @@
 <script setup>
 import { useResumeStore } from "@/stores";
 import { trackResumeAction } from "@/hooks";
-import { createResumeStyleUi, resumeStyleTemplateList } from "@/views/resume/theme";
+import { applyCurrentResumeLanguage, createResumeStyleUi, resumeStyleTemplateList } from "@/views/resume/theme";
 import ThumbPreview from "@/views/resume/editor/preview/modes/thumb.vue";
 import RevealGrid from "@/views/resume/components/revealGrid.vue";
 import ResumePreviewSkeleton from "@/views/resume/components/resumePreviewSkeleton.vue";
@@ -218,8 +218,10 @@ const createStyleResumeItem = (card) => {
   };
 };
 // 使用模板与 AI 生成共用同一份模板数据，避免两个入口套用不同样式。
-const resolveTemplateResumeItem = (card) =>
-  card.type === "style" ? createStyleResumeItem(card) : deepClone(card.item);
+const resolveTemplateResumeItem = (card) => applyCurrentResumeLanguage(
+  // 样式卡片按主题重新展开，其余卡片直接复用范本内容
+  card.type === "style" ? createStyleResumeItem(card) : deepClone(card.item),
+);
 // 列表按钮与全屏预览按钮共用一次新建和埋点流程。
 const useTemplateCard = (card) => {
   const item = resolveTemplateResumeItem(card);

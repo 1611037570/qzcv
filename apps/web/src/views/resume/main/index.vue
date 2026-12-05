@@ -270,7 +270,7 @@
 import { TransitionPresets, useIntersectionObserver, useTransition } from "@vueuse/core";
 import { useResumeStore } from "@/stores";
 import { trackResumeAction } from "@/hooks";
-import { resumeStyleTemplateList } from "@/views/resume/theme";
+import { applyCurrentResumeLanguage, resumeStyleTemplateList } from "@/views/resume/theme";
 import { $t } from "@/locales";
 import { getAiServiceOverview } from "@/apis/llm/usage/storage";
 // 真实访客与创建量暂不读取，恢复时启用统计接口。
@@ -368,8 +368,8 @@ function handleHeroChange(payload) {
 function createFromHeroPreview() {
   const item = heroPreview.value;
   if (!item) return;
-  // 新建成功后上报一次简历创建动作
-  if (resumeStore.addResume(deepClone(item))) {
+  // 新建成功后上报一次简历创建动作，范本的展示语言跟随当前界面
+  if (resumeStore.addResume(applyCurrentResumeLanguage(deepClone(item)))) {
     trackResumeAction({ eventType: "create", fileType: "none" });
   }
 }

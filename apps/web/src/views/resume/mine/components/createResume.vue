@@ -3,7 +3,7 @@ import { useRouter } from "vue-router";
 import { useResumeStore } from "@/stores";
 import { trackResumeAction } from "@/hooks";
 import { $t } from "@/locales";
-import { createResumeStyleUi, resumeStyleTemplateList } from "@/views/resume/theme";
+import { createResumeStyleUi, getCurrentResumeLanguage, resumeStyleTemplateList } from "@/views/resume/theme";
 import { loadResumeTemplateData } from "@/views/resume/template/data/resumeData";
 import { expandConfigModules, initializeDefaultAddedFields } from "@/stores/modules/resume/hooks/useConfigTemplate";
 import ThumbPreview from "@/views/resume/editor/preview/modes/thumb.vue";
@@ -114,7 +114,7 @@ const buildFromCard = (card) => {
   return {
     data: deepClone(base.data), // 与预览隔离的简历内容
     config: deepClone(base.config), // 与预览隔离的模块配置
-    ui: createResumeStyleUi(card.ui, moduleKeys), // 当前主题的完整界面配置
+    ui: createResumeStyleUi(card.ui, moduleKeys, getCurrentResumeLanguage()), // 当前主题的完整界面配置，语言跟随界面
   };
 };
 
@@ -127,7 +127,7 @@ const buildBlank = (card) => {
   const moduleKeys = expandConfigModules([{ key: "user" }], data)
     .map((field) => field.key)
     .filter(Boolean);
-  return { data, ui: createResumeStyleUi(card.ui, moduleKeys) };
+  return { data, ui: createResumeStyleUi(card.ui, moduleKeys, getCurrentResumeLanguage()) }; // 空白简历的语言同样跟随界面
 };
 </script>
 

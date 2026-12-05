@@ -4,6 +4,7 @@ import { useRouter } from "vue-router";
 import { useResumeStore } from "@/stores";
 import { trackResumeAction } from "@/hooks";
 import { $t } from "@/locales";
+import { applyCurrentResumeLanguage } from "@/views/resume/theme";
 import AiGenerateFlow from "@/views/resume/components/aiGenerate/aiGenerateFlow.vue";
 import type { AiGenerateFlowHandle } from "@/views/resume/components/aiGenerate/useAiResumeDraft";
 import { useResumeCapacity } from "../hooks/useResumeCapacity";
@@ -27,7 +28,7 @@ watch(remainingSlots, async (count) => {
 // 确认结果后先完成简历添加，再按新简历编号打开编辑器。
 const handleConfirm = (item: Record<string, any>) => {
   // 不依赖 addResume 的默认跳转，拿到明确编号后统一跳转，保证生成页确认后一定进入编辑器。
-  if (!resumeStore.addResume(item, false)) return;
+  if (!resumeStore.addResume(applyCurrentResumeLanguage(item), false)) return;
   const resumeId = resumeStore.currentItem?.id || "";
   trackResumeAction({ eventType: "create", fileType: "none" });
   flow.value?.reset();
