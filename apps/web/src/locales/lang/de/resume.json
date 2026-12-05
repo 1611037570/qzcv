@@ -1392,16 +1392,6 @@
   "resumeSkillKitCapGreeting": "Anschreiben-Nachrichten",
   "resumeSkillKitCapCareer": "Karriereplanung",
   "resumeSkillKitCapSummary": "Erfahrungszusammenfassung",
-  "resumeTemplateCategory_language": "Sprache",
-  "resumeTemplateOption_scene_overseas": "Bewerbung im Ausland",
-  "resumeTemplateOption_language_zh": "Chinesisch",
-  "resumeTemplateOption_language_en": "Englisch",
-  "resumeTemplateOption_language_ja": "Japanisch",
-  "resumeTemplateOption_language_ko": "Koreanisch",
-  "resumeTemplateOption_language_fr": "Französisch",
-  "resumeTemplateOption_language_de": "Deutsch",
-  "resumeTemplateOption_language_es": "Spanisch",
-  "resumeTemplateOption_language_ru": "Russisch",
   "resumeTemplateContent_locale-zh__3-5__01.ts_name": "Chinesischer Lebenslauf (Festlandchina)",
   "resumeTemplateContent_locale-zh__3-5__01.ts_description": "Lebenslauf für Arbeitgeber in Festlandchina, mit Foto und Geburtsdatum nach lokaler Erwartung.",
   "resumeTemplateContent_locale-zh__3-5__01.ts_tag_1": "Chinesisch",
@@ -1433,5 +1423,6 @@
   "resumeTemplateContent_locale-ru__3-5__01.ts_name": "Russischer Lebenslauf (Russland)",
   "resumeTemplateContent_locale-ru__3-5__01.ts_description": "Lebenslauf nach russischem Format mit Foto und Geburtsdatum, gegliedert nach Erfahrung, Ausbildung und Kenntnissen.",
   "resumeTemplateContent_locale-ru__3-5__01.ts_tag_1": "Russisch",
-  "resumeTemplateContent_locale-ru__3-5__01.ts_tag_2": "Russland"
+  "resumeTemplateContent_locale-ru__3-5__01.ts_tag_2": "Russland",
+  "resumeTemplateOption_scene_multilingual": "Mehrsprachige Lebensläufe"
 }

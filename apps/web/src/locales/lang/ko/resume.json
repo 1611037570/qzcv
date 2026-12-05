@@ -1392,16 +1392,6 @@
   "resumeSkillKitCapGreeting": "인사말",
   "resumeSkillKitCapCareer": "커리어 플랜",
   "resumeSkillKitCapSummary": "경험 정리",
-  "resumeTemplateCategory_language": "언어",
-  "resumeTemplateOption_scene_overseas": "해외 취업",
-  "resumeTemplateOption_language_zh": "중국어",
-  "resumeTemplateOption_language_en": "영어",
-  "resumeTemplateOption_language_ja": "일본어",
-  "resumeTemplateOption_language_ko": "한국어",
-  "resumeTemplateOption_language_fr": "프랑스어",
-  "resumeTemplateOption_language_de": "독일어",
-  "resumeTemplateOption_language_es": "스페인어",
-  "resumeTemplateOption_language_ru": "러시아어",
   "resumeTemplateContent_locale-zh__3-5__01.ts_name": "중국어 이력서(중국 본토)",
   "resumeTemplateContent_locale-zh__3-5__01.ts_description": "중국 본토 기업 지원용으로 사진과 생년월일 등 현지에서 통용되는 항목을 포함합니다.",
   "resumeTemplateContent_locale-zh__3-5__01.ts_tag_1": "중국어",
@@ -1433,5 +1423,6 @@
   "resumeTemplateContent_locale-ru__3-5__01.ts_name": "러시아어 이력서(러시아)",
   "resumeTemplateContent_locale-ru__3-5__01.ts_description": "러시아식 이력서로 사진과 생년월일을 포함하고 경력·학력·역량을 정리합니다.",
   "resumeTemplateContent_locale-ru__3-5__01.ts_tag_1": "러시아어",
-  "resumeTemplateContent_locale-ru__3-5__01.ts_tag_2": "러시아"
+  "resumeTemplateContent_locale-ru__3-5__01.ts_tag_2": "러시아",
+  "resumeTemplateOption_scene_multilingual": "다국어 이력서"
 }

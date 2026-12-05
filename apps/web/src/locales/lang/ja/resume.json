@@ -1392,16 +1392,6 @@
   "resumeSkillKitCapGreeting": "挨拶文",
   "resumeSkillKitCapCareer": "キャリア計画",
   "resumeSkillKitCapSummary": "経歴の整理",
-  "resumeTemplateCategory_language": "言語",
-  "resumeTemplateOption_scene_overseas": "海外就職",
-  "resumeTemplateOption_language_zh": "中国語",
-  "resumeTemplateOption_language_en": "英語",
-  "resumeTemplateOption_language_ja": "日本語",
-  "resumeTemplateOption_language_ko": "韓国語",
-  "resumeTemplateOption_language_fr": "フランス語",
-  "resumeTemplateOption_language_de": "ドイツ語",
-  "resumeTemplateOption_language_es": "スペイン語",
-  "resumeTemplateOption_language_ru": "ロシア語",
   "resumeTemplateContent_locale-zh__3-5__01.ts_name": "中国語履歴書（中国大陸）",
   "resumeTemplateContent_locale-zh__3-5__01.ts_description": "中国大陸の企業向け。証明写真や生年月日など現地で一般的な項目を含みます。",
   "resumeTemplateContent_locale-zh__3-5__01.ts_tag_1": "中国語",
@@ -1433,5 +1423,6 @@
   "resumeTemplateContent_locale-ru__3-5__01.ts_name": "ロシア語履歴書（ロシア）",
   "resumeTemplateContent_locale-ru__3-5__01.ts_description": "ロシア形式。写真と生年月日を含み、職歴・学歴・スキルを整理します。",
   "resumeTemplateContent_locale-ru__3-5__01.ts_tag_1": "ロシア語",
-  "resumeTemplateContent_locale-ru__3-5__01.ts_tag_2": "ロシア"
+  "resumeTemplateContent_locale-ru__3-5__01.ts_tag_2": "ロシア",
+  "resumeTemplateOption_scene_multilingual": "多言語テンプレート"
 }

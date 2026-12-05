@@ -1392,16 +1392,6 @@
   "resumeSkillKitCapGreeting": "Outreach messages",
   "resumeSkillKitCapCareer": "Career planning",
   "resumeSkillKitCapSummary": "Experience summary",
-  "resumeTemplateCategory_language": "Language",
-  "resumeTemplateOption_scene_overseas": "Overseas Applications",
-  "resumeTemplateOption_language_zh": "Chinese",
-  "resumeTemplateOption_language_en": "English",
-  "resumeTemplateOption_language_ja": "Japanese",
-  "resumeTemplateOption_language_ko": "Korean",
-  "resumeTemplateOption_language_fr": "French",
-  "resumeTemplateOption_language_de": "German",
-  "resumeTemplateOption_language_es": "Spanish",
-  "resumeTemplateOption_language_ru": "Russian",
   "resumeTemplateContent_locale-zh__3-5__01.ts_name": "Chinese Resume (Mainland China)",
   "resumeTemplateContent_locale-zh__3-5__01.ts_description": "Social-recruitment resume for mainland Chinese employers, including photo and date of birth as locally expected.",
   "resumeTemplateContent_locale-zh__3-5__01.ts_tag_1": "Chinese",
@@ -1433,5 +1423,6 @@
   "resumeTemplateContent_locale-ru__3-5__01.ts_name": "Russian Resume (Russia)",
   "resumeTemplateContent_locale-ru__3-5__01.ts_description": "Russian-format resume with photo and date of birth, covering experience, education, skills and languages.",
   "resumeTemplateContent_locale-ru__3-5__01.ts_tag_1": "Russian",
-  "resumeTemplateContent_locale-ru__3-5__01.ts_tag_2": "Russia"
+  "resumeTemplateContent_locale-ru__3-5__01.ts_tag_2": "Russia",
+  "resumeTemplateOption_scene_multilingual": "Multilingual Resumes"
 }

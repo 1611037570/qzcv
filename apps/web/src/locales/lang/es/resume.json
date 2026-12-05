@@ -1392,16 +1392,6 @@
   "resumeSkillKitCapGreeting": "Mensajes de contacto",
   "resumeSkillKitCapCareer": "Planificación de carrera",
   "resumeSkillKitCapSummary": "Resumen de experiencia",
-  "resumeTemplateCategory_language": "Idioma",
-  "resumeTemplateOption_scene_overseas": "Candidatura internacional",
-  "resumeTemplateOption_language_zh": "Chino",
-  "resumeTemplateOption_language_en": "Inglés",
-  "resumeTemplateOption_language_ja": "Japonés",
-  "resumeTemplateOption_language_ko": "Coreano",
-  "resumeTemplateOption_language_fr": "Francés",
-  "resumeTemplateOption_language_de": "Alemán",
-  "resumeTemplateOption_language_es": "Español",
-  "resumeTemplateOption_language_ru": "Ruso",
   "resumeTemplateContent_locale-zh__3-5__01.ts_name": "CV en chino (China continental)",
   "resumeTemplateContent_locale-zh__3-5__01.ts_description": "CV para empresas de China continental, con foto y fecha de nacimiento según la costumbre local.",
   "resumeTemplateContent_locale-zh__3-5__01.ts_tag_1": "Chino",
@@ -1433,5 +1423,6 @@
   "resumeTemplateContent_locale-ru__3-5__01.ts_name": "CV en ruso (Rusia)",
   "resumeTemplateContent_locale-ru__3-5__01.ts_description": "CV con formato ruso, con foto y fecha de nacimiento, organizado por experiencia, formación y competencias.",
   "resumeTemplateContent_locale-ru__3-5__01.ts_tag_1": "Ruso",
-  "resumeTemplateContent_locale-ru__3-5__01.ts_tag_2": "Rusia"
+  "resumeTemplateContent_locale-ru__3-5__01.ts_tag_2": "Rusia",
+  "resumeTemplateOption_scene_multilingual": "CV multilingüe"
 }

@@ -1392,16 +1392,6 @@
   "resumeSkillKitCapGreeting": "打招呼语",
   "resumeSkillKitCapCareer": "职业规划",
   "resumeSkillKitCapSummary": "经历梳理",
-  "resumeTemplateCategory_language": "语言",
-  "resumeTemplateOption_scene_overseas": "海外求职",
-  "resumeTemplateOption_language_zh": "中文",
-  "resumeTemplateOption_language_en": "English",
-  "resumeTemplateOption_language_ja": "日本語",
-  "resumeTemplateOption_language_ko": "한국어",
-  "resumeTemplateOption_language_fr": "Français",
-  "resumeTemplateOption_language_de": "Deutsch",
-  "resumeTemplateOption_language_es": "Español",
-  "resumeTemplateOption_language_ru": "Русский",
   "resumeTemplateContent_locale-zh__3-5__01.ts_name": "中文简历（中国大陆）",
   "resumeTemplateContent_locale-zh__3-5__01.ts_description": "面向中国大陆企业社招投递，保留证件照、出生日期等本地常见信息。",
   "resumeTemplateContent_locale-zh__3-5__01.ts_tag_1": "中文",
@@ -1433,5 +1423,6 @@
   "resumeTemplateContent_locale-ru__3-5__01.ts_name": "俄文简历（俄罗斯）",
   "resumeTemplateContent_locale-ru__3-5__01.ts_description": "俄罗斯格式简历，含照片与出生日期，按经历、教育、技能与语言组织。",
   "resumeTemplateContent_locale-ru__3-5__01.ts_tag_1": "俄语",
-  "resumeTemplateContent_locale-ru__3-5__01.ts_tag_2": "俄罗斯"
+  "resumeTemplateContent_locale-ru__3-5__01.ts_tag_2": "俄罗斯",
+  "resumeTemplateOption_scene_multilingual": "多国语言范本"
 }

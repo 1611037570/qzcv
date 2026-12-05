@@ -1392,16 +1392,6 @@
   "resumeSkillKitCapGreeting": "Сообщения для откликов",
   "resumeSkillKitCapCareer": "Карьерное планирование",
   "resumeSkillKitCapSummary": "Резюме опыта",
-  "resumeTemplateCategory_language": "Язык",
-  "resumeTemplateOption_scene_overseas": "Трудоустройство за рубежом",
-  "resumeTemplateOption_language_zh": "Китайский",
-  "resumeTemplateOption_language_en": "Английский",
-  "resumeTemplateOption_language_ja": "Японский",
-  "resumeTemplateOption_language_ko": "Корейский",
-  "resumeTemplateOption_language_fr": "Французский",
-  "resumeTemplateOption_language_de": "Немецкий",
-  "resumeTemplateOption_language_es": "Испанский",
-  "resumeTemplateOption_language_ru": "Русский",
   "resumeTemplateContent_locale-zh__3-5__01.ts_name": "Резюме на китайском (материковый Китай)",
   "resumeTemplateContent_locale-zh__3-5__01.ts_description": "Резюме для компаний материкового Китая: фото и дата рождения, как принято локально.",
   "resumeTemplateContent_locale-zh__3-5__01.ts_tag_1": "Китайский",
@@ -1433,5 +1423,6 @@
   "resumeTemplateContent_locale-ru__3-5__01.ts_name": "Резюме на русском (Россия)",
   "resumeTemplateContent_locale-ru__3-5__01.ts_description": "Резюме по российскому стандарту: опыт работы, образование, навыки, языки и личные качества.",
   "resumeTemplateContent_locale-ru__3-5__01.ts_tag_1": "Русский",
-  "resumeTemplateContent_locale-ru__3-5__01.ts_tag_2": "Россия"
+  "resumeTemplateContent_locale-ru__3-5__01.ts_tag_2": "Россия",
+  "resumeTemplateOption_scene_multilingual": "Резюме на разных языках"
 }
