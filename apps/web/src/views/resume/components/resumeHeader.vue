@@ -5,6 +5,8 @@ import { useRoute } from "vue-router";
 import ProjectTitle from "./projectTitle.vue";
 import GithubStars from "./githubStars.vue";
 import ResumeClosing from "./resumeClosing.vue";
+import ResumeSkillDownloadModal from "./skillDownloadModal.vue";
+import SkillPlatformLogos from "./skillPlatformLogos.vue";
 
 const route = useRoute();
 const drawerVisible = ref(false);
@@ -155,11 +157,26 @@ watch([() => route.path, isMobile], () => {
     </nav>
     </SfScrollbar>
     <!-- 完整交互区域继续由图标盒子承接，功能按钮统一放在侧栏底部，由两端对齐分配间距。 -->
-    <footer class="flex shrink-0 items-center justify-between border-t border-sf-b p-3">
-      <GithubStars size="5" :box-size="9" class="rounded-lg" />
-      <SfTheme size="5" :box-size="9" class="flex h-9 w-9 items-center justify-center" />
-      <SfLocale size="5" :box-size="9" class="flex h-9 w-9 items-center justify-center" />
-      <SfDonation size="5" :box-size="9" class="h-9 w-9 cursor-pointer justify-center" />
+    <footer class="flex shrink-0 flex-col gap-3 border-t border-sf-b p-3">
+      <!-- AI 简历技能包固定在侧栏底部，与顶部导航入口共用同一弹窗 -->
+      <ResumeSkillDownloadModal class="w-full">
+        <template #trigger="{ open }">
+          <button
+            type="button"
+            class="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-sf-b px-3 py-2 text-sm text-sf-text-2 transition-colors hover:bg-sf-bg hover:text-sf-text"
+            @click="open"
+          >
+            <SkillPlatformLogos :size="4" />
+            <span class="min-w-0 break-words">{{ $t("resumeSkillKitEntry") }}</span>
+          </button>
+        </template>
+      </ResumeSkillDownloadModal>
+      <div class="flex items-center justify-between">
+        <GithubStars size="5" :box-size="9" class="rounded-lg" />
+        <SfTheme size="5" :box-size="9" class="flex h-9 w-9 items-center justify-center" />
+        <SfLocale size="5" :box-size="9" class="flex h-9 w-9 items-center justify-center" />
+        <SfDonation size="5" :box-size="9" class="h-9 w-9 cursor-pointer justify-center" />
+      </div>
     </footer>
     <!-- 寄语置于侧栏最底部，与编辑器模块栏共用组件。 -->
     <ResumeClosing class="shrink-0 px-3 pb-3" />
@@ -217,6 +234,19 @@ watch([() => route.path, isMobile], () => {
     </nav>
     </SfScrollbar>
     <template #footer>
+      <!-- 移动抽屉底部同步保留 AI 简历技能包入口 -->
+      <ResumeSkillDownloadModal class="w-full">
+        <template #trigger="{ open }">
+          <button
+            type="button"
+            class="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-sf-b p-3 text-sm text-sf-text-2 transition-colors hover:bg-sf-bg hover:text-sf-text"
+            @click="open"
+          >
+            <SkillPlatformLogos :size="4" />
+            <span class="min-w-0 break-words">{{ $t("resumeSkillKitEntry") }}</span>
+          </button>
+        </template>
+      </ResumeSkillDownloadModal>
       <div class="flex items-center justify-between gap-3">
         <GithubStars size="5" :box-size="9" class="rounded-lg" />
         <SfTheme size="5" :box-size="9" class="flex h-9 w-9 items-center justify-center" />

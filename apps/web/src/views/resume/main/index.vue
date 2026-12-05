@@ -29,19 +29,6 @@
                 class="transition-transform duration-300 group-hover:translate-x-1"
               />
             </router-link>
-            <!-- 与编辑器同一套入口：技能包可导入多个 AI 工具，放在主按钮之后 -->
-            <ResumeSkillDownloadModal class="shrink-0">
-              <template #trigger="{ open }">
-                <button
-                  type="button"
-                  class="inline-flex h-12 cursor-pointer items-center justify-center gap-3 rounded-full border border-sf-b bg-sf-primary px-3 text-sm font-semibold text-sf-text-2 transition-colors duration-300 hover:border-sf-theme hover:text-sf-text"
-                  @click="open"
-                >
-                  <SkillPlatformLogos :size="5" />
-                  {{ $t("resumeSkillKitEntry") }}
-                </button>
-              </template>
-            </ResumeSkillDownloadModal>
             <!-- 页面滚动发生在内部滚动容器里，原生锚点无效，改为主动滚动到首屏下方的编辑器截图 -->
             <button
               type="button"
@@ -293,8 +280,6 @@ import HeroSwitcher from "./heroSwitcher.vue";
 import ResumeHomeFaq from "./faq.vue";
 import ProjectFooter from "./projectFooter.vue";
 import OnlineWriters from "../components/onlineWriters.vue";
-import ResumeSkillDownloadModal from "../components/skillDownloadModal.vue";
-import SkillPlatformLogos from "../components/skillPlatformLogos.vue";
 // 首页展示区共用真实截图，切换入口后展示对应功能页面。
 import editorShot from "@/assets/images/resume/editor.webp";
 import aiShot from "@/assets/images/resume/ai.webp";

@@ -1,6 +1,8 @@
 <script setup>
 import ProjectTitle from "../components/projectTitle.vue";
 import GithubStars from "../components/githubStars.vue";
+import ResumeSkillDownloadModal from "../components/skillDownloadModal.vue";
+import SkillPlatformLogos from "../components/skillPlatformLogos.vue";
 </script>
 
 <template>
@@ -17,6 +19,20 @@ import GithubStars from "../components/githubStars.vue";
 
       <!-- 使用图标盒子承担完整交互区域，避免缩放后触发范围与悬停背景不一致。 -->
       <div class="ml-auto flex shrink-0 items-center gap-[3px] border-l border-sf-b pl-3 sm:gap-3">
+        <!-- AI 简历技能包入口与编辑器顶部导航保持同款胶囊 -->
+        <ResumeSkillDownloadModal>
+          <template #trigger="{ open }">
+            <button
+              type="button"
+              class="flex h-9 cursor-pointer items-center gap-1 rounded-3xl border border-sf-b bg-sf-page p-1 px-2 text-sm transition-colors hover:bg-sf-theme hover:text-white"
+              :aria-label="$t('resumeSkillKitEntry')"
+              @click="open"
+            >
+              <SkillPlatformLogos :size="3" />
+              <span class="hidden lg:inline">{{ $t("resumeSkillKitEntry") }}</span>
+            </button>
+          </template>
+        </ResumeSkillDownloadModal>
         <GithubStars size="6" :box-size="9" class="rounded-lg" />
         <SfTheme size="6" :box-size="9" class="flex h-9 w-9 items-center justify-center" />
         <SfLocale size="6" :box-size="9" class="flex h-9 w-9 items-center justify-center" />

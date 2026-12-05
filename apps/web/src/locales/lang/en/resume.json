@@ -1376,9 +1376,9 @@
   "cancel": "Cancel",
   "delete": "Delete"
 ,
-  "resumeSkillKitEntry": "AI Skill Kit",
-  "resumeSkillKitTitle": "AI Skill Kit",
-  "resumeSkillKitIntro": "In WorkBuddy, search Skills for \"轻舟简历助手\" and click Install.",
+  "resumeSkillKitEntry": "AI Resume Skill Kit",
+  "resumeSkillKitTitle": "Install AI Resume Skill Kit",
+  "resumeSkillKitIntro": "In WorkBuddy, search Skills for \"轻舟简历助手\" and click Install. If it cannot be found, download the skill package to import it.",
   "resumeSkillKitPlatformsTitle": "Other platforms",
   "resumeSkillKitPlatformWorkbuddy": "WorkBuddy",
   "resumeSkillKitOtherPlatformsIntro": "For Doubao and Codex, download the ZIP skill package and import it.",
